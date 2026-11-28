@@ -197,6 +197,9 @@ try:
     _req = open(os.path.join(HERE, "requirements.txt"), encoding="utf-8").read().lower()
     _src = "".join(open(os.path.join(HERE, n), encoding="utf-8").read()
                    for n in ("radio_night.py", "radio_night_render.py", "run_radio_night.py"))
+    _rsrc = open(os.path.join(HERE, "radio_night_render.py"), encoding="utf-8").read()
+    ck("영상: 글자 판에 fps 필터를 걸지 않는다 · xfade 사슬 없음(11/28 메모리 25GB → Actions 실행기 끊김)",
+       "[1:v]fps" not in _rsrc and "xfade" not in _rsrc.split("def build_video")[1].split("# ── 목소리")[0])
     ck("Actions 에 없는 모듈(numpy 등)을 쓰지 않는다 — requirements 에 있는 것만(11/28 시험 실행 실패)",
        all(m not in _src or m in _req for m in ("import numpy", "import cv2", "import scipy")))
 
