@@ -72,9 +72,10 @@ def block(sc):
 
 print("■ 시스템 프롬프트")
 sp = A.system_prompt()
-ck("글쓰기 안내·금지어 목록·견본이 들어간다", "누가 듣나" in sp and "종교 말" in sp and "의좋은 형제" in sp)
-ck("오늘 사실(brief)에 생년·순위 금지 안내·이야기·옛말", all(x in A.N.brief(D) for x in ("48 · 60 · 72 · 84 · 96년생", "말하지 말 것",
-                                                                              "의좋은 형제", "웃는 집에 복이 온다")))
+ck("글쓰기 안내·금지어 목록·견본이 들어간다", "누가 듣나" in sp and "종교 말" in sp and "쌀 한 줌" in sp and "^" not in A.N.ban_list_text())
+ck("오늘 사실(brief)에 생년·순위 금지 안내·이야기 갈래·주제·길이", all(x in A.N.brief(D) for x in (
+    "48 · 60 · 72 · 84 · 96년생", "말하지 말 것", "갈래 '야담'", A.N.STORY_THEMES[0], "4,500~6,000자")))
+ck("규칙: 견본 이야기·전래동화를 다시 쓰지 않는다", "견본 이야기" in A.RULES and "전래동화" in A.RULES)
 
 print("■ 쓰기 흐름")
 out = os.path.join(tempfile.mkdtemp(prefix="radio_api_"), "x.json")
