@@ -40,7 +40,7 @@ TEMPO = float(os.environ.get("RADIO_TEMPO", "0.9"))    # 잠자리 — 주간 �
 LEAD = 4.0                    # 첫 말 앞 피아노만(원본 초)
 GAP_CHUNK = 0.75
 GAP_PART = 2.0
-XF = 2.5                      # 배경이 바뀔 때 겹치는 초
+FADE = 0.8                    # 배경이 바뀔 때 어두워졌다 밝아지는 초
 # ★11/28 견본 뒤 사용자 "빗소리 30분으로 늘려서" — 말 15~19분 + 빗소리 30분(잠든 뒤에도 틀어 두게)
 RAIN_MIN = float(os.environ.get("RADIO_RAIN_MIN", "30"))
 MUSIC_DB = float(os.environ.get("RADIO_MUSIC_DB", "-8"))
@@ -429,8 +429,8 @@ def draw_thumbnail(plan: dict, bg_path: str | None, wd: str):
     return img.convert("RGB")
 
 
-def build_video(items, parts, total, bg_dirs, wd, audio, out_mp4, rain_from):
-    # 글자 판들
+def slide_segments(items, total, rain_from):
+    """[(화면, 시작, 끝)] — 같은 화면이 이어지면 하나로. 빗소리가 있으면 마지막 말 4초 뒤부터 '빗소리' 화면."""
     segs = []
     for i, it in enumerate(items):
         end = items[i + 1]["show"] if i + 1 < len(items) else total
@@ -445,49 +445,82 @@ def build_video(items, parts, total, bg_dirs, wd, audio, out_mp4, rain_from):
             merged[-1][2] = b
         else:
             merged.append([sp, a, b])
-    made, lst = {}, os.path.join(wd, "slides.txt")
-    with open(lst, "w", encoding="utf-8") as f:
-        for sp, a, b in merged:
-            key = hashlib.sha1(json.dumps(sp, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
-            if key not in made:
-                p = os.path.join(wd, f"t_{len(made):03d}_{sp.get('kind')}.png")
-                draw_slide(sp, wd).save(p)
-                made[key] = p
-            f.write(f"file '{os.path.abspath(made[key])}'\nduration {max(0.1, b - a):.3f}\n")
-        f.write(f"file '{os.path.abspath(made[key])}'\n")
-    # 배경 구간
+    return merged
+
+
+def bg_segments(parts, total):
+    """[(배경 이름, 시작, 끝)] — 이어지는 파트가 같은 배경이면 하나로."""
     bsegs = []
     for p in parts:
         if bsegs and bsegs[-1][0] == p["bg"]:
             continue
         bsegs.append([p["bg"], p["start"]])
-    bsegs = [(b, s, (bsegs[i + 1][1] if i + 1 < len(bsegs) else total)) for i, (b, s) in enumerate(bsegs)]
-    bsegs[0] = (bsegs[0][0], 0.0, bsegs[0][2])
-    inputs, chain = [], []
-    for i, (b, s, e) in enumerate(bsegs):
+    out = [(b, s, (bsegs[i + 1][1] if i + 1 < len(bsegs) else total)) for i, (b, s) in enumerate(bsegs)]
+    out[0] = (out[0][0], 0.0, out[0][2])
+    return out
+
+
+def build_video(items, parts, total, bg_dirs, wd, audio, out_mp4, rain_from):
+    """배경 구간마다 조각(흐르는 배경 + 글자 판) → 이어 붙이기(복사) → 소리.
+
+    ★11/28 처음엔 46분을 ffmpeg 한 번으로 만들었고 글자 판에 fps 필터를 걸었다 → 메모리 25GB(로컬 실측) →
+      Actions(16GB)에서 실행기가 끊겼다('runner lost communication'). 원인은 글자 판의 fps 필터(아래).
+      2027 롱폼처럼 배경 구간마다 따로 만들어 한 번에 쓰는 메모리도 줄였다(조각당 1GB 아래).
+    배경이 바뀌는 곳은 0.8초 어두워졌다 밝아진다(겹치기 대신)."""
+    os.makedirs(wd, exist_ok=True)
+    merged = slide_segments(items, total, rain_from)
+    made, pngs = {}, []
+    for sp, _a, _b in merged:
+        key = hashlib.sha1(json.dumps(sp, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
+        if key not in made:
+            p = os.path.join(wd, f"t_{len(made):03d}_{sp.get('kind')}.png")
+            draw_slide(sp, wd).save(p)
+            made[key] = p
+        pngs.append(made[key])
+    bsegs = bg_segments(parts, total)
+    bounds = [round(s * FPS) for _b, s, _e in bsegs] + [round(total * FPS)]
+    clips = []
+    for k, (b, s, e) in enumerate(bsegs):
         src = os.path.join(wd, f"bg_{b}.jpg")
         if not os.path.exists(src):
             prep_bg(find_bg(b, bg_dirs), src)
-        dur = (e - s) + (XF if i + 1 < len(bsegs) else 0)
-        inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{dur:.3f}", "-i", src]
-    n = len(bsegs)
-    if n == 1:
-        chain.append("[0:v]setpts=PTS-STARTPTS[bg]")
-    else:
-        cur, off = "[0:v]", 0.0
-        for i in range(1, n):
-            off += bsegs[i - 1][2] - bsegs[i - 1][1]
-            outl = "[bg]" if i == n - 1 else f"[x{i}]"
-            chain.append(f"{cur}[{i}:v]xfade=transition=fade:duration={XF}:offset={off:.3f}{outl}")
-            cur = outl
-    chain.append(f"[bg]crop={W}:{H}:x='({BW - W}/2)*(1+sin(2*PI*t/97))':y='({BH - H}/2)*(1+sin(2*PI*t/131+1))',"
-                 f"fps={FPS}[bgm]")
-    chain.append(f"[{n}:v]fps={FPS},format=rgba[tx]")
-    chain.append("[bgm][tx]overlay=0:0:format=auto,format=yuv420p[vout]")
-    R.sh([R.FFMPEG, "-y", "-v", "error", *inputs, "-f", "concat", "-safe", "0", "-i", lst, "-i", audio,
-          "-filter_complex", ";".join(chain), "-map", "[vout]", "-map", f"{n + 1}:a",
-          "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-g", str(FPS * 10), "-r", str(FPS),
-          "-c:a", "copy", "-t", f"{total:.2f}", "-movflags", "+faststart", out_mp4])
+        f0, f1 = bounds[k], bounds[k + 1]
+        s0, s1 = f0 / FPS, f1 / FPS
+        lst = os.path.join(wd, f"clip_{k:02d}_{b}.txt")
+        last = None
+        with open(lst, "w", encoding="utf-8") as f:
+            for (_sp, a, z), png in zip(merged, pngs):
+                a, z = max(a, s0), min(z, s1)
+                if z - a <= 0.01:
+                    continue
+                f.write(f"file '{os.path.abspath(png)}'\nduration {z - a:.3f}\n")
+                last = png
+            f.write(f"file '{os.path.abspath(last)}'\n")
+        dur = (f1 - f0) / FPS
+        fades = []
+        if k > 0:
+            fades.append(f"fade=t=in:st=0:d={FADE}")
+        if k + 1 < len(bsegs):
+            fades.append(f"fade=t=out:st={max(0.0, dur - FADE):.3f}:d={FADE}")
+        vf = (f"[0:v]crop={W}:{H}:x='({BW - W}/2)*(1+sin(2*PI*(t+{s0:.3f})/97))'"
+              f":y='({BH - H}/2)*(1+sin(2*PI*(t+{s0:.3f})/131+1))',fps={FPS}[bg];"
+              # ★글자 판 쪽에 fps 를 걸지 않는다 — 걸면 판 하나가 30분 이어질 때 그만큼 프레임을 쌓아 메모리가 늘었다
+              #   (11/28 실측: 5분 2.3GB → 30분이면 Actions 16GB 를 넘는다 · 빼면 30분 내내 0.8GB)
+              f"[1:v]format=rgba[tx];[bg][tx]overlay=0:0:eof_action=repeat"
+              + "".join("," + x for x in fades) + ",format=yuv420p[v]")
+        clip = os.path.join(wd, f"clip_{k:02d}.mp4")
+        R.sh([R.FFMPEG, "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", src,
+              "-f", "concat", "-safe", "0", "-i", lst, "-filter_complex", vf, "-map", "[v]", "-frames:v", str(f1 - f0),
+              "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-g", str(FPS * 10),
+              "-pix_fmt", "yuv420p", clip])
+        clips.append(clip)
+        print(f"   🎞️ {k + 1}/{len(bsegs)} {b} {dur / 60:.1f}분", flush=True)
+    cl = os.path.join(wd, "clips.txt")
+    with open(cl, "w", encoding="utf-8") as f:
+        for c in clips:
+            f.write(f"file '{os.path.abspath(c)}'\n")
+    R.sh([R.FFMPEG, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", cl, "-i", audio,
+          "-map", "0:v", "-map", "1:a", "-c", "copy", "-t", f"{total:.2f}", "-movflags", "+faststart", out_mp4])
 
 
 # ── 목소리 ────────────────────────────────────────────────────
