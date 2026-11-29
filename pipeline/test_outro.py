@@ -277,7 +277,9 @@ bm = src[src.index("def build_motion("):]
 ck("build_motion: 최소 길이로 머문 뒤에 끝인사 · 표(마지막 장면)는 끝인사 밑에 그대로 · 목소리 실패면 끝인사 없이",
    bm.index('if total < min_total:') < bm.index('outro_audio(spec["_outro"], workdir)')
    and 'scenes[-1]["clip"] = round(total - scenes[-1]["start"], 2)' in bm and 'spec["_outro_applied"] = outro' in bm
-   and "끝인사 없이" in bm and 'ms = int((outro["start"] + OUTRO_LEAD) * 1000)' in bm)
+   and "끝인사 없이" in bm and "vo_track(scenes, outro, total, workdir, spec)" in bm
+   # 목소리 트랙은 vo_track 이 만든다(2026-11-29 배경음 A/B 로 떼어 냄) — 끝인사 목소리도 그 시작 시각에 맞춘다
+   and 'ms = int((outro["start"] + OUTRO_LEAD) * 1000)' in src[src.index("def vo_track("):src.index("def build_motion(")])
 
 print("── 파이프라인 연결(run_pipeline.process — 렌더·업로드는 가짜로)")
 import run_pipeline as R  # noqa: E402

@@ -110,6 +110,8 @@ jobs:
       # ★일시정지 토픽(2026-09-29) — 피드에서 85~90% 가 넘기는 별자리·국장·미장은 렌더 전에 건너뛴다.
       #   비우면 코드 기본값(horoscope,zodiac,stock,stock_us). 전부 재개 = none
       SHORTS_PAUSED_TOPICS: ${{ vars.SHORTS_PAUSED_TOPICS || '' }}
+      SHORTS_BGM: ${{ vars.SHORTS_BGM || 'ab' }}      # 표 쇼츠 배경음 날짜 A/B(12/2~12/15, shorts_bgm) — 0 끄기 · 1 늘 켜기
+      SHORTS_BGM_DB: ${{ vars.SHORTS_BGM_DB || '-16' }}   # 배경음 크기(곡은 -16 LUFS 로 맞춰 둠 → 여기서 더 줄인다)
       FORTUNE_TIER: ${{ vars.FORTUNE_TIER || 'ab' }}  # 운세 등급표 격일 A/B(10/9~22, tier_card) — 0 이면 끈다
       NEWS_CARD: ${{ vars.NEWS_CARD || '1' }}          # 정치·주식·AI '10초 한 장'(2026-10-04) — 0 이면 예전 40초 형식
       # 운세 쇼츠 설명 끝에 최신 '주간 띠별 운세 풀이' 롱폼 한 줄(재생목록에서 찾는다 · 2~3 units). 끄기 = 0
@@ -204,6 +206,15 @@ jobs:
           else
             echo "⚠️ YT_TOKEN_JSON_NOVEL 없음 — 제목·설명 현지화는 스킵된다(업로드는 정상)"
           fi
+
+      # 3b) 표 쇼츠 배경음(2026-12-02~ A/B · pipeline/shorts_bgm.py) — 곡은 잠겨 있다(공개 레포 · *.enc).
+      #     열쇠(시크릿 SHORTS_BGM_KEY)가 없거나 못 풀면 배경음 없이 간다(쇼츠는 그대로 나간다).
+      - name: 배경음 곡 풀기
+        env:
+          SHORTS_BGM_KEY: ${{ secrets.SHORTS_BGM_KEY }}
+        run: |
+          if [ -z "$SHORTS_BGM_KEY" ]; then echo "배경음 열쇠(SHORTS_BGM_KEY) 없음 — 배경음 없이"; exit 0; fi
+          python tools/bgm_pack.py unpack || echo "::warning title=배경음 곡 풀기 실패::배경음 없이 간다"
 
       # 4) 처리 대상 스토리보드 결정
       #    - dispatch + storyboard 입력 → 그 파일

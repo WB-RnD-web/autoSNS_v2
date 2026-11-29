@@ -1529,6 +1529,41 @@ def _stage_bg(src):
         return False
 
 
+def vo_track(scenes, outro, total, workdir, spec) -> str:
+    """장면마다 목소리를 시작 시각에 맞춰 한 트랙으로(끝인사 포함). spec['_bgm'] 이 있으면 곡을 밑에 깐다
+    (표 쇼츠 배경음 A/B · shorts_bgm.py — 곡은 끝없이 되풀이(-stream_loop) · 말할 때 더 줄인다).
+    실제로 깔렸는지는 spec['_bgm_applied'] 에 남긴다(run_pipeline 이 ledger 에 적는다)."""
+    ins, filt, labs = [], [], []
+    for i, sc in enumerate(scenes):
+        ins += ["-i", sc["_vo"]]
+        ms = int((sc["start"] + 0.3) * 1000)
+        filt.append(f"[{i}]adelay={ms}|{ms}[a{i}]"); labs.append(f"[a{i}]")
+    if outro:
+        i = len(scenes)
+        ins += ["-i", outro["vo"]]
+        ms = int((outro["start"] + OUTRO_LEAD) * 1000)
+        filt.append(f"[{i}]adelay={ms}|{ms}[a{i}]"); labs.append(f"[a{i}]")
+    vo = os.path.join(workdir, "votrack.m4a")
+    spec["_bgm_applied"] = None
+    bgm = spec.get("_bgm")
+    if bgm and os.path.isfile(str(bgm.get("path", ""))):
+        import shorts_bgm
+        fc = (";".join(filt) + ";" + "".join(labs) + f"amix=inputs={len(labs)}:normalize=0,apad,"
+              "aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[vo][vsc];"
+              + shorts_bgm.graph(len(labs), total, float(bgm.get("db", shorts_bgm.DB))))
+        try:
+            sh([FFMPEG, "-y", *ins, "-stream_loop", "-1", "-i", bgm["path"], "-filter_complex", fc, "-map", "[a]",
+                "-t", f"{total:.2f}", "-c:a", "aac", "-b:a", "192k", vo])
+            spec["_bgm_applied"] = {k: bgm.get(k) for k in ("title", "artist", "date", "db")}
+            return vo
+        except Exception as e:  # noqa: BLE001 — 곡이 깨져도 쇼츠는 목소리만으로 나간다
+            sys.stderr.write(f"[warn] 배경음 섞기 실패 → 목소리만: {str(e)[-300:]}\n")
+    fc = ";".join(filt) + ";" + "".join(labs) + f"amix=inputs={len(labs)}:normalize=0,apad[a]"
+    sh([FFMPEG, "-y", *ins, "-filter_complex", fc, "-map", "[a]", "-t", f"{total:.2f}",
+        "-c:a", "aac", "-b:a", "192k", vo])
+    return vo
+
+
 def build_motion(spec, out_mp4, workdir, quality="standard"):
     os.makedirs(workdir, exist_ok=True)
     os.environ["PATH"] = os.environ.get("PATH", "") + os.pathsep + os.path.dirname(FFMPEG)
@@ -1584,25 +1619,14 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
                        cwd=PROJ, shell=True, capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError(f"render 실패\n{(r.stdout or '')[-1500:]}\n{(r.stderr or '')[-1500:]}")
-    # ⑤ VO 트랙(장면 시작 정렬) + mux
-    ins, filt, labs = [], [], []
-    for i, sc in enumerate(scenes):
-        ins += ["-i", sc["_vo"]]
-        ms = int((sc["start"] + 0.3) * 1000)
-        filt.append(f"[{i}]adelay={ms}|{ms}[a{i}]"); labs.append(f"[a{i}]")
-    if outro:
-        i = len(scenes)
-        ins += ["-i", outro["vo"]]
-        ms = int((outro["start"] + OUTRO_LEAD) * 1000)
-        filt.append(f"[{i}]adelay={ms}|{ms}[a{i}]"); labs.append(f"[a{i}]")
-    fc = ";".join(filt) + ";" + "".join(labs) + f"amix=inputs={len(labs)}:normalize=0,apad[a]"
-    vo = os.path.join(workdir, "votrack.m4a")
-    sh([FFMPEG, "-y", *ins, "-filter_complex", fc, "-map", "[a]", "-t", f"{total:.2f}",
-        "-c:a", "aac", "-b:a", "192k", vo])
+    # ⑤ VO 트랙(장면 시작 정렬 · 배경음 A/B 면 곡을 밑에) + mux
+    vo = vo_track(scenes, outro, total, workdir, spec)
     os.makedirs(os.path.dirname(out_mp4) or ".", exist_ok=True)
     sh([FFMPEG, "-y", "-i", silent, "-i", vo, "-map", "0:v", "-map", "1:a",
         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4])
     ot = f", 끝인사 {outro['dur']:.1f}s · 빠르기 ×{outro['tempo']:.2f}" if outro else ""
+    if spec.get("_bgm_applied"):
+        ot += f", 배경음 '{spec['_bgm_applied']['title']}' {spec['_bgm_applied']['db']}dB"
     print(f"✅ {out_mp4}  ({total:.1f}s, {len(scenes)} scenes{ot})")
     return out_mp4
 

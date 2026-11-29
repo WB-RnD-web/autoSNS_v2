@@ -70,3 +70,6 @@ pipeline/motion/assets/_bg.jpg
 /output/gumiho/
 # 인스타 릴스 렌더·통계·ledger(렌더 때 생성) — output/insta/ 의 대본(루틴이 커밋)은 커밋 대상
 /output/insta_render/
+
+# 표 쇼츠 배경음 — 풀린 곡(공개 레포에 올리지 않는다 · 잠긴 *.enc 만 올린다)
+pipeline/assets/bgm/_plain/

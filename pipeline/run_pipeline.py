@@ -41,6 +41,7 @@ import ai_news
 import motion_short
 import news_copy_check
 import outro
+import shorts_bgm
 import upload_youtube
 from upload_from_storyboard import build_meta
 
@@ -590,6 +591,15 @@ def process(sb_path, args, led):
         if ob:
             spec["_outro"] = ob
             print(f"   🙏 끝인사: '{ob['line1']}' · {ob['line2']} (outro {ob['date']})")
+        # 표 쇼츠 배경음 A/B(2026-12-02~12-15, shorts_bgm.py) — 날짜표대로 그날 표 쇼츠 전부. 곡이 없으면 목소리만으로 간다
+        try:
+            bg = shorts_bgm.for_storyboard(sb, spec)
+        except Exception as e:  # noqa: BLE001 — 배경음 때문에 표 쇼츠가 안 나가면 안 된다
+            print(f"::warning title=배경음 건너뜀::{str(e)[:200]}")
+            bg = None
+        if bg:
+            spec["_bgm"] = bg
+            print(f"   🎵 배경음: '{bg['title']}' {bg['db']}dB (shorts_bgm {bg['date']})")
         suffix = f"_{sb.get('topic','')}" if sb.get("topic") else ""
         if sb.get("slot"):
             suffix += f"_{sb['slot']}"          # 하루 여러 편(AI 소식 am·pm) — 파일이 서로 덮지 않게
@@ -600,6 +610,8 @@ def process(sb_path, args, led):
         res["video"] = motion_short.build_motion(spec, out_mp4, wd, quality=args.quality)
         if outro.is_table(sb, spec):
             res["outro"] = bool(spec.get("_outro_applied"))
+        if shorts_bgm.is_table(sb, spec):
+            res["bgm"] = (spec.get("_bgm_applied") or {}).get("title") or False
     except Exception as e:  # noqa: BLE001
         res["error"] = f"render: {e}"
         return res
@@ -710,6 +722,9 @@ def process(sb_path, args, led):
     if res.get("outro"):
         # 끝인사가 붙은 편만 설명란에도 같은 초대 한 줄(첫 문단 아래 — 나머지 글은 그대로). 없는 날은 손대지 않는다(A/B).
         meta["description"] = outro.with_line(meta["description"])
+    if res.get("bgm") and shorts_bgm.credit_line(spec.get("_bgm")):
+        # 출처 표기가 필요한 곡일 때만(오디오 보관함 '출처 표기 필요 없음' 곡은 아무것도 붙이지 않는다)
+        meta["description"] = meta["description"] + "\n" + shorts_bgm.credit_line(spec.get("_bgm"))
     print(f"   업로드 메타: title='{meta['title']}' privacy={meta['privacy']} "
           f"AI표시={meta['synthetic']} 번역={list(meta['localizations'] or [])}")
     if args.dry_run_upload:
@@ -730,6 +745,8 @@ def process(sb_path, args, led):
                 extra = {"ai": ai_news.entry(sb)} if is_ai else {}
                 if "outro" in res:
                     extra["outro"] = res["outro"]          # 끝인사가 실제로 붙었나(채널 맥박은 게시일로 outro.arm 을 본다)
+                if "bgm" in res:
+                    extra["bgm"] = res["bgm"]              # 배경음이 실제로 깔렸나(곡 이름 · 안 깔렸으면 False)
                 if meta.get("publish_at"):
                     extra["publish_at"] = meta["publish_at"]
                 ledgermod.mark(led, sb, vid, meta["privacy"], time.time(), args.ledger_path, extra=extra or None)
