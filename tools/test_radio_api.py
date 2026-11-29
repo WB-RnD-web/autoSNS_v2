@@ -40,7 +40,8 @@ BAD["wish"] = BAD["wish"][:7]
 
 class FakeStream:
     def __init__(self, text):
-        self.text = text
+        # ("…", "max_tokens") 처럼 주면 잘린 응답
+        self.text, self.stop = (text if isinstance(text, tuple) else (text, "end_turn"))
 
     def __enter__(self):
         return self
@@ -50,7 +51,7 @@ class FakeStream:
 
     def get_final_message(self):
         return types.SimpleNamespace(
-            stop_reason="end_turn", content=[types.SimpleNamespace(type="text", text=self.text)],
+            stop_reason=self.stop, content=[types.SimpleNamespace(type="text", text=self.text)],
             usage=types.SimpleNamespace(input_tokens=3000, cache_creation_input_tokens=9000, cache_read_input_tokens=0,
                                         output_tokens=8000))
 
@@ -92,6 +93,12 @@ c3 = FakeClient(["이건 JSON 이 아니다"] * A.TRIES)
 r3 = A.write_script(D, out, client=c3)
 ck("끝내 못 고치면 ok=False(렌더·업로드 안 함)", not r3["ok"] and r3["tries"] == A.TRIES)
 ck("비용 계산(달러)이 숫자", isinstance(r1["usd"], float) and r1["usd"] > 0)
+c4 = FakeClient([(block(GOOD)[:5000], "max_tokens"), block(GOOD)])
+r4 = A.write_script(D, out, client=c4)
+ck("★11/29 출력이 잘리면 멈추지 않고 처음 부탁으로 다시 쓴다(시도 2 통과)", r4["ok"] and r4["tries"] == 2
+   and len(c4.calls[1]["messages"]) == 1 and "잘렸다" in c4.calls[1]["messages"][0]["content"], str(r4))
+ck("출력 한도 64000(이야기가 들어가 32000 에서 잘렸다)", A.MAX_TOKENS >= 64000
+   and c1.calls[0]["max_tokens"] == A.MAX_TOKENS)
 
 print()
 if FAIL:
