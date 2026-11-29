@@ -49,10 +49,10 @@ def has_credentials() -> bool:
 
 
 def check_length(info: dict) -> str | None:
-    """말 10~24분 · 전체가 빗소리 꼬리만큼 — 벗어나면 뭔가 고장 났다."""
+    """말 15~40분(★11/29 이야기 12~16분이 들어갔다) · 전체가 빗소리 꼬리만큼 — 벗어나면 뭔가 고장 났다."""
     v, t = info["voice_end_min"], info["total_min"]
-    if not 10 <= v <= 24:
-        return f"말 {v}분 — 10~24분 밖(대본·목소리 확인)"
+    if not 15 <= v <= 40:
+        return f"말 {v}분 — 15~40분 밖(대본·목소리 확인)"
     if abs(t - v - N.RAIN_MIN) > 1.0:
         return f"전체 {t}분 — 말 {v}분 + 빗소리 {N.RAIN_MIN:.0f}분과 다르다"
     return None
@@ -79,7 +79,7 @@ def process(path: str, args, led: dict) -> dict:
         return res
     plan = N.compose(sc, d)
     st = N.stats(plan)
-    print(f"▶ 밤 편 {d} · 내일 {plan['for_label']} · 이야기 '{plan['story']}' · {st['chars']:,}자 · 조각 {st['chunks']}"
+    print(f"▶ 밤 편 {d} · 내일 {plan['for_label']} · 이야기 '{plan['story']}'({plan['story_kind']}) · {st['chars']:,}자 · 조각 {st['chunks']}"
           f" · 말 예상 {st['est_min']}분 + 빗소리 {N.RAIN_MIN:.0f}분")
     key = d.isoformat()
     if key in led and not args.force:

@@ -6,8 +6,8 @@
   스튜디오: 55세 이상 71.7% · 휴대폰 95% · 정기 시청자 0.0% · 댓글 = 띠·생년을 적고 '복 받아 갑니다'(의식).
   백그라운드 재생은 프리미엄만 → 화면을 켠 채 틀어 두는 롱폼. 계획 https://claude.ai/artifact/6s17X6McBnS27PAKTxMXFd
 
-구성(대본 JSON 의 parts 순서 그대로): 안부 → 내일 띠별 운세(쥐~돼지, 생년 호명) → 옛날이야기 → 옛말 한 마디
-  → 따라 하는 좋은 말(줄마다 쉼) → 잘 자요 → 빗소리 꼬리.
+구성(대본 JSON 의 parts 순서 그대로): ★11/29 안부 → 오늘 밤 이야기(창작 야담·노후 사연) → 내일 띠별 운세
+  (쥐~돼지, 생년 호명) → 따라 하는 좋은 말(줄마다 쉼) → 잘 자요 → 빗소리 꼬리.
 
 소리: 목소리(Supertonic 한 목소리, 0.9배) · 피아노(아주 작게, 말할 때 더 줄인다 — sidechaincompress)
   · 빗소리(합성 · 끝에 30분). 피아노 = Kevin MacLeod 'Gymnopedie No 1'(CC BY 4.0 · 설명란에 출처).
@@ -48,7 +48,7 @@ RAIN_DB = float(os.environ.get("RADIO_RAIN_DB", "-3"))
 ASSETS = os.path.join(HERE, "assets", "radio")
 MUSIC = os.environ.get("RADIO_MUSIC") or os.path.join(ASSETS, "gymnopedie1.mp3")
 TW, TH = 1280, 720
-STYLE = "peaceful nostalgic Korean folk tale mood at night, soft painterly illustration, wide shot, no people"
+STYLE = "peaceful nostalgic Korean mood at night, soft painterly illustration, wide shot, no people"
 BRAND = "왕별이 · 잠들기 전 복 받는 시간"
 MUSIC_CREDIT = ("🎹 피아노: \"Gymnopedie No 1\" Kevin MacLeod (incompetech.com) · "
                 "Licensed under Creative Commons: By Attribution 4.0 · http://creativecommons.org/licenses/by/4.0/")
@@ -188,11 +188,38 @@ def draw_ddi_outro(sp, wd):
     return img
 
 
+def wrap_fit(text: str, font_fn, max_w: int, max_lines: int, hi: int, lo: int):
+    """띄어쓰기에서 줄을 나눠 max_lines 줄 안에 max_w 폭으로 — 안 되면 글자를 줄인다. (글꼴, 줄들)."""
+    from PIL import Image, ImageDraw
+    d = ImageDraw.Draw(Image.new("L", (8, 8)))
+    words = text.split()
+    size = hi
+    while True:
+        f = font_fn(size)
+        lines, cur = [], ""
+        for w in words:
+            t = (cur + " " + w).strip()
+            if cur and d.textlength(t, font=f) > max_w:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = t
+        if cur:
+            lines.append(cur)
+        if (len(lines) <= max_lines and all(d.textlength(x, font=f) <= max_w for x in lines)) or size <= lo:
+            return f, lines
+        size -= 4
+
+
 def draw_story(sp, wd):
+    """오늘 밤 이야기 — 위에 갈래(창작 야담·창작 노후 사연), 가운데 제목(세 줄까지)."""
     img = _canvas()
     brand(img)
-    y = center_lines(img, ["옛날이야기 한 토막"], R.font(52), 330, GOLD)
-    center_lines(img, [sp.get("title", "")], serif(150), y + 30, WHITE)
+    f, lines = wrap_fit(sp.get("title", ""), serif, W - 300, 3, 118, 64)
+    block = len(lines) * f.size * 1.3
+    y0 = (H - block) / 2 + 10
+    center_lines(img, [sp.get("label") or "오늘 밤 이야기"], R.font(48), y0 - 110, GOLD)
+    center_lines(img, lines, f, y0, WHITE)
     return img
 
 
@@ -310,16 +337,17 @@ def build_music_unit(wd: str) -> str:
 
 
 def build_rain(sec: float, out: str):
-    """빗소리 합성 — 분홍 잡음(쏴아) + 갈색 잡음(웅) + 드문 물방울. 좌우 다른 씨앗."""
+    """빗소리 합성 — 분홍 잡음(쏴아) + 갈색 잡음(웅). 좌우 다른 씨앗.
+
+    ★11/29 물방울(무작위 딸깍) 층을 뺐다 — 조사한 수면 이야기 영상 댓글에 '찌직 소리에 잠이 깬다·나갑니다'가 여럿이었다.
+      딸깍이 잡음처럼 들릴 수 있어 부드러운 쏴아 소리만 남긴다."""
     d = f"{sec:.2f}"
 
     def side(seed):
-        return (f"anoisesrc=c=pink:r={SR}:a=0.5:d={d}:s={seed},highpass=f=350,lowpass=f=6500,"
+        return (f"anoisesrc=c=pink:r={SR}:a=0.5:d={d}:s={seed},highpass=f=350,lowpass=f=5200,"
                 f"tremolo=f=0.13:d=0.25[p{seed}];"
                 f"anoisesrc=c=brown:r={SR}:a=0.6:d={d}:s={seed + 7},lowpass=f=260,volume=0.7[b{seed}];"
-                f"aevalsrc=if(lt(random(0)\\,0.0012)\\,random(1)*2-1\\,0):s={SR}:d={d},"
-                f"highpass=f=1800,lowpass=f=5200,volume=1.6[k{seed}];"
-                f"[p{seed}][b{seed}][k{seed}]amix=inputs=3:normalize=0[s{seed}]")
+                f"[p{seed}][b{seed}]amix=inputs=2:normalize=0[s{seed}]")
     graph = side(1) + ";" + side(2) + ";[s1][s2]join=inputs=2:channel_layout=stereo,volume=0.6[o]"
     R.sh([R.FFMPEG, "-y", "-v", "error", "-filter_complex", graph, "-map", "[o]", "-ar", str(SR), out])
 
@@ -394,7 +422,7 @@ def story_bg(plan: dict, wd: str) -> str | None:
 
 
 def draw_thumbnail(plan: dict, bg_path: str | None, wd: str):
-    """1280×720 — 왼쪽 큰 글자(잠들기 전 / 복 받는 시간) · 오른쪽 내일 기운 좋은 세 띠 · 아래 날짜 알약."""
+    """1280×720 — ★11/29 이야기 제목이 주인공(조사: 사람을 데려오는 건 이야기다). 위 작은 줄 · 큰 제목 · 아래 알약."""
     from PIL import Image, ImageDraw, ImageEnhance, ImageOps
     if bg_path and os.path.exists(bg_path):
         bg = ImageOps.fit(Image.open(bg_path).convert("RGB"), (TW, TH), Image.Resampling.LANCZOS)
@@ -404,28 +432,22 @@ def draw_thumbnail(plan: dict, bg_path: str | None, wd: str):
     img = bg.convert("RGBA")
     shade = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shade)
-    for x in range(TW):
-        sd.line([(x, 0), (x, TH)], fill=(8, 10, 30, int(215 * max(0.0, 1 - x / (TW * 0.78)))))
+    for y in range(TH):
+        sd.line([(0, y), (TW, y)], fill=(8, 10, 30, int(95 + 95 * (y / TH))))
     img = Image.alpha_composite(img, shade)
     d = ImageDraw.Draw(img)
-    d.text((48, 40), "왕별이 라디오 · 밤 편", font=R.font(40), fill=BEIGE, stroke_width=4,
-           stroke_fill=NAVY)
-    d.text((44, 100), "잠들기 전", font=serif(124), fill=WHITE, stroke_width=7, stroke_fill=NAVY)
-    d.text((44, 238), "복 받는 시간", font=serif(124), fill=GOLD, stroke_width=7, stroke_fill=NAVY)
-    d.text((50, 392), "내일 띠별 운세 · 생년 다 불러 드려요", font=R.font(48), fill=WHITE, stroke_width=5, stroke_fill=NAVY)
-    sub = f"옛날이야기 '{plan.get('story', '')}' · 빗소리 {int(RAIN_MIN)}분"
-    f = R.font(44)
-    while d.textlength(sub, font=f) > 800 and f.size > 30:
-        f = R.font(f.size - 2)
-    d.text((50, 462), sub, font=f, fill=BEIGE, stroke_width=5, stroke_fill=NAVY)
-    pill = f"{plan.get('for_label', '')} 운세"
-    fp = R.font(56)
+    d.text((48, 38), f"잠들기 전 듣는 {plan.get('story_kind', '이야기')}", font=R.font(44), fill=BEIGE,
+           stroke_width=4, stroke_fill=NAVY)
+    f, lines = wrap_fit(plan.get("story", ""), serif, TW - 96, 3, 112, 64)
+    y = 120 + (3 - len(lines)) * f.size * 0.35
+    for i, ln in enumerate(lines):
+        d.text((44, y), ln, font=f, fill=GOLD if i == len(lines) - 1 else WHITE, stroke_width=7, stroke_fill=NAVY)
+        y += f.size * 1.22
+    pill = f"{plan.get('for_short', '')} 띠별 운세 · 빗소리 {int(RAIN_MIN)}분"
+    fp = R.font(50)
     w = d.textlength(pill, font=fp)
-    d.rounded_rectangle([44, TH - 150, 44 + w + 60, TH - 54], radius=48, fill=WHITE)
-    d.text((74, TH - 150 + (96 - fp.size) / 2 - 6), pill, font=fp, fill=NAVY)
-    for k, a in enumerate((plan.get("top") or [])[:3]):
-        s = 230
-        R.paste(img, R.animal_tile(a, s, wd, ring=GOLD, ring_w=8, radius=s // 2), ((1010, 880, 1010)[k], (20, 245, 470)[k]))
+    d.rounded_rectangle([44, TH - 140, 44 + w + 56, TH - 52], radius=44, fill=WHITE)
+    d.text((72, TH - 140 + (88 - fp.size) / 2 - 6), pill, font=fp, fill=NAVY)
     return img.convert("RGB")
 
 
