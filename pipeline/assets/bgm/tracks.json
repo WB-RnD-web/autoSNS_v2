@@ -1,0 +1,65 @@
+{
+ "about": "표 쇼츠 배경음(pipeline/shorts_bgm.py) — 유튜브 오디오 보관함 곡. 파일은 잠겨 있다(*.enc · tools/bgm_pack.py).",
+ "tracks": [
+  {
+   "file": "pastorale.mp3.enc",
+   "title": "Pastorale",
+   "artist": "Joel Cummins",
+   "source": "YouTube 오디오 보관함",
+   "license": "출처 표기 필요 없음",
+   "credit": null,
+   "trim": [
+    0.0,
+    90.0
+   ]
+  },
+  {
+   "file": "whispering-stream.mp3.enc",
+   "title": "Whispering Stream",
+   "artist": "E's Jammy Jams",
+   "source": "YouTube 오디오 보관함",
+   "license": "출처 표기 필요 없음",
+   "credit": null,
+   "trim": [
+    0.0,
+    90.0
+   ]
+  },
+  {
+   "file": "frolic.mp3.enc",
+   "title": "Frolic",
+   "artist": "E's Jammy Jams",
+   "source": "YouTube 오디오 보관함",
+   "license": "출처 표기 필요 없음",
+   "credit": null,
+   "trim": [
+    0.0,
+    90.0
+   ]
+  },
+  {
+   "file": "dreamland.mp3.enc",
+   "title": "Dreamland",
+   "artist": "Aakash Gandhi",
+   "source": "YouTube 오디오 보관함",
+   "license": "출처 표기 필요 없음",
+   "credit": null,
+   "trim": [
+    0.0,
+    90.0
+   ]
+  },
+  {
+   "file": "peaceful-mind.mp3.enc",
+   "title": "Peaceful Mind",
+   "artist": "Astron",
+   "source": "YouTube 오디오 보관함",
+   "license": "출처 표기 필요 없음",
+   "credit": null,
+   "trim": [
+    5.0,
+    90.0
+   ]
+  }
+ ]
+}

@@ -1548,8 +1548,10 @@ def vo_track(scenes, outro, total, workdir, spec) -> str:
     bgm = spec.get("_bgm")
     if bgm and os.path.isfile(str(bgm.get("path", ""))):
         import shorts_bgm
+        # ★목소리(모노)를 스테레오로 바꿀 때 양쪽에 그대로 복사한다(pan) — aformat 로 올리면 −3dB 작아져서
+        #   '까는 날'만 목소리가 작아지는 A/B 오염이 생겼다(11/30 견본에서 잼: 말하는 구간 −25.2 → −28.0dB).
         fc = (";".join(filt) + ";" + "".join(labs) + f"amix=inputs={len(labs)}:normalize=0,apad,"
-              "aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[vo][vsc];"
+              "aformat=sample_rates=48000:channel_layouts=mono,pan=stereo|c0=c0|c1=c0,asplit=2[vo][vsc];"
               + shorts_bgm.graph(len(labs), total, float(bgm.get("db", shorts_bgm.DB))))
         try:
             sh([FFMPEG, "-y", *ins, "-stream_loop", "-1", "-i", bgm["path"], "-filter_complex", fc, "-map", "[a]",

@@ -152,6 +152,10 @@ LOW = "lowpass=f=400,lowpass=f=400"    # 곡(200Hz)만 듣는다 — 목소리 �
 gap_plain = mean_db(plain_copy, 4.5, 1.0, LOW)
 gap_mix = mean_db(mixed, 4.5, 1.0, LOW)
 ck("말 없는 구간에 곡이 들린다(없는 편은 조용)", gap_mix > -50 and gap_plain < -70, (gap_mix, gap_plain))
+HIGH = "highpass=f=1500,highpass=f=1500"   # 목소리(3kHz)만 듣는다
+v_plain, v_mix = mean_db(plain_copy, 0.5, 1.0, HIGH), mean_db(mixed, 0.5, 1.0, HIGH)
+ck("★목소리 크기는 배경음이 있어도 그대로(±1dB · 모노→스테레오에서 −3dB 줄던 것 막음)", abs(v_plain - v_mix) <= 1.0,
+   (v_plain, v_mix))
 ck("곡은 목소리보다 한참 작다(곡 크기 -16dB)", mean_db(mixed, 0.5, 1.0, "highpass=f=1500") - gap_mix > 6,
    (mean_db(mixed, 0.5, 1.0, "highpass=f=1500"), gap_mix))
 during = mean_db(mixed, 0.8, 0.8, LOW)
