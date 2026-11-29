@@ -53,15 +53,20 @@ def system_prompt() -> str:
             f"# 견본 2026-11-28(형식·말투만 — 문장은 옮기지 않는다)\n\n{sample}")
 
 
+# ★11/29 32000 → 64000: 이야기(4,500~6,000자)가 들어가자 첫 실행이 max_tokens 에서 잘렸다(생각 + 한국어 1만 자 넘는 JSON).
+#   Opus 5.5 출력 한도는 128K. 그래도 잘리면 멈추지 않고 처음부터 다시 쓰게 한다(write_script).
+MAX_TOKENS = int(os.environ.get("RADIO_MAX_TOKENS", "64000"))
+
+
 def ask(client, system, messages):
-    with client.messages.stream(model=MODEL, max_tokens=32000, system=system, messages=messages,
+    """(글, 사용량, 잘렸나)."""
+    with client.messages.stream(model=MODEL, max_tokens=MAX_TOKENS, system=system, messages=messages,
                                 extra_body={"output_config": {"effort": EFFORT}}) as s:
         msg = s.get_final_message()
     if msg.stop_reason == "refusal":
         raise RuntimeError("모델이 답을 거절했다(refusal)")
-    if msg.stop_reason == "max_tokens":
-        raise RuntimeError("출력이 max_tokens 에서 잘렸다")
-    return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text"), msg.usage
+    text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+    return text, msg.usage, msg.stop_reason == "max_tokens"
 
 
 def write_script(d: dt.date, out: str, client=None) -> dict:
@@ -70,15 +75,23 @@ def write_script(d: dt.date, out: str, client=None) -> dict:
         import anthropic
         client = anthropic.Anthropic()
     system = [{"type": "text", "text": system_prompt(), "cache_control": {"type": "ephemeral"}}]
-    messages = [{"role": "user", "content": N.brief(d) + "\n\n오늘 밤 대본 JSON 전체를 ```json 블록 하나로 내라."}]
+    first = N.brief(d) + "\n\n오늘 밤 대본 JSON 전체를 ```json 블록 하나로 내라."
+    messages = [{"role": "user", "content": first}]
     tok = {"input": 0, "cache_write": 0, "cache_read": 0, "output": 0}
     errs: list[str] = []
     n = 0
     for n in range(1, TRIES + 1):
-        text, usage = ask(client, system, messages)
+        text, usage, cut = ask(client, system, messages)
         for k, f in (("input", "input_tokens"), ("cache_write", "cache_creation_input_tokens"),
                      ("cache_read", "cache_read_input_tokens"), ("output", "output_tokens")):
             tok[k] += getattr(usage, f, 0) or 0
+        if cut:
+            # 잘린 JSON 은 고칠 수 없다 — 처음 부탁으로 돌아가 짧게 생각하고 끝까지 내라고 한다
+            errs = [f"출력이 길이 한도({MAX_TOKENS:,} 토큰)에서 잘렸다"]
+            print(f"   시도 {n}: ✂️ 잘림 — 처음부터 다시", flush=True)
+            messages = [{"role": "user", "content": first + "\n\n(앞선 시도가 길이 한도에서 잘렸다. 생각은 짧게 하고, "
+                                                             "JSON 을 끝까지 내라. 이야기는 5,000자 안팎이면 된다.)"}]
+            continue
         try:
             data = extract_json(text)
             os.makedirs(os.path.dirname(os.path.abspath(out)) or ".", exist_ok=True)
