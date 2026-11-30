@@ -1,0 +1,54 @@
+{
+ "date": "2026-11-30",
+ "topic": "wisdom",
+ "theme": "wisdom:legacy",
+ "privacy": "public",
+ "accent": "#2E7D6B",
+ "_min_total": 10.0,
+ "hook_title": "자식에게 물려주면 좋은 것",
+ "headline": "자식에게 물려주면 좋은 것 5가지 | 말년 지혜 #물려줄것 #가족사랑 #노후준비",
+ "thumbnail_hook": "an old cloth-bound family album and a handwritten recipe card on a wooden table in warm afternoon light, nostalgic mood, no people, no text, no letters, no signage, no logos",
+ "thumbnail_style": "hanji",
+ "scenes": [
+  {
+   "type": "wisdom",
+   "pill": "50·60·70대 공감 · 말년 지혜",
+   "title": "자식에게 물려주면",
+   "title2": "좋은 것",
+   "tone": "do",
+   "items": [
+    {
+     "big": "정리된 서류 한 묶음",
+     "small": "가족이 헤매지 않아요"
+    },
+    {
+     "big": "가족 사진과 이야기",
+     "small": "우리 집 뿌리를 알게 해요"
+    },
+    {
+     "big": "집안 음식 비법",
+     "small": "레시피 한 장이 추억이에요"
+    },
+    {
+     "big": "화목한 형제 사이",
+     "small": "무엇보다 큰 유산이에요"
+    },
+    {
+     "big": "고맙다는 편지 한 통",
+     "small": "오래 꺼내 읽는 선물"
+    }
+   ],
+   "foot": "※ 어르신들 이야기를 모아 정리했어요 · 집집마다 사정은 다를 수 있어요",
+   "brand": "왕별이 · 말년 지혜",
+   "narration": "자식에게 물려주면 좋은 것, 다섯 가지예요. 몇 번이 제일 와닿으세요? 댓글로 번호를 남겨 주세요."
+  }
+ ],
+ "platforms": {
+  "youtube": {
+   "title": "자식에게 물려주면 좋은 것 5가지 | 말년 지혜 #물려줄것 #가족사랑 #노후준비 #shorts",
+   "description": "자식에게 물려주면 좋은 것, 다섯 가지를 한 장에 모았어요. 몇 번이 제일 와닿으세요? 댓글로 번호를 남겨 주세요 🙏\n\n1. 정리된 서류 한 묶음 — 통장·보험·집 서류를 한곳에 정리해 두면 가족이 덜 헤매요.\n2. 가족 사진과 이야기 — 사진 뒤에 얽힌 이야기를 들려주면 자식이 집안의 뿌리를 알게 돼요.\n3. 집안 음식 비법 — 손맛을 적어 둔 레시피 한 장이 오래도록 집밥을 이어 줘요.\n4. 화목한 형제 사이 — 형제가 사이좋게 지내도록 다독여 주는 것이 가장 큰 유산이에요.\n5. 고맙다는 편지 한 통 — 고마웠다는 편지 한 통은 자식이 두고두고 꺼내 읽어요.\n\n※ 왕별이가 어르신들 이야기를 모아 정리한 생활 지혜예요. 집집마다 사정은 다를 수 있어요.\n\n#물려줄것 #가족사랑 #노후준비 #말년지혜 #인생지혜 #시니어공감 #50대 #60대 #70대 #shorts"
+  }
+ },
+ "notes": "말년 지혜 표 · wisdom:legacy · wisdom_card.py 가 만든 스토리보드(11/17~11/30 2주 시험 · 17:40)",
+ "publish_at": "2026-11-30T17:40+09:00"
+}
