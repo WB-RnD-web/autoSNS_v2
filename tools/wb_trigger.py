@@ -13,6 +13,14 @@ which: fortune · pulli · theme · name_year · name_am · name_surname · name
   '깨운 cron 이 맡은 공개 시각'으로 정한다(target) — 늦게 돌아도 날짜가 하루 밀리지 않는다.
   스토리보드에 publish_at(그 편의 공개 시각, KST)을 적고, run_pipeline 이 그 시각이 아직 안 왔으면
   비공개 + 예약 공개로 올린다(이미 지났으면 바로 공개 — 예전과 같다).
+
+★2026-12-03 하루치 채우기(catchup):
+  12/1 예약이 21시간 늦게 오더니 12/2 몫(12/3 공개분) 예약은 통째로 안 왔다 → 12/3 표 쇼츠 0편.
+  이제 깨어날 때마다 자기 편만 만들지 않고, 앞으로 CATCHUP_H 시간 안에 공개될 편을 전부 만든다
+  (이미 원격에 있으면 워크플로가 건너뛴다). 하루에 예약이 한 번만 와도 그 뒤 하루치가 다 예약된다.
+  공개 시각이 이미 지난 편은 채우지 않는다(밤에 '오늘의 운세'가 바로 공개되면 안 된다 — 그건 제 cron 몫).
+
+    python tools/wb_trigger.py catchup --env-dir <폴더> [--hours 24]
 """
 from __future__ import annotations
 
@@ -45,6 +53,7 @@ SPECS = {
 SLOT_KST = {"fortune": "06:00", "name_year": "07:40", "name_am": "09:40", "pulli": "10:40", "theme": "12:00",
             "name_surname": "13:40", "name_pm": "15:40", "wisdom": "17:40"}
 LEAD_H = 12              # 11/16~11/18 실측 지연 최대 약 10시간 — 그보다 넉넉히
+CATCHUP_H = 24           # ★12/3 깨어날 때마다 앞으로 이만큼 안에 공개될 편을 전부 만든다(각 편이 하루에 한 번씩 들어간다)
 
 
 def slot_dt(which: str, day: dt.date) -> dt.datetime:
@@ -58,6 +67,45 @@ def target(which: str, now: dt.datetime) -> dt.datetime:
     now = now.astimezone(KST)
     cands = [slot_dt(which, now.date() + dt.timedelta(days=k)) for k in (-1, 0, 1)]
     return max(s for s in cands if s - dt.timedelta(hours=LEAD_H) <= now)
+
+
+def upcoming(now: dt.datetime, hours: float = CATCHUP_H) -> list[tuple[str, dt.datetime]]:
+    """지금 뒤 hours 시간 안(지금 < 공개 ≤ 지금+hours)에 공개될 편 전부 — 공개 시각 순.
+    24시간이면 편마다 딱 한 번씩 들어간다. 이미 지난 편은 없다(바로 공개되면 안 된다)."""
+    now = now.astimezone(KST)
+    end = now + dt.timedelta(hours=hours)
+    out = [(slot_dt(w, now.date() + dt.timedelta(days=k)), w) for k in range(0, int(hours // 24) + 2) for w in SPECS]
+    return [(w, s) for s, w in sorted(out) if now < s <= end]
+
+
+def catchup(env_dir: str, hours: float = CATCHUP_H, now: dt.datetime | None = None) -> list[str]:
+    """앞으로 hours 시간 안의 편을 전부 만들고 편마다 env 파일(00_fortune.env …, 공개 순)을 쓴다.
+    차례가 아닌 편(내 것 찾기 다른 칸 · 테마 쉬는 날)은 파일이 없다. 한 편이 실패해도 나머지는 만든다."""
+    os.makedirs(env_dir, exist_ok=True)
+    now = now or dt.datetime.now(KST)
+    print(f"하루치 채우기: {now.astimezone(KST):%m-%d %H:%M} 뒤 {hours:g}시간 안에 공개될 편")
+    made = []
+    for i, (w, when) in enumerate(upcoming(now, hours)):
+        try:
+            res = make(w, when.strftime("%Y-%m-%d"), when)
+        except SystemExit as e:
+            print(f"::warning title=하루치 채우기 한 편 실패::{w} {when:%m-%d %H:%M} — {e} (나머지는 계속)")
+            continue
+        if not res["FILE"]:
+            print(f"  · {w} {when:%m-%d %H:%M}: 차례 아님")
+            continue
+        p = os.path.join(env_dir, f"{i:02d}_{w}.env")
+        write_env(p, res)
+        print(f"  · {w} {when:%m-%d %H:%M}: {res['BRANCH']} ← {res['FILE']}")
+        made.append(p)
+    return made
+
+
+def write_env(path: str, res: dict) -> None:
+    """워크플로가 '. 파일' 로 읽는 BRANCH·FILE·MSG·WHO."""
+    with open(path, "w", encoding="utf-8") as f:
+        for k, v in res.items():
+            f.write(f"{k}={shlex.quote(v)}\n")
 
 
 def stamp(path: str, publish_at: dt.datetime) -> None:
@@ -104,10 +152,19 @@ def make(which: str, day: str, publish_at: dt.datetime | None = None) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("which", choices=sorted(SPECS))
-    ap.add_argument("--env", required=True)
+    ap.add_argument("which", choices=sorted(SPECS) + ["catchup"])
+    ap.add_argument("--env", default=None)
+    ap.add_argument("--env-dir", default=None, help="catchup: 편마다 env 파일을 쓸 폴더")
+    ap.add_argument("--hours", type=float, default=CATCHUP_H, help="catchup: 앞으로 몇 시간 안의 편")
     ap.add_argument("--date", default=None)
     a = ap.parse_args()
+    if a.which == "catchup":
+        if not a.env_dir:
+            ap.error("catchup 은 --env-dir 이 필요하다")
+        catchup(a.env_dir, a.hours)
+        return 0
+    if not a.env:
+        ap.error("--env 가 필요하다")
     if a.date:                                   # 손으로 날짜를 주면 그날 공개 시각(이미 지났으면 바로 공개)
         when = slot_dt(a.which, dt.date.fromisoformat(a.date))
     else:
@@ -115,9 +172,7 @@ def main() -> int:
     day = when.strftime("%Y-%m-%d")
     print(f"{a.which}: 공개 {when:%Y-%m-%d %H:%M} KST 편을 만든다(지금 {dt.datetime.now(KST):%m-%d %H:%M})")
     res = make(a.which, day, when)
-    with open(a.env, "w", encoding="utf-8") as f:
-        for k, v in res.items():
-            f.write(f"{k}={shlex.quote(v)}\n")
+    write_env(a.env, res)
     print(f"{a.which} {day}: " + (f"{res['BRANCH']} ← {res['FILE']}" if res["FILE"] else "오늘은 차례가 아님 — 건너뜀"))
     return 0
 

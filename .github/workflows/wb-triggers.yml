@@ -8,7 +8,12 @@ name: 왕별이 표 트리거(루틴 대신) — 코드로 스토리보드 → r
 # ★2026-11-18 미리 만들고 예약 공개 — cron 은 공개 시각보다 12시간 먼저 깨운다(tools/wb_trigger.py SLOT_KST · LEAD_H).
 #   GitHub 예약이 6~10시간씩 늦게 돌아 표가 새벽에 올라갔다. 이제 늦게 돌아도 정한 시각에 공개된다(비공개 + 예약 공개).
 #   어느 편인지는 '깨운 cron 이 맡은 공개 시각'으로 정한다 — 늦게 돌아도 날짜가 밀리지 않는다.
-# 끄기: 레포 변수 WB_TRIGGERS=0.
+# ★2026-12-03 하루치 채우기 — 12/2 몫 예약이 통째로 안 와서 12/3 표 쇼츠가 0편이었다(12/1 은 21시간 지연).
+#   이제 깨어날 때마다 자기 편 다음에 '앞으로 24시간 안에 공개될 편'을 전부 만든다(원격에 있으면 건너뜀).
+#   하루에 예약이 한 번만 와도 그 뒤 하루치가 예약된다. 손으로 돌릴 땐 which=catchup 한 번이면 된다.
+#   ★shorts.yml 은 실행 1 + 대기 1 — 대기가 있는데 또 push 하면 앞 대기가 취소된다(12/2 사고). 그래서 push 는
+#   쇼츠 대기 줄이 비었을 때 하나씩, 방금 push 한 실행이 보인 뒤에 다음 것을 넣는다.
+# 끄기: 레포 변수 WB_TRIGGERS=0 (전부) · WB_CATCHUP=0 (하루치 채우기만 — 예전처럼 자기 편만) · 창 길이 WB_CATCHUP_H(기본 24).
 on:
   schedule:
     # 깨우는 시각(UTC) = 공개 시각(KST) − 12시간 · 정각은 붐벼서 06:00·12:00 편은 7분 뒤에 깨운다
@@ -25,7 +30,7 @@ on:
       which:
         description: "무엇을 깨울까"
         type: choice
-        options: [fortune, name_year, name_am, name_surname, name_pm, pulli, theme, wisdom]
+        options: [catchup, fortune, name_year, name_am, name_surname, name_pm, pulli, theme, wisdom]
       dry:
         description: "push 하지 않고 만들기만(검증)"
         type: boolean
@@ -33,6 +38,7 @@ on:
 
 permissions:
   contents: read
+  actions: read          # 쇼츠 대기 줄 보기(gh api …/shorts.yml/runs) — push 는 PAT
 
 concurrency:
   group: wb-triggers-${{ github.event.schedule || inputs.which }}
@@ -42,7 +48,7 @@ jobs:
   trigger:
     if: (vars.WB_TRIGGERS || '1') != '0'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 75   # 하루치 채우기 — 편마다 앞 쇼츠(약 3분)가 대기 줄에서 빠지길 기다린다
     env:
       TZ: Asia/Seoul
       PYTHONUTF8: "1"
@@ -94,27 +100,89 @@ jobs:
           WHICH: ${{ steps.w.outputs.which }}
           DRY: ${{ inputs.dry && '1' || '' }}
           PAT: ${{ secrets.GH_PAT }}
+          GH_TOKEN: ${{ github.token }}        # 쇼츠 대기 줄 읽기만(actions: read)
+          CATCHUP: ${{ vars.WB_CATCHUP || '1' }}
+          CATCHUP_H: ${{ vars.WB_CATCHUP_H || '24' }}
         run: |
           set -euo pipefail
           if [ -z "$PAT" ] && [ -z "$DRY" ]; then
             echo "::error::GH_PAT 시크릿이 없다 — GITHUB_TOKEN 으로 push 하면 쇼츠 워크플로가 안 깨어나 조용히 멈춘다. 멈춘다."
             exit 1
           fi
-          python3 tools/wb_trigger.py "$WHICH" --env "$RUNNER_TEMP/t.env"
-          . "$RUNNER_TEMP/t.env"            # BRANCH · FILE(비면 오늘 건너뜀) · MSG · WHO
-          if [ -z "${FILE:-}" ]; then echo "오늘은 건너뜀"; exit 0; fi
-          git fetch -q origin "$BRANCH" || true
-          if git cat-file -e "origin/$BRANCH:$FILE" 2>/dev/null; then
-            echo "⏭️ origin/$BRANCH 에 $FILE 이 이미 있다 — 다시 push 하지 않는다(중복 업로드 방지)"
-            exit 0
+          RUNS="repos/$GITHUB_REPOSITORY/actions/workflows/shorts.yml/runs"
+
+          # 쇼츠 대기 줄이 빌 때까지(최대 30분) — 대기가 있는데 push 하면 그 대기가 취소된다
+          wait_shorts() {
+            local i n
+            for i in $(seq 1 90); do
+              n=$(gh api "$RUNS?status=pending&per_page=1" --jq .total_count 2>/dev/null || echo 0)
+              [ "$n" = "0" ] && return 0
+              [ "$i" = "1" ] && echo "   쇼츠 대기 줄에 $n 개 — 빠질 때까지 기다린다"
+              sleep 20
+            done
+            return 1
+          }
+          # 방금 push 한 커밋의 쇼츠 실행이 생길 때까지(최대 3분) — 안 보고 다음 걸 넣으면 둘 다 대기가 돼 하나가 취소된다
+          seen_run() {
+            local i n
+            for i in $(seq 1 18); do
+              n=$(gh api "$RUNS?head_sha=$1&per_page=1" --jq .total_count 2>/dev/null || echo 0)
+              [ "$n" != "0" ] && return 0
+              sleep 10
+            done
+            return 1
+          }
+          # 이 브랜치에 이 파일이 한 번이라도 올라갔나 — 끝 커밋만 보면 안 된다: push 마다 브랜치는 main + 그 편 한 장이라,
+          # 늦게 온 예약이 지난 날 편을 넣으면 하루치 채우기가 먼저 넣은 다음 날 편이 끝에서 빠진다(그걸 또 넣으면 두 번 돈다)
+          pushed() { [ -n "$(git log -1 --full-history --format=%H "origin/$1" -- "$2" 2>/dev/null)" ]; }
+          # 한 편 push — $1 env 파일(BRANCH · FILE(비면 차례 아님) · MSG · WHO) · $2 own|catchup
+          push_one() {
+            local BRANCH="" FILE="" MSG="" WHO=""
+            . "$1"
+            if [ -z "$FILE" ]; then echo "오늘은 건너뜀"; return 0; fi
+            git fetch -q origin "$BRANCH" || true
+            if pushed "$BRANCH" "$FILE"; then
+              echo "⏭️ origin/$BRANCH 에 $FILE 이 이미 올라갔다 — 다시 push 하지 않는다(중복 업로드 방지)"
+              return 0
+            fi
+            # 만든 파일(추적 안 됨)은 그대로 남는다 · -f: 앞 편이 남긴 커밋 파일(하루치 채우기가 다시 썼을 수 있다)은 버린다
+            git checkout -q -f -B "$BRANCH" origin/main
+            git add -f "$FILE"
+            git -c user.name="$WHO" -c user.email="$WHO@users.noreply.github.com" commit -q -m "$MSG"
+            if git rev-parse -q --verify "origin/$BRANCH" >/dev/null; then
+              git -c user.name="$WHO" -c user.email="$WHO@users.noreply.github.com" merge -s ours --no-edit "origin/$BRANCH"
+            fi
+            if [ -n "$DRY" ]; then echo "dry — push 안 함: $BRANCH $FILE"; git show --stat HEAD | head -5; return 0; fi
+            if ! wait_shorts; then
+              if [ "$2" = "catchup" ]; then
+                echo "::warning title=하루치 채우기 멈춤::쇼츠 대기 줄이 30분 넘게 안 빠진다 — $FILE 부터는 다음 깨어날 때 채운다"
+                CU_STOP=1; return 0
+              fi
+              echo "::warning::쇼츠 대기 줄이 30분 넘게 안 빠진다 — 제 편은 그래도 넣는다(예전처럼)"
+            fi
+            if ! git push -q origin "$BRANCH"; then        # 다른 실행이 같은 편을 먼저 넣었으면 건너뜀
+              git fetch -q origin "$BRANCH" || true
+              if pushed "$BRANCH" "$FILE"; then echo "⏭️ $FILE — 다른 실행이 먼저 넣었다"; return 0; fi
+              echo "::error::push 실패: $BRANCH ← $FILE"; return 1
+            fi
+            [ "$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)" = "$(git rev-parse HEAD)" ] || { echo "::error::push 확인 실패"; return 1; }
+            echo "✅ $BRANCH ← $FILE"
+            seen_run "$(git rev-parse HEAD)" || echo "::warning::$FILE 쇼츠 실행이 3분 안에 안 보인다"
+          }
+
+          # ① 깨운 cron 이 맡은 편(예전과 같다 — 공개 시각이 지났어도 그날이면 만든다)
+          if [ "$WHICH" != "catchup" ]; then
+            python3 tools/wb_trigger.py "$WHICH" --env "$RUNNER_TEMP/t.env"
+            push_one "$RUNNER_TEMP/t.env" own
           fi
-          git checkout -q -B "$BRANCH" origin/main      # 만든 파일(추적 안 됨)은 그대로 남는다
-          git add -f "$FILE"
-          git -c user.name="$WHO" -c user.email="$WHO@users.noreply.github.com" commit -q -m "$MSG"
-          if git rev-parse -q --verify "origin/$BRANCH" >/dev/null; then
-            git -c user.name="$WHO" -c user.email="$WHO@users.noreply.github.com" merge -s ours --no-edit "origin/$BRANCH"
-          fi
-          if [ -n "$DRY" ]; then echo "dry — push 안 함: $BRANCH $FILE"; git show --stat HEAD | head -5; exit 0; fi
-          git push origin "$BRANCH"
-          [ "$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)" = "$(git rev-parse HEAD)" ] || { echo "::error::push 확인 실패"; exit 1; }
-          echo "✅ $BRANCH ← $FILE"
+          # ② 하루치 채우기 — 앞으로 CATCHUP_H 시간 안에 공개될 편 중 원격에 없는 것(공개 순)
+          if [ "$CATCHUP" = "0" ]; then echo "하루치 채우기 꺼짐(WB_CATCHUP=0)"; exit 0; fi
+          CU_STOP=""
+          python3 tools/wb_trigger.py catchup --env-dir "$RUNNER_TEMP/cu" --hours "$CATCHUP_H" \
+            || echo "::warning title=하루치 채우기 실패::만든 것까지만 넣는다 — 위 로그를 보라"
+          for f in "$RUNNER_TEMP"/cu/*.env; do
+            [ -e "$f" ] || continue
+            push_one "$f" catchup
+            if [ -n "$CU_STOP" ]; then break; fi
+          done
+          echo "하루치 채우기 끝"
