@@ -1,0 +1,20 @@
+{
+ "date": "2026-11-29",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "ok": true,
+ "tries": 1,
+ "tokens": {
+  "input": 44,
+  "cache_write": 60429,
+  "cache_read": 789566,
+  "output": 13889,
+  "web_search": 20,
+  "web_fetch": 6
+ },
+ "usd": 0.938,
+ "errors": [],
+ "history": [
+  []
+ ]
+}
