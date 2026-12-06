@@ -35,13 +35,16 @@ jobs:
           python -m pip install -q -r pipeline/requirements.txt numpy pillow google-api-python-client google-auth
           ffmpeg -version | head -1
 
-      - name: S. stdin 이 원인인가(테스트 그대로 vs stdin 닫고)
+      - name: R. 반복 — 고친 테스트 8번(stdin 그대로 4 · /dev/null 4) · 고치기 전(main) 4번
         continue-on-error: true
         run: |
           set +e
-          echo "단계 stdin: $(ls -l /proc/self/fd/0 | sed 's/.*-> //')"
-          python -c "import os,sys,stat; m=os.fstat(0).st_mode; print('python stdin:', 'tty' if sys.stdin.isatty() else ('fifo' if stat.S_ISFIFO(m) else ('chr' if stat.S_ISCHR(m) else ('reg' if stat.S_ISREG(m) else ('sock' if stat.S_ISSOCK(m) else oct(m))))))"
-          S=$SECONDS; timeout -k 5 60 python pipeline/test_shorts_bgm.py > "$RUNNER_TEMP/s1.txt" 2>&1; echo "S1 stdin 그대로      rc=$? $((SECONDS-S))s"
-          S=$SECONDS; timeout -k 5 60 python pipeline/test_shorts_bgm.py < /dev/null > "$RUNNER_TEMP/s2.txt" 2>&1; echo "S2 stdin=/dev/null   rc=$? $((SECONDS-S))s"
-          tail -2 "$RUNNER_TEMP/s2.txt"
-          S=$SECONDS; timeout --foreground -k 5 60 python pipeline/test_shorts_bgm.py > "$RUNNER_TEMP/s3.txt" 2>&1; echo "S3 timeout --foreground rc=$? $((SECONDS-S))s"
+          git worktree add -q "$RUNNER_TEMP/main" origin/main
+          for i in 1 2 3 4; do S=$SECONDS; timeout -k 5 90 python pipeline/test_shorts_bgm.py > "$RUNNER_TEMP/r.txt" 2>&1; echo "고친 것 · stdin 그대로 #$i rc=$? $((SECONDS-S))s $(tail -1 "$RUNNER_TEMP/r.txt")"; done
+          for i in 1 2 3 4; do S=$SECONDS; timeout -k 5 90 python pipeline/test_shorts_bgm.py < /dev/null > "$RUNNER_TEMP/r.txt" 2>&1; echo "고친 것 · stdin=/dev/null #$i rc=$? $((SECONDS-S))s $(tail -1 "$RUNNER_TEMP/r.txt")"; done
+          cd "$RUNNER_TEMP/main"
+          for i in 1 2; do S=$SECONDS; timeout -k 5 45 python pipeline/test_shorts_bgm.py > /dev/null 2>&1; echo "고치기 전 · stdin 그대로 #$i rc=$? $((SECONDS-S))s"; done
+          for i in 1 2; do S=$SECONDS; timeout -k 5 45 python pipeline/test_shorts_bgm.py < /dev/null > /dev/null 2>&1; echo "고치기 전 · stdin=/dev/null #$i rc=$? $((SECONDS-S))s"; done
+
+      - name: C. 이 브랜치 전체 테스트(refill-pr.yml 과 같은 명령)
+        run: bash tools/run_tests.sh
