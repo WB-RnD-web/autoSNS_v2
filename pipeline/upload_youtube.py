@@ -9,7 +9,7 @@
 
 사용:
   python pipeline/upload_youtube.py --video output/renders/2026-06-19_final.mp4 \
-      --title "[일상공감뉴스] ... #Shorts" --description "..." --privacy private
+      --title "[왕별이] ... #Shorts" --description "..." --privacy private
 """
 from __future__ import annotations
 import argparse

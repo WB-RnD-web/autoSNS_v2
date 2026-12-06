@@ -65,7 +65,7 @@ TOPIC = "ai"
 SLOTS = {"am": "오전", "pm": "저녁"}           # 오전 ≈10:35 · 저녁 ≈19:15 KST 발행(루틴 cron 은 PR 참고)
 BRANCHES = ("routine/ai_am", "routine/ai_pm")  # ★누적 브랜치 — 지난 대본이 곧 중복 검사 이력이다
 NAME_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_ai_(am|pm)_storyboard\.json$")
-BRAND = "일상공감뉴스 · AI"
+BRAND = "왕별이 · AI"
 ACCENT = "#5EC8D8"          # 거의 검정 배경(#0A0808) 대비 10:1 — 정치(#8FB0C9)·운세(금색)와 겹치지 않는 청록
 MARKER = "AI 소식"            # 설명란 마지막 줄 'AI 소식 <날짜> <오전|저녁>' — 유튜브 쪽 중복 업로드 판정에 쓴다
 

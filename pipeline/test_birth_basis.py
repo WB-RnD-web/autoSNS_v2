@@ -111,6 +111,8 @@ d = dt.date(2026, 10, 9)
 daily = FC.build_spec({"date": d.isoformat(), "topic": "fortune", "notes": "", "scenes": []})
 ck("매일 띠 운세 카드: 기준 줄 + 설명", daily["scenes"][0].get("basis") == B.SCREEN_DDI
    and "입춘" in FC.meta({"date": d.isoformat(), "topic": "fortune", "notes": ""})["description"])
+ck("매일 띠 운세 카드 발밑 이름 = '왕별이 · 운세'(12/6 · 옛 이름 '일상공감뉴스'가 남아 있었다)",
+   daily["scenes"][0].get("brand") == "왕별이 · 운세", daily["scenes"][0].get("brand"))
 for name, sb in (("띠 테마", T.storyboard(d)), ("등급표", TC.storyboard(d)), ("궁합표", GC.storyboard(d)),
                  ("풀이형", PC.storyboard(d))):
     ck(f"{name}: 첫 장 기준 줄 = 띠 · 설명에 입춘 안내", sb["scenes"][0].get("basis") in (B.SCREEN_DDI, B.SCREEN_DDI_WIDE)
