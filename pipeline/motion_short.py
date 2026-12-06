@@ -586,6 +586,10 @@ OUTRO_LEAD, OUTRO_TAIL, OUTRO_GAP = 0.08, 0.08, 0.08   # 목소리 앞 · 뒤 �
 OUTRO_TEMPO_MAX = 1.18               # 넘칠 때만 · 10/25 실측 76줄은 대개 1.00~1.07배(합성할 때마다 ±0.15초 흔들려 최악 1.16배)
 OUTRO_BOX = 820                      # 판 안 글자 폭(판 900 − 안쪽 여백 40 × 2)
 OUTRO_F1_MAX, OUTRO_F1_SPLIT, OUTRO_F2 = 128, 108, 72   # 큰 글자 최대 · 이보다 작아지면 두 줄로 · 둘째 줄
+# ★12/8~ '내일 1위는 누굴까요? / 내일 또 만나요'(outro.TEASER_FROM · kind 'teaser') — 사용자 12/6 "15초 정도까진 늘어져도
+#   괜찮으니 여유 있게": 빠르게 읽지 않고(빠르기 그대로) 목소리가 끝난 뒤에도 글자를 TEASER_HOLD 초 더 둔다. 길이 2.5~3.2초.
+TEASER_MIN, TEASER_MAX, TEASER_HOLD = 2.5, 3.2, 0.6
+TOTAL_CAP = 15.0                     # 표 쇼츠 한 편 길이 상한(끝인사까지) — 도장 덕에 늘리는 몫만 여기서 멈춘다(목소리는 자르지 않는다)
 CSS_OUTRO = """
 #outro{position:absolute;inset:0;z-index:55;opacity:0;pointer-events:none;}
 #outro .ov{position:absolute;inset:0;background:rgba(10,8,8,.80);}
@@ -636,14 +640,28 @@ def outro_split(text):
     return lines, int(min(OUTRO_F1_MAX, OUTRO_BOX / max(_outro_em(x) for x in lines)))
 
 
-def outro_timing(durs):
+def outro_timing(durs, kind=None):
     """문장별 말소리 길이(무음 자른 뒤) → (빠르기, 목소리 길이, 끝인사 길이). 길이는 OUTRO_MIN~OUTRO_MAX 를 지키고,
-    빠르기가 OUTRO_TEMPO_MAX 에 닿아도 넘치면 그만큼 길어진다(목소리를 자르지 않는다)."""
+    빠르기가 OUTRO_TEMPO_MAX 에 닿아도 넘치면 그만큼 길어진다(목소리를 자르지 않는다).
+    kind 'teaser'(12/8~)는 여유 있게 — 빠르게 하지 않고 TEASER_MIN~TEASER_MAX · 목소리 뒤 TEASER_HOLD 초."""
+    mn, mx, tail, tmax = ((TEASER_MIN, TEASER_MAX, TEASER_HOLD, 1.0) if kind == "teaser"
+                          else (OUTRO_MIN, OUTRO_MAX, OUTRO_TAIL, OUTRO_TEMPO_MAX))
     speech = sum(durs) + OUTRO_GAP * max(0, len(durs) - 1)
-    room = OUTRO_MAX - OUTRO_LEAD - OUTRO_TAIL
-    tempo = 1.0 if speech <= room else min(OUTRO_TEMPO_MAX, speech / room)
+    room = mx - OUTRO_LEAD - tail
+    tempo = 1.0 if speech <= room else min(tmax, speech / room)
     vo = speech / tempo
-    return round(tempo, 3), round(vo, 3), round(max(OUTRO_MIN, OUTRO_LEAD + vo + OUTRO_TAIL), 2)
+    return round(tempo, 3), round(vo, 3), round(max(mn, OUTRO_LEAD + vo + tail), 2)
+
+
+def table_min_total(min_total, intro=None, outro_dur=0.0):
+    """표를 붙잡아 둘 최소 길이(초). 도장이 표를 덮는 시간(hold + fade)만큼 더 둬서 도장이 걷힌 뒤에도
+    원래 읽을 시간을 다 준다(사용자 12/6 "여유 있게") — 다만 끝인사까지 TOTAL_CAP 을 넘지 않는 데까지만.
+    원래 최소 길이보다 줄이지는 않는다."""
+    min_total = float(min_total or 0)
+    if not intro or not min_total:
+        return min_total
+    cover = float(intro.get("hold") or 0) + float(intro.get("fade") or 0)
+    return round(max(min_total, min(min_total + cover, TOTAL_CAP - float(outro_dur or 0))), 2)
 
 
 def outro_html(o, light=False):
@@ -690,7 +708,8 @@ def outro_audio(o, workdir):
     if not parts:
         return None
     durs = [probe_dur(p) for p in parts]
-    tempo, _, dur = outro_timing(durs)
+    kind = o.get("kind")
+    tempo, _, dur = outro_timing(durs, kind)
     ins, chain = [], []
     for k, p in enumerate(parts):
         ins += ["-i", p]
@@ -700,7 +719,7 @@ def outro_audio(o, workdir):
     out = os.path.join(workdir, "vo_outro.wav")
     sh([FFMPEG, "-y", *ins, "-filter_complex", fc, "-map", "[o]", out])
     vo = probe_dur(out)
-    dur = max(dur, round(OUTRO_LEAD + vo + OUTRO_TAIL, 2))       # 실제 길이로 한 번 더 — 목소리가 잘리지 않게
+    dur = max(dur, round(OUTRO_LEAD + vo + (TEASER_HOLD if kind == "teaser" else OUTRO_TAIL), 2))   # 실제 길이로 한 번 더 — 목소리가 잘리지 않게
     return {"vo": out, "vo_dur": round(vo, 2), "tempo": tempo, "dur": dur,
             "t2": round(OUTRO_LEAD + (durs[0] + OUTRO_GAP) / tempo, 2) if len(durs) > 1 else OUTRO_LEAD}
 
@@ -1739,13 +1758,9 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
         v = spec["_vo_check"]
         print(f"   🎧 받아쓰기 대조: 맞음 {v['ok']}/{v['checked']} · 다시 {v['redo']} · edge {v['edge']}"
               f" · 건너뜀 {v['skipped']} ({v['sec']}초)")
-    # 한 장 표처럼 내레이션이 짧은 형식은 최소 길이만큼 화면을 붙잡아 둔다(오디오는 apad 로 무음 채움)
-    min_total = float(spec.get("_min_total") or 0)
-    if total < min_total:
-        scenes[-1]["clip"] = round(min_total - scenes[-1]["start"], 2)
-        total = round(min_total, 2)
-    # ②' 표 쇼츠 끝인사(outro.py) — 표가 다 끝난 뒤(최소 길이까지 머문 뒤)에 붙인다. 목소리가 안 되면 끝인사 없이 간다.
-    outro = None
+    # ②' 표 쇼츠 끝인사(outro.py) 목소리를 먼저 만든다 — 길이를 알아야 표를 얼마나 붙잡아 둘지(TOTAL_CAP) 정한다.
+    #   목소리가 안 되면 끝인사 없이 간다.
+    oa = None
     if spec.get("_outro"):
         try:
             outro_html(spec["_outro"])                       # 글 배치가 깨지면 여기서 걸러 끝인사 없이 간다
@@ -1753,10 +1768,18 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
         except Exception as e:  # noqa: BLE001
             sys.stderr.write(f"[warn] 끝인사 목소리 실패 → 끝인사 없이: {e}\n")
             oa = None
-        if oa:
-            outro = dict(spec["_outro"], start=total, **oa)
-            total = round(total + oa["dur"], 2)
-            scenes[-1]["clip"] = round(total - scenes[-1]["start"], 2)    # 표는 끝인사 밑에 그대로 깔린다
+    # 한 장 표처럼 내레이션이 짧은 형식은 최소 길이만큼 화면을 붙잡아 둔다(오디오는 apad 로 무음 채움)
+    #   첫 화면 도장이 있으면 덮은 시간만큼 더(table_min_total · 끝인사까지 TOTAL_CAP 안)
+    min_total = table_min_total(spec.get("_min_total"), intro_st, oa["dur"] if oa else 0.0)
+    if total < min_total:
+        scenes[-1]["clip"] = round(min_total - scenes[-1]["start"], 2)
+        total = round(min_total, 2)
+    # 끝인사는 표가 다 끝난 뒤(최소 길이까지 머문 뒤)에 붙인다
+    outro = None
+    if oa:
+        outro = dict(spec["_outro"], start=total, **oa)
+        total = round(total + oa["dur"], 2)
+        scenes[-1]["clip"] = round(total - scenes[-1]["start"], 2)    # 표는 끝인사 밑에 그대로 깔린다
     spec["_outro_applied"] = outro
     if intro_st:
         try:
