@@ -44,6 +44,38 @@ ck("받아쓰기가 한글 숫자로 내도 맞게 본다(칠십 살 · 일위 �
    and V.missing("1966년생", "천구백육십육년생") == [] and V.missing("12위 개띠", "십이위 개띠") == [])
 ck("…낱말 속 글자는 숫자로 읽지 않는다(검사일 ≠ 4일)", V.missing("4일", "검사일") == ["4일"])
 ck("받아쓰기에 더 있는 말은 괜찮다", V.missing("1위 닭띠", "자 오늘 1위는 바로 닭띠입니다 축하드려요") == [])
+ck("★날짜 뒤 요일('11일 일요일' · '7일 월요일')을 한글 숫자로 잘못 바꾸지 않는다(12/6 시험 렌더에서 맞는 목소리를 틀렸다고 봄)",
+   V.missing("10월 11일 일요일 아침, 띠별로 드리는 한마디예요.", "10월 11일 일요일 아침 띠별로 드리는 한마디예요.") == []
+   and V.missing("12월 7일 월요일", "12월 7일 월요일") == [] and V._arabic("11일 일요일") == "11일 일요일")
+
+print("── 실제 대본으로(표 만드는 코드가 낸 내레이션 · 받아쓰기가 대본 그대로 들었을 때 다르다고 하면 안 된다)")
+import datetime as _dt      # noqa: E402
+import re as _re            # noqa: E402
+import fortune_card, theme_card, pulli_card, newyear_series, newyear_card, tier_card, gunghap_card  # noqa: E402,E401
+import blessing_card, age_card, name_card  # noqa: E402,E401
+_B = [("fortune", fortune_card.make_storyboard), ("theme", theme_card.storyboard), ("pulli", pulli_card.storyboard),
+      ("newyear_series", newyear_series.storyboard), ("newyear_card", newyear_card.storyboard), ("tier", tier_card.storyboard),
+      ("gunghap", gunghap_card.storyboard), ("blessing", blessing_card.storyboard),
+      ("age", lambda d: age_card.storyboard(d, "fortune_age"))] + [
+     (f"name:{sl}", lambda d, sl=sl: name_card.storyboard(d, sl)) for sl in name_card.ROTATION]
+_n, _bad = 0, []
+for _name, _fn in _B:
+    for _k in range(28):
+        _d = _dt.date(2026, 12, 7) + _dt.timedelta(days=_k)
+        try:
+            _sb = _fn(_d)
+        except Exception:  # noqa: BLE001 — 그날 편이 없는 꼴
+            continue
+        for _sc in _sb.get("scenes", []):
+            _t = _sc.get("narration") or ""
+            if not V.tokens(_t):
+                continue
+            _n += 1
+            for _h in (_t, _re.sub(r"[,.!?·]", "", _t), _t.replace(" ", "")):
+                if V.missing(_t, _h):
+                    _bad.append((_name, str(_d), _t[:60]))
+                    break
+ck(f"4주 × 표 꼴 전부의 내레이션 {_n}줄: 대본 그대로(쉼표·띄어쓰기 없어도) 들리면 다 맞음", _n > 300 and not _bad, _bad[:3])
 
 print("── Spark 받아쓰기 클라이언트(wbspark.stt — 가짜 응답)")
 
