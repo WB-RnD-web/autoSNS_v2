@@ -110,7 +110,7 @@
        - 고침: `apad`를 아예 안 쓴다. 길이 total짜리 **무음 바탕(`anullsrc`) 위에 목소리를 얹고** `amix duration=first`로 끝낸다. `apad=whole_dur`도 ffmpeg 8에선 가끔 덧대기를 빼먹고 3.8초에서 끝났다(10번 중 1번).
        - 더해서 `-nostdin` · 시간 제한(`MIX_TIMEOUT` 120초, 배경음은 넘기면 목소리만, 목소리만은 한 번 더). 소리 크기는 같다(테스트가 본다).
        - `tools/run_tests.sh`: 테스트 하나에 시간 제한(`TEST_TIMEOUT` 기본 600초) · 걸린 시간 표시 · 출력 버퍼 끔. 끝나지 않는 테스트가 실행기를 죽이지 않고 이름과 함께 ❌로 남는다.
-   - 옛 채우기 브랜치(`refill/wb_lf27-20261118`~`20261205`)는 같은 내용이 매일 다시 쌓인 것이다. 머지 뒤 지워도 된다(지우기는 사용자 확인 뒤).
+   - 옛 채우기 브랜치(`refill/wb_lf27-20261118`~`20261205`)는 12/6 사용자가 지웠다(`knowledge/06` 8절).
 2. **발행 감시(`orphan-check.yml`) 실패 12/1~12/5 매일 — 대부분 거짓 경보다(12/6 확인).**
    - 12/5 경보 '`fortune_name`·`wisdom` 12/4 누락': 12/4 '내 것 찾기' 편은 12/3 21:50에 미리(예약) 올라가 있었다. 감시는 '그날 날짜의 커밋'만 봐서, 미리 만들기(#194)·하루치 채우기(#205) 뒤로는 빠진 걸로 오해한다. `wisdom`은 시험이 11/30에 끝나 특별한 날만 나간다.
    - 고칠 거리(미착수): 감시가 커밋 날짜 대신 파일 이름의 공개 날짜를 보게 하고, 끝난 시험(wisdom)은 빼기.
@@ -197,6 +197,8 @@ python tools/runway.py                                    # 재고
 
 - `gh` 로그인은 **사용자가** 클라우드 환경 설정의 환경 변수(`GH_TOKEN`)로 넣는다. 세션이 토큰을 받거나 다루지 않는다.
   - 12/6 확인: `GH_TOKEN`이 들어가 있어 `gh run list`·`gh api repos/WB-RnD-web/autoSNS_v2/actions/...`가 된다. 실행 중인 job의 로그는 끝나야 받아진다.
+  - 세션 토큰으로 **안 되는 것**(12/6 403): 워크플로 수동 실행, 실행 기록 지우기, 다른 브랜치 지우기. 사용자가 웹이나 PC의 `gh`로 한다.
+    - 사용자 PC는 Windows PowerShell이다. 명령은 PowerShell 문법으로 준다(`foreach ($b in $brs) { … }` — bash `for … do` 는 안 된다). PC `gh`는 12/6에 로그인했다.
 - **로컬 통과 ≠ Actions 통과.** Actions는 ubuntu-26.04(ffmpeg 8.0.1 · Python 3.12)이고, 클라우드 세션 컨테이너는 24.04(ffmpeg 6.1)다.
   - 세션 컨테이너엔 `pipeline/requirements.txt` 패키지와 `fonts-noto-cjk`가 없다. 전체 테스트 전에 `pip install -r pipeline/requirements.txt`, `apt-get install -y fonts-noto-cjk`(무료).
   - 12/6 이 레포용 개인 클라우드 환경 `autoSNS_v2`를 만들었다(사용자 승인). 위 설치를 준비 스크립트로 넣었고(새 세션에서 처음 돈다 · 아직 검증 전), 네트워크에 `www.instagram.com`을 열었다. 그래도 인스타는 로그인 없는 접속을 막는다(429 · 빈 화면) → 릴스는 사용자가 분석해 오거나 캡처를 준다.
@@ -221,6 +223,7 @@ python tools/runway.py                                    # 재고
 | 12/6 PR ④ | 받아쓰기 대조 거짓 경보 고침('11일 일요일' → '111일'로 바꾸던 한글 숫자 변환) |
 | 12/6 PR ⑤ | 06시 신년 시리즈 접기(`SERIES_UNTIL` 12/5 · 판정일 지난 `newyear-slot` · `newyear-pull-forward` 닫음) |
 | 12/6 PR ⑥ | 판정 PR 봇(`judge-api.yml` · `tools/judge_api.py`) · `lf27-series` 사용자 결정으로 닫음 |
+| 12/6 정리(사용자 PC) | 시험용 실행 기록 14건 · 옛 브랜치 66개(채우기 17 · 시험 3 · 머지된 작업 46) 지움 → 브랜치는 `main`·`routine/*`·`data/*`·세션 브랜치만 |
 | 12/6 PR ⑦ | 안 쓰는 워크플로 13개 지움(인스타·고양이·구미호·옛 맥박 루틴·주간 롱폼·미아 복구) · 판정 PR 봇 첫 시험(dry: `nt-relaunch-3d` 접기 · 0.08달러 · 9분) |
 | 12/6 PR ② | 끝인사 끄기 A/B(12/16~12/29) 날짜표 · 맥박이 실험 기간(start~end)만 세고 조회 비율(med48_ratio)도 냄 · 밤 라디오 빗소리 직전 구독 한마디 |
 | 12/6 PR | 깊이 보기 E17~E28 채우기 + 채우기 PR 막던 테스트 2개(runway 고정 날짜 · ffmpeg 8 목소리 섞기 멈춤) + run_tests 시간 제한 + 인스타 릴스에서 배운 것(문서) · `wbspark.py`에 있던 집 장비 주소 지움 |
