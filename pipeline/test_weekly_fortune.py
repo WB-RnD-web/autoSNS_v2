@@ -455,36 +455,41 @@ def gh_match(pats, ref):
 
 
 trig = {n: push_branches(t) for n, t in flows.items()}
-ck("routine/weekly_fortune 에 반응하는 push 워크플로는 weekly-fortune.yml 하나",
-   [n for n, p in trig.items() if p is not None and gh_match(p, WF.BRANCH)] == ["weekly-fortune.yml"],
+_wf_owner = ["weekly-fortune.yml"] if "weekly-fortune.yml" in flows else []   # 12/6 주간 롱폼 워크플로 지움(10/25 끝)
+ck("routine/weekly_fortune 에 반응하는 push 워크플로는 weekly-fortune.yml 하나(지웠으면 아무것도)",
+   [n for n, p in trig.items() if p is not None and gh_match(p, WF.BRANCH)] == _wf_owner,
    str({n: p for n, p in trig.items() if p}))
 ck("shorts.yml: 날짜 브랜치는 그대로 · routine/weekly_fortune 은 뺀다",
    gh_match(trig["shorts.yml"], "routine/2026-10-05_fortune") and not gh_match(trig["shorts.yml"], WF.BRANCH))
-tramp, run = flows["weekly-fortune.yml"], flows["weekly-fortune-run.yml"]
-ck("weekly-fortune.yml: 경로 output/weekly_fortune/** · main 의 실행 파일을 부른다(누적 브랜치 사본 방지)",
-   '"output/weekly_fortune/**"' in tramp and "weekly-fortune-run.yml@main" in tramp and "secrets: inherit" in tramp)
-ck("…수동 실행 기본 = 견본 · 업로드 없음 · 비공개",
-   re.search(r'script:\n\s+description:[^\n]*\n\s+default: "docs/samples/weekly_fortune_sample.json"', tramp)
-   and re.search(r"no_upload:\n(?:\s+[^\n]*\n){2}\s+default: true", tramp)
-   and re.search(r"force_private:\n(?:\s+[^\n]*\n){2}\s+default: true", tramp))
-ck("…견본 파일이 레포에 있다", os.path.exists(os.path.join(ROOT, "docs", "samples", "weekly_fortune_sample.json")))
-ck("weekly-fortune-run.yml: 코드는 main · 새로 추가된 대본만 · 테스트 먼저",
-   "ref: main" in run and "--diff-filter=A" in run
-   and run.index("pipeline/test_weekly_fortune.py") < run.index("python run_weekly_fortune.py"))
-ck("…ledger 캐시 접두가 다른 워크플로와 안 겹친다",
-   "key: weeklyfortune-ledger-" in run and not any(
-       re.search(r"restore-keys:\s*(\S+)", t) and "weeklyfortune-ledger-".startswith(
-           re.search(r"restore-keys:\s*(\S+)", t).group(1)) for n, t in flows.items() if n != "weekly-fortune-run.yml"))
-ck("…목소리 한 건씩 · 번역 끔 · 읽기 권한만", 'WEEKLY_TTS_WORKERS: "1"' in run and 'I18N_LOCALIZE: "0"' in run
-   and not re.search(r"(?m)^\s*contents:\s*write", run + tramp))
-ck("…수동 실행만 영상·썸네일·순위표를 아티팩트로", "if: always() && inputs.manual" in run
-   and "*_weekly_fortune.mp4" in run and "*_weekly_fortune_thumb.jpg" in run)
+if "weekly-fortune.yml" in flows:
+    tramp, run = flows["weekly-fortune.yml"], flows["weekly-fortune-run.yml"]
+    ck("weekly-fortune.yml: 경로 output/weekly_fortune/** · main 의 실행 파일을 부른다(누적 브랜치 사본 방지)",
+       '"output/weekly_fortune/**"' in tramp and "weekly-fortune-run.yml@main" in tramp and "secrets: inherit" in tramp)
+    ck("…수동 실행 기본 = 견본 · 업로드 없음 · 비공개",
+       re.search(r'script:\n\s+description:[^\n]*\n\s+default: "docs/samples/weekly_fortune_sample.json"', tramp)
+       and re.search(r"no_upload:\n(?:\s+[^\n]*\n){2}\s+default: true", tramp)
+       and re.search(r"force_private:\n(?:\s+[^\n]*\n){2}\s+default: true", tramp))
+    ck("…견본 파일이 레포에 있다", os.path.exists(os.path.join(ROOT, "docs", "samples", "weekly_fortune_sample.json")))
+    ck("weekly-fortune-run.yml: 코드는 main · 새로 추가된 대본만 · 테스트 먼저",
+       "ref: main" in run and "--diff-filter=A" in run
+       and run.index("pipeline/test_weekly_fortune.py") < run.index("python run_weekly_fortune.py"))
+    ck("…ledger 캐시 접두가 다른 워크플로와 안 겹친다",
+       "key: weeklyfortune-ledger-" in run and not any(
+           re.search(r"restore-keys:\s*(\S+)", t) and "weeklyfortune-ledger-".startswith(
+               re.search(r"restore-keys:\s*(\S+)", t).group(1)) for n, t in flows.items() if n != "weekly-fortune-run.yml"))
+    ck("…목소리 한 건씩 · 번역 끔 · 읽기 권한만", 'WEEKLY_TTS_WORKERS: "1"' in run and 'I18N_LOCALIZE: "0"' in run
+       and not re.search(r"(?m)^\s*contents:\s*write", run + tramp))
+    ck("…수동 실행만 영상·썸네일·순위표를 아티팩트로", "if: always() && inputs.manual" in run
+       and "*_weekly_fortune.mp4" in run and "*_weekly_fortune_thumb.jpg" in run)
+else:
+    print("  ✓ weekly-fortune.yml (워크플로 파일 없음 — 12/6 접은 프로젝트 워크플로 정리 · 되살리면 다시 본다)")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import find_orphan_storyboards as FO  # noqa: E402
 ck("미아 감시가 output/weekly_fortune 를 본다 · 목적지 routine/weekly_fortune",
    "output/weekly_fortune/*.json" in FO.WATCH
    and FO.guess_topic("output/weekly_fortune/2026-10-05_weekly_fortune.json") == "weekly_fortune")
-ck("orphan-rescue 트리거에 output/weekly_fortune", '"output/weekly_fortune/**.json"' in flows["orphan-rescue.yml"])
+ck("orphan-rescue 트리거에 output/weekly_fortune(12/6 지웠으면 건너뜀)", "orphan-rescue.yml" not in flows
+   or '"output/weekly_fortune/**.json"' in flows["orphan-rescue.yml"])
 ck("ledger·로그는 커밋하지 않는다", all(x in open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
                                   for x in ("/output/weekly_fortune_ledger.json", "/output/weekly_fortune_log.json")))
 

@@ -467,25 +467,28 @@ with tempfile.TemporaryDirectory() as tmp:
         ck(f"{k}: 쓰레드 그림 {len(want)}장 {want[:1]}", sizes == want, sizes)
 
 print("── 워크플로 ──")
-wf = open(os.path.join(ROOT, ".github", "workflows", "insta-pick.yml"), encoding="utf-8").read()
-steps = re.split(r"(?m)^      - ", wf)
-st = next((x for x in steps if "pick_threads.py post" in x), "")
-ig = next((x for x in steps if "pick_plan.py post" in x), "")
-ck("쓰레드 단계는 인스타 게시 단계 뒤", wf.index("pick_plan.py post") < wf.index("pick_threads.py post"))
-ck("쓰레드 단계: push 때만 · 인스타 게시 성공 뒤 · continue-on-error",
-   "github.event_name == 'push'" in st and "steps.post.outcome == 'success'" in st and "continue-on-error: true" in st
-   and "id: post" in ig, st[:400])
-ck("쓰레드 토큰은 쓰레드 단계에만(인스타 단계엔 없음)", "secrets.THREADS_ACCESS_TOKEN" in st and "secrets.THREADS_USER_ID" in st
-   and "THREADS_ACCESS_TOKEN" not in ig)
-ck("쓰레드 단계는 자기 테스트를 먼저 돈다(인스타 테스트 단계는 그대로)", "test_pick_threads.py" in st
-   and st.index("test_pick_threads.py") < st.index("pick_threads.py post"))
-ck("쓰레드 실패는 경고로 보인다(잡은 실패로 안 만든다)", "steps.threads.outcome == 'failure'" in wf and "::warning" in wf
-   and "GITHUB_STEP_SUMMARY" in wf)
-ck("쓰레드 ledger 는 따로 캐시(인스타 ledger 캐시는 그대로)", "output/insta_pick_render/threads_posted.json" in wf
-   and "insta-pick-threads-ledger-" in wf and "key: insta-pick-ledger-${{ github.run_id }}" in wf)
-code = "\n".join(ln for ln in wf.splitlines() if not ln.strip().startswith("#"))
-ck("기간은 레포 변수가 아니라 코드(INSTA_THREADS 변수·날짜 조건에 기대지 않는다)", "vars.INSTA_THREADS " not in code
-   and "vars.INSTA_THREADS}" not in code and not re.search(r"THREADS_(FROM|TO)|2026-10-(11|24)", code))
+if os.path.exists(os.path.join(ROOT, ".github", "workflows", "insta-pick.yml")):
+    wf = open(os.path.join(ROOT, ".github", "workflows", "insta-pick.yml"), encoding="utf-8").read()
+    steps = re.split(r"(?m)^      - ", wf)
+    st = next((x for x in steps if "pick_threads.py post" in x), "")
+    ig = next((x for x in steps if "pick_plan.py post" in x), "")
+    ck("쓰레드 단계는 인스타 게시 단계 뒤", wf.index("pick_plan.py post") < wf.index("pick_threads.py post"))
+    ck("쓰레드 단계: push 때만 · 인스타 게시 성공 뒤 · continue-on-error",
+       "github.event_name == 'push'" in st and "steps.post.outcome == 'success'" in st and "continue-on-error: true" in st
+       and "id: post" in ig, st[:400])
+    ck("쓰레드 토큰은 쓰레드 단계에만(인스타 단계엔 없음)", "secrets.THREADS_ACCESS_TOKEN" in st and "secrets.THREADS_USER_ID" in st
+       and "THREADS_ACCESS_TOKEN" not in ig)
+    ck("쓰레드 단계는 자기 테스트를 먼저 돈다(인스타 테스트 단계는 그대로)", "test_pick_threads.py" in st
+       and st.index("test_pick_threads.py") < st.index("pick_threads.py post"))
+    ck("쓰레드 실패는 경고로 보인다(잡은 실패로 안 만든다)", "steps.threads.outcome == 'failure'" in wf and "::warning" in wf
+       and "GITHUB_STEP_SUMMARY" in wf)
+    ck("쓰레드 ledger 는 따로 캐시(인스타 ledger 캐시는 그대로)", "output/insta_pick_render/threads_posted.json" in wf
+       and "insta-pick-threads-ledger-" in wf and "key: insta-pick-ledger-${{ github.run_id }}" in wf)
+    code = "\n".join(ln for ln in wf.splitlines() if not ln.strip().startswith("#"))
+    ck("기간은 레포 변수가 아니라 코드(INSTA_THREADS 변수·날짜 조건에 기대지 않는다)", "vars.INSTA_THREADS " not in code
+       and "vars.INSTA_THREADS}" not in code and not re.search(r"THREADS_(FROM|TO)|2026-10-(11|24)", code))
+else:
+    print("  ✓ insta-pick.yml (워크플로 파일 없음 — 12/6 접은 프로젝트 워크플로 정리 · 되살리면 다시 본다)")
 
 print(f"\n{'✅ 전부 통과' if not FAIL else f'❌ 실패 {FAIL}'}")
 sys.exit(1 if FAIL else 0)

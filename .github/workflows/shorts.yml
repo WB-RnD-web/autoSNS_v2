@@ -17,7 +17,7 @@ on:
       # ★AI 소식(routine/ai_am·ai_pm)은 ai-news.yml 이 따로 처리한다 — 누적 브랜치라 여기서 돌면
       #   지난 대본까지 전부 다시 집고, 같은 영상이 두 번 올라간다(2026-09-30).
       - "!routine/ai_*"
-      # ★주간 띠별 운세(routine/weekly_fortune)는 weekly-fortune.yml 이 처리한다(경로도 output/weekly_fortune 로 다르다).
+      # ★주간 띠별 운세(routine/weekly_fortune)는 받지 않는다 — 대본이 쌓인 누적 브랜치다(주간 롱폼 10/25 끝 · 그 워크플로는 12/6 지움).
       - "!routine/weekly_*"
       # ★2027 정미년 깊이 보기 롱폼(routine/fortune_lf27)은 fortune-lf27.yml 이 처리한다(경로 output/fortune_lf27).
       #   루틴이 main + 대본 한 장으로 강제 push 해서 main 의 변경이 diff 에 섞일 수 있다 — 여기서는 아예 뺀다.

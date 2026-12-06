@@ -212,7 +212,8 @@ _cli = subprocess.run([sys.executable, os.path.join(HERE, "rules.py"), "check", 
                       capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
 ck("rules.py check CLI 에 --allow-retired 가 있고, 워크플로는 그 플래그를 쓰지 않는다",
    "--allow-retired" in open(RU.__file__, encoding="utf-8").read()
-   and "allow-retired" not in open(os.path.join(ROOT, ".github", "workflows", "tales-rules.yml"), encoding="utf-8").read())
+   and (not os.path.exists(os.path.join(ROOT, ".github", "workflows", "tales-rules.yml"))
+        or "allow-retired" not in open(os.path.join(ROOT, ".github", "workflows", "tales-rules.yml"), encoding="utf-8").read()))
 if RU.retired():
     ck("오늘(UTC) 옛 R001 CLI 검사 거부", _cli.returncode == 1 and "allow-retired" in _cli.stdout, _cli.stdout[-200:])
 
@@ -424,17 +425,20 @@ ck("업로드가 편마다 예약하고 재생목록을 고르고, ledger 에 �
    "when(s, allow_retired=a.allow_retired)" in _ur and "RU.playlist_for(s)" in _ur and '"publish_at": at, "shorts": facts' in _ur)
 
 print("── 워크플로 ──")
-wf = open(os.path.join(ROOT, ".github", "workflows", "tales-rules.yml"), encoding="utf-8").read()
-ck("routine/tales_rules 의 output/tales_rules 만 · 코드는 main", '"routine/tales_rules"' in wf
-   and '"output/tales_rules/**"' in wf and "ref: main" in wf and "rules.py check" in wf)
-ck("한 push 의 대본 여러 편을 편마다 돈다(검사·렌더·업로드 루프)",
-   "for f in $TARGETS" in wf and 'rules.py check "$f"' in wf and "for f in $OK" in wf and "upload_rule.py \"$f\"" in wf)
-ck("권한은 contents: read 그대로", "permissions:\n  contents: read" in wf)
-ck("실패한 편이 있으면 빨간불(다른 편은 올린다)", "steps.build.outputs.bad != ''" in wf)
-# 10/10 검수: actions/cache 하나로는 잡이 실패하면 ledger 가 저장되지 않아, 올라간 다른 편 기록을 잃었다
-ck("ledger: cache/restore + cache/save(if: always()) — 실패해도 저장", "actions/cache/restore@v4" in wf
-   and "actions/cache/save@v4" in wf and wf.index("actions/cache/save@v4") > wf.index("upload_rule.py")
-   and "always()" in wf[wf.index("actions/cache/save@v4") - 300:wf.index("actions/cache/save@v4")])
+if os.path.exists(os.path.join(ROOT, ".github", "workflows", "tales-rules.yml")):
+    wf = open(os.path.join(ROOT, ".github", "workflows", "tales-rules.yml"), encoding="utf-8").read()
+    ck("routine/tales_rules 의 output/tales_rules 만 · 코드는 main", '"routine/tales_rules"' in wf
+       and '"output/tales_rules/**"' in wf and "ref: main" in wf and "rules.py check" in wf)
+    ck("한 push 의 대본 여러 편을 편마다 돈다(검사·렌더·업로드 루프)",
+       "for f in $TARGETS" in wf and 'rules.py check "$f"' in wf and "for f in $OK" in wf and "upload_rule.py \"$f\"" in wf)
+    ck("권한은 contents: read 그대로", "permissions:\n  contents: read" in wf)
+    ck("실패한 편이 있으면 빨간불(다른 편은 올린다)", "steps.build.outputs.bad != ''" in wf)
+    # 10/10 검수: actions/cache 하나로는 잡이 실패하면 ledger 가 저장되지 않아, 올라간 다른 편 기록을 잃었다
+    ck("ledger: cache/restore + cache/save(if: always()) — 실패해도 저장", "actions/cache/restore@v4" in wf
+       and "actions/cache/save@v4" in wf and wf.index("actions/cache/save@v4") > wf.index("upload_rule.py")
+       and "always()" in wf[wf.index("actions/cache/save@v4") - 300:wf.index("actions/cache/save@v4")])
+else:
+    print("  ✓ tales-rules.yml (워크플로 파일 없음 — 12/6 접은 프로젝트 워크플로 정리 · 되살리면 다시 본다)")
 
 print("── 렌더 프레임(가짜 그림·목소리) ──")
 import render_rule as RR  # noqa: E402

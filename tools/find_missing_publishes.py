@@ -11,7 +11,7 @@ find_orphan_storyboards.py 와 방향이 반대다.
   별자리 루틴이 정상 발화(SUCCEEDED)했는데 산출물이 아무 브랜치에도 없었다.
   세션은 `claude/vibrant-babbage-pkzyvi` 를 받았지만 push 를 아예 하지 않았다.
   파일이 어디에도 없으니 미아 감지기에는 ★보이지 않는다 — 잘못 놓인 파일을 찾는 도구니까.
-  자동 복구(orphan-rescue.yml)도 옮길 게 없어 손을 못 댄다.
+  자동 복구(옛 orphan-rescue.yml · 12/6 지움)도 옮길 게 없어 손을 못 댄다.
   즉 이 고장은 완전히 조용했다. 그걸 시끄럽게 만드는 게 이 파일이다.
 
 ★무엇이 올라와야 하는지를 하드코딩하지 않는다
@@ -278,7 +278,7 @@ def main() -> int:
     print("  1. 루틴이 발화했나 — Routines 의 마지막 실행 상태")
     print("     SUCCEEDED 는 '세션에 전달됐다' 는 뜻이고 작업 성공과 무관하다.")
     print("  2. 세션이 어느 브랜치를 받았나 — claude/* 면 push 를 안 한 것이다.")
-    print("     산출물이 브랜치에 남아 있다면 orphan-rescue.yml 이 이미 옮겼을 것이다.")
+    print("     산출물이 claude/* 브랜치에 남아 있으면 손으로 옮긴다(자동 복구 orphan-rescue.yml 은 12/6 지움).")
     print("  3. 둘 다 아니면 산출물은 사라졌다 — 루틴을 다시 돌리는 수밖에 없다.")
     return 1
 
