@@ -41,6 +41,7 @@ import ai_news
 import motion_short
 import news_copy_check
 import outro
+import intro
 import shorts_bgm
 import upload_youtube
 from upload_from_storyboard import build_meta
@@ -591,6 +592,15 @@ def process(sb_path, args, led):
         if ob:
             spec["_outro"] = ob
             print(f"   🙏 끝인사: '{ob['line1']}' · {ob['line2']} (outro {ob['date']})")
+        # 표 쇼츠 첫 1초 도장(2026-12-06, intro.py) — '오늘 1위' 도장 + 띵 + "왕별이 운세!" · 12/8 부터 표 쇼츠 전부
+        try:
+            ib = intro.for_storyboard(sb, spec)
+        except Exception as e:  # noqa: BLE001 — 도장 때문에 표 쇼츠가 안 나가면 안 된다
+            print(f"::warning title=첫 화면 도장 건너뜀::{str(e)[:200]}")
+            ib = None
+        if ib:
+            spec["_intro"] = ib
+            print(f"   ⭐ 첫 화면 도장: {ib['date_line']} · {ib['head']} {ib.get('seal') or '★'} {ib['big']}")
         # 표 쇼츠 배경음 A/B(2026-12-02~12-15, shorts_bgm.py) — 날짜표대로 그날 표 쇼츠 전부. 곡이 없으면 목소리만으로 간다
         try:
             bg = shorts_bgm.for_storyboard(sb, spec)
