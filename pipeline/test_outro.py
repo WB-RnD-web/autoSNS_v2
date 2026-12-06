@@ -81,46 +81,28 @@ ck("내 것 찾기 다섯 칸이 두 쪽에 고루(칸마다 한쪽에 몰리지
 ck("기간 밖은 arm 없음(맥박이 A/B 로 세지 않는다)", O.arm(D(2026, 10, 25)) is None and O.arm(D(2026, 11, 9)) is None)
 ck("10/25 이전은 끈다 · 기간 안은 날짜표대로", not O.is_on(D(2026, 10, 25)) and not O.is_on(D(2026, 10, 1))
    and all(O.is_on(d) for d in ON) and not any(O.is_on(d) for d in OFF))
-AB2 = [O.OUTRO_AB2[0] + dt.timedelta(days=k) for k in range((O.OUTRO_AB2[1] - O.OUTRO_AB2[0]).days + 1)]
-after = [D(2026, 11, 9) + dt.timedelta(days=k) for k in range(400)]
-after = [d for d in after if d not in AB2]              # 둘째 A/B(끝인사 끄기 12/16~12/29)는 날짜표대로 — 아래에서 본다
-ck("11/9 부터는 OUTRO_DEFAULT(True) — 판정 없이도 조용히 꺼지지 않는다(둘째 A/B 날짜 빼고)",
-   O.OUTRO_DEFAULT is True and all(O.is_on(d) for d in after) and O.is_on(D(2026, 12, 30)) and O.is_on(D(2026, 12, 15)))
-O.OUTRO_DEFAULT = False
-ck("판정이 끄면(OUTRO_DEFAULT = False) 11/9 부터 끄고 A/B 날짜는 그대로",
-   not any(O.is_on(d) for d in after) and all(O.is_on(d) for d in ON) and not any(O.is_on(d) for d in OFF))
-O.OUTRO_DEFAULT = True
+AB2_PLAN = [D(2026, 12, 16) + dt.timedelta(days=k) for k in range(14)]   # 접은 둘째 A/B(끝인사 끄기) 날짜 — 기록
+hist = [D(2026, 11, 9) + dt.timedelta(days=k) for k in range((D(2026, 12, 6) - D(2026, 11, 9)).days + 1)]
+future = [D(2026, 12, 7) + dt.timedelta(days=k) for k in range(400)]
+ck("11/9~12/6 은 붙은 대로(OUTRO_DEFAULT True · 지난 기록이 바뀌지 않는다)",
+   O.OUTRO_DEFAULT is True and all(O.is_on(d) for d in hist))
 
-print("── 둘째 A/B '끝인사 끄기'(12/16~12/29 · 첫 A/B 에서 붙인 날 조회 0.43배 · 12/6 사용자)")
-ON2 = [d for d in AB2 if O.arm(d) == "on"]
-OFF2 = [d for d in AB2 if O.arm(d) == "off"]
-ck("14일 · 붙는 날 7 · 안 붙는 날 7 · 날짜표대로", len(AB2) == 14 and len(ON2) == len(OFF2) == 7
-   and all(O.is_on(d) for d in ON2) and not any(O.is_on(d) for d in OFF2), (ON2, OFF2))
-ck("두 쪽 모두 월~일이 한 번씩", sorted(d.weekday() for d in ON2) == list(range(7))
-   and sorted(d.weekday() for d in OFF2) == list(range(7)))
-runs2, cur = [], 1
-for a, b in zip(AB2, AB2[1:]):
-    cur = cur + 1 if O.arm(a) == O.arm(b) else 1
-    runs2.append(cur)
-ck("같은 쪽은 많아야 이틀 연속", max(runs2) <= 2, runs2)
-ck("낮 12시 띠 테마 표 ↔ 나이 표가 4:3", {sum(theme_card.is_post_day(d) for d in ON2), sum(theme_card.is_post_day(d) for d in OFF2)}
-   == {3, 4} and all(theme_card.is_post_day(d) or theme_card.is_age_day(d) for d in AB2))
-_ny_until, newyear_series.SERIES_UNTIL = newyear_series.SERIES_UNTIL, None   # 날짜표를 고를 때(접기 전) 기준
-ck("06시 신년운세 시리즈(화·금·토)는 3:3(날짜표를 고를 때 기준 · 12/6 시리즈 접음 → 지금은 0:0 이라 한쪽에 몰리지 않는다)",
-   sum(newyear_series.is_slot_day(d) for d in ON2) == 3 and sum(newyear_series.is_slot_day(d) for d in OFF2) == 3)
-newyear_series.SERIES_UNTIL = _ny_until
-ck("…접은 뒤엔 두 쪽 다 0", not any(newyear_series.is_slot_day(d) for d in AB2))
-s_on = sorted(str(name_card.slot_of_day(d)) for d in ON2)
-s_off = sorted(str(name_card.slot_of_day(d)) for d in OFF2)
-ck("내 것 찾기 칸이 두 쪽에 고루", all(abs(s_on.count(x) - s_off.count(x)) <= 1 for x in set(s_on + s_off)), (s_on, s_off))
-ck("동지(12/22 · KST)는 붙는 날 · 그날 덕담은 동지 줄", O.arm(D(2026, 12, 22)) == "on" and "동지" in O.blessing(D(2026, 12, 22)))
-ck("기간 밖은 arm 없음(12/15 · 12/30) · 첫 A/B 는 그대로", O.arm(D(2026, 12, 15)) is None and O.arm(D(2026, 12, 30)) is None
-   and O.arm(AB0) == "on")
-ck("배경음 A/B(12/2~12/15)와 겹치지 않는다", all(shorts_bgm.arm(d) is None for d in AB2))
-_ab2 = O.OUTRO_AB2
-O.OUTRO_AB2 = None
-ck("둘째 A/B 를 없애면(None) 그 날짜도 기본값", all(O.is_on(d) for d in AB2) and O.arm(D(2026, 12, 16)) is None)
-O.OUTRO_AB2 = _ab2
+print("── 12/6 끝인사 끔(사용자 '쇼츠에도 인트로 아웃트로 달리니? 쇼츠는 짧막하게!!')")
+ck("마지막으로 붙는 날 = 12/6(OUTRO_UNTIL) · 12/7부터 1년 넘게 안 붙는다", O.OUTRO_UNTIL == D(2026, 12, 6)
+   and O.is_on(D(2026, 12, 6)) and not any(O.is_on(d) for d in future))
+ck("둘째 A/B(12/16~12/29)는 시작 전에 접음 — arm 없음(맥박이 세지 않는다) · 그 날짜도 안 붙는다",
+   O.OUTRO_AB2 is None and all(O.arm(d) is None for d in AB2_PLAN) and not any(O.is_on(d) for d in AB2_PLAN)
+   and O.ab_calendar(2) == {"on": [], "off": []})
+ck("접기 전 날짜표는 기록으로 남는다(7일 · 요일 하나씩)", len(O.OUTRO_AB2_ON) == 7 and O.OUTRO_AB2_ON <= set(AB2_PLAN)
+   and sorted(d.weekday() for d in O.OUTRO_AB2_ON) == list(range(7)))
+_until = O.OUTRO_UNTIL
+O.OUTRO_UNTIL = None
+ck("다시 켜려면 OUTRO_UNTIL = None → 12/7 뒤도 OUTRO_DEFAULT 대로", all(O.is_on(d) for d in future))
+O.OUTRO_DEFAULT = False
+ck("…OUTRO_DEFAULT = False 면 11/9 부터 끄고 첫 A/B 날짜는 그대로",
+   not any(O.is_on(d) for d in hist + future) and all(O.is_on(d) for d in ON) and not any(O.is_on(d) for d in OFF))
+O.OUTRO_DEFAULT = True
+O.OUTRO_UNTIL = _until
 _ab = O.OUTRO_AB
 O.OUTRO_AB = None
 ck("A/B 를 없애면(None) OUTRO_FROM 부터 매일 기본값", all(O.is_on(d) for d in AB) and not O.is_on(D(2026, 10, 25))
@@ -143,10 +125,10 @@ ck("실험 달력: outro-blessing · 10/26 시작 · 11/9 판정 · pulse · arm
    and e.get("judge") == "2026-11-09" and e.get("owner") == "pulse" and e.get("arms") == "outro" and e.get("ch") == "wb", e)
 ck("실험 달력의 날짜표 = outro.ab_calendar()", e.get("calendar") == O.ab_calendar(), e.get("calendar"))
 e2 = ex.get("outro-off", {})
-ck("실험 달력: outro-off · 12/16~12/29 · 12/31 판정 · pulse · arms=outro · 날짜표 = ab_calendar(2)",
-   e2.get("start") == "2026-12-16" and e2.get("end") == "2026-12-29" and e2.get("judge") == "2026-12-31"
-   and e2.get("owner") == "pulse" and e2.get("arms") == "outro" and e2.get("calendar") == O.ab_calendar(2)
-   and e2.get("formats") == e.get("formats"), e2)
+ck("실험 달력: outro-off 는 시작 전에 접음(stopped · 12/6 사용자 '짧막하게') · 접기 전 날짜표가 기록으로 남는다",
+   e2.get("status") == "stopped" and "짧막하게" in e2.get("stopped", "") and e2.get("owner") == "pulse"
+   and e2.get("start") == "2026-12-16" and e2.get("arms") == "outro"
+   and e2.get("calendar", {}).get("on") == sorted(d.isoformat() for d in O.OUTRO_AB2_ON), e2)
 ck("…판정 기준: 첫 48시간 조회 중앙값(med48_ratio) · 끄는 법 · 첫 실험은 기간(end)이 있어 둘째 날짜를 세지 않는다",
    all(w in e2.get("criterion", "") for w in ("48시간", "med48_ratio", "0.87", "OUTRO_DEFAULT = False"))
    and e.get("end") == "2026-11-08", e2.get("criterion", "")[:80])
@@ -421,15 +403,12 @@ a2 = PU.arm_split(next(x for x in json.load(open(PU.EXPERIMENTS, encoding="utf-8
                   PU.analyze_channel("wb", spec, nocm, {}, at))
 ck("댓글 스냅숏이 없던 편(레이더 변경 전)은 c1k48 없음 · c1k_now 로", a2["on"]["c1k48"] is None and a2["on"]["c1k_now"] > 0, a2)
 reg2 = {}
-for d in AB2:
-    on = O.arm(d) == "on"
-    reg2[f"d{d}"] = rec(f"오늘 띠별 운세 1위~12위 | {d.month}월 {d.day}일 · 45~96년생 전부 #shorts", d, 5000 if on else 10000, 20)
-reg2["b15"] = rec("오늘 띠별 운세 1위~12위 | 12월 15일", D(2026, 12, 15), 99999, 0)      # 기간 밖(배경음 A/B 마지막 날)
+for d in AB2_PLAN:                                                      # 접은 둘째 A/B 기간에 나간 표 쇼츠
+    reg2[f"d{d}"] = rec(f"오늘 띠별 운세 1위~12위 | {d.month}월 {d.day}일 · 45~96년생 전부 #shorts", d, 10000, 20)
 c2 = PU.analyze_channel("wb", spec, reg2, {}, dt.datetime(2027, 1, 2, 0, tzinfo=UTC))
 rows2, _ = PU.exp_status(D(2026, 12, 31), {"wb": c2})
-ar2 = next(r for r in rows2 if r["id"] == "outro-off").get("arms", {})
-ck("둘째 A/B(outro-off): 그 기간 표 쇼츠만 7편 / 7편 · 첫 48시간 조회 중앙값 비율 med48_ratio ≈ 0.5",
-   ar2.get("on", {}).get("n") == 7 and ar2.get("off", {}).get("n") == 7 and abs(ar2.get("med48_ratio", 0) - 0.5) < 0.05, ar2)
+ar2 = next((r for r in rows2 if r["id"] == "outro-off"), {}).get("arms", {})
+ck("접은 둘째 A/B(outro-off): 12/16~12/29 영상을 끝인사 있는 날 / 없는 날로 나누지 않는다", not ar2.get("on") and not ar2.get("off"), ar2)
 ar1 = next(r for r in rows2 if r["id"] == "outro-blessing").get("arms", {})
 ck("…첫 A/B(outro-blessing)는 둘째 기간 영상을 세지 않는다(end)", not ar1.get("on") and not ar1.get("off"), ar1)
 

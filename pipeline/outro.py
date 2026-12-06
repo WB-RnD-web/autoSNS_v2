@@ -27,6 +27,10 @@ A/B(2026-10-26~11-08, 14일): 그날 나가는 표 쇼츠 '전부'에 붙이거�
   판정: tools/pulse_experiments.json 'outro-blessing'(11/9). 채널 맥박은 게시일(KST)로 arm() 을 불러 영상을 나눈다.
   ★끝나는 날을 조용히 넘기지 않는다: 11/9 부터는 OUTRO_DEFAULT(기본 True = 매일 켬)가 그대로 간다 — 판정에서 접으면 False 로.
 
+★2026-12-06 끔: 사용자 "쇼츠에도 인트로 아웃트로 달리니? 쇼츠는 짧막하게!!" → 12/7 게시분부터 끝인사를 붙이지 않는다(OUTRO_UNTIL).
+  첫 A/B 에서 붙인 날 첫 48시간 조회 중앙값이 0.43배였다(댓글은 2.16배). 둘째 A/B(끝인사 끄기 12/16~12/29)는 시작 전에 접었다.
+  다시 켜려면 OUTRO_UNTIL = None — 사용자 결정 없이 켜지 않는다.
+
     python pipeline/outro.py show [--date 2026-10-26] [--days 14]     # 날짜별 켜짐·덕담 미리보기
 """
 from __future__ import annotations
@@ -48,6 +52,8 @@ OUTRO_AB_ON = frozenset({D(2026, 10, 26), D(2026, 10, 29), D(2026, 11, 1), D(202
                          D(2026, 11, 6), D(2026, 11, 7)})
 OUTRO_DEFAULT = True              # A/B 뒤(11/9~) 기본. 판정이 '끈다'면 False — 그 전엔 바꾸지 않는다
 OUTRO_FROM = D(2026, 10, 26)      # 이 날 전에는 붙이지 않는다(OUTRO_AB 를 None 으로 해도)
+OUTRO_UNTIL: dt.date | None = D(2026, 12, 6)   # ★마지막으로 붙는 날(12/6 사용자 '쇼츠는 짧막하게!!') — 12/7부터 끝인사 없음.
+                                               #   지난 날짜는 붙은 대로 남긴다(맥박·기록용) · None = 끝 없음
 
 # ★둘째 A/B '끝인사 끄기'(12/16~12/29, 14일 · 12/6 사용자 '끝인사 끄기 시험'):
 #   첫 A/B(10/26~11/8)는 댓글 ÷ 조회 1천 회가 2.16배로 기준을 넘었는데, 첫 48시간 조회 중앙값이 붙인 날 2,891 vs
@@ -58,7 +64,8 @@ OUTRO_FROM = D(2026, 10, 26)      # 이 날 전에는 붙이지 않는다(OUTRO_
 #   그중 동지(12/22 · KST)에 끝인사가 붙는 쪽(동지 덕담 줄이 나간다). 기간 뒤(12/30~)는 다시 OUTRO_DEFAULT.
 # 붙는 날 7일 — 수 12/16 · 토 12/19 · 화 12/22(동지) · 목 12/24 · 금 12/25 · 일 12/27 · 월 12/28
 #   안 붙는 날 7일 — 목 12/17 · 금 12/18 · 일 12/20 · 월 12/21 · 수 12/23 · 토 12/26 · 화 12/29
-OUTRO_AB2: tuple[dt.date, dt.date] | None = (D(2026, 12, 16), D(2026, 12, 29))
+#   ★12/6 시작 전에 접음 — 사용자가 끝인사를 아예 끄기로 함(OUTRO_UNTIL). 아래 날짜표는 기록으로만 남긴다(맥박이 세지 않는다).
+OUTRO_AB2: tuple[dt.date, dt.date] | None = None    # 접기 전: (D(2026, 12, 16), D(2026, 12, 29))
 OUTRO_AB2_ON = frozenset({D(2026, 12, 16), D(2026, 12, 19), D(2026, 12, 22), D(2026, 12, 24), D(2026, 12, 25),
                           D(2026, 12, 27), D(2026, 12, 28)})
 
@@ -145,8 +152,10 @@ def arm(d: dt.date) -> str | None:
 
 
 def is_on(d: dt.date) -> bool:
-    """그날 표 쇼츠에 끝인사를 붙이나. A/B 기간은 날짜표대로, 그 뒤는 OUTRO_DEFAULT, OUTRO_FROM 전은 끈다."""
+    """그날 표 쇼츠에 끝인사를 붙이나. A/B 기간은 날짜표대로, 그 뒤는 OUTRO_DEFAULT, OUTRO_FROM 전 · OUTRO_UNTIL 뒤는 끈다."""
     if d < OUTRO_FROM:
+        return False
+    if OUTRO_UNTIL is not None and d > OUTRO_UNTIL:
         return False
     a = arm(d)
     if a is not None:
