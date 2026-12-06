@@ -112,6 +112,7 @@ jobs:
       SHORTS_PAUSED_TOPICS: ${{ vars.SHORTS_PAUSED_TOPICS || '' }}
       SHORTS_BGM: ${{ vars.SHORTS_BGM || 'ab' }}      # 표 쇼츠 배경음 날짜 A/B(12/2~12/15, shorts_bgm) — 0 끄기 · 1 늘 켜기
       SHORTS_BGM_DB: ${{ vars.SHORTS_BGM_DB || '-16' }}   # 배경음 크기(곡은 -16 LUFS 로 맞춰 둠 → 여기서 더 줄인다)
+      VO_STT_CHECK: ${{ vars.VO_STT_CHECK || 'fix' }}   # 목소리 받아쓰기 대조(vo_check · Spark whisper) — fix 다르면 다시·edge · warn 경고만 · 0 끄기
       FORTUNE_TIER: ${{ vars.FORTUNE_TIER || 'ab' }}  # 운세 등급표 격일 A/B(10/9~22, tier_card) — 0 이면 끈다
       NEWS_CARD: ${{ vars.NEWS_CARD || '1' }}          # 정치·주식·AI '10초 한 장'(2026-10-04) — 0 이면 예전 40초 형식
       # 운세 쇼츠 설명 끝에 최신 '주간 띠별 운세 풀이' 롱폼 한 줄(재생목록에서 찾는다 · 2~3 units). 끄기 = 0

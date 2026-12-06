@@ -612,6 +612,8 @@ def process(sb_path, args, led):
             res["outro"] = bool(spec.get("_outro_applied"))
         if shorts_bgm.is_table(sb, spec):
             res["bgm"] = (spec.get("_bgm_applied") or {}).get("title") or False
+        if spec.get("_vo_check"):
+            res["vo_check"] = spec["_vo_check"]          # 받아쓰기 대조(vo_check) — 맞음·다시·edge·건너뜀 수
     except Exception as e:  # noqa: BLE001
         res["error"] = f"render: {e}"
         return res
@@ -747,6 +749,8 @@ def process(sb_path, args, led):
                     extra["outro"] = res["outro"]          # 끝인사가 실제로 붙었나(채널 맥박은 게시일로 outro.arm 을 본다)
                 if "bgm" in res:
                     extra["bgm"] = res["bgm"]              # 배경음이 실제로 깔렸나(곡 이름 · 안 깔렸으면 False)
+                if res.get("vo_check"):
+                    extra["vo_check"] = res["vo_check"]    # 목소리 받아쓰기 대조 결과(12/6~ · 거짓 경보 비율을 나중에 본다)
                 if meta.get("publish_at"):
                     extra["publish_at"] = meta["publish_at"]
                 ledgermod.mark(led, sb, vid, meta["privacy"], time.time(), args.ledger_path, extra=extra or None)

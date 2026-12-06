@@ -1495,12 +1495,19 @@ def synth_vo(text, out_base, voice=None, preset=None):
     if VO_BACKEND == "wbspark" and preset:
         try:
             import wbspark
+            import vo_check
             wav = out_base + ".wav"
             if wbspark.tts(text, wav, preset):
-                return wav
+                # ★12/6 받아쓰기 대조(vo_check) — 순위·생년·띠가 대본과 다르면 한 번 더, 또 다르면 이 장면만 edge
+                wav2 = out_base + "_redo.wav"
+                use = vo_check.verify(text, wav, lambda: wav2 if wbspark.tts(text, wav2, preset) else None)
+                if use:
+                    return use
+                sys.stderr.write("[warn] 받아쓰기가 두 번 다 달라 → 이 장면은 edge-tts\n")
+            else:
+                sys.stderr.write("[warn] Supertonic 실패 → 이 장면은 edge-tts\n")
         except Exception as e:  # noqa: BLE001
-            sys.stderr.write(f"[warn] Supertonic 예외: {e}\n")
-        sys.stderr.write("[warn] Supertonic 실패 → 이 장면은 edge-tts\n")
+            sys.stderr.write(f"[warn] Supertonic 예외: {e} → 이 장면은 edge-tts\n")
     mp3 = out_base + ".mp3"
     sh([sys.executable, "-m", "edge_tts", "--voice", voice or NARRATOR, f"--rate={VO_RATE}",
         "--text", text, "--write-media", mp3])
@@ -1593,6 +1600,8 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
     if scenes and scenes[0].get("type") == "hook" and top_hook_on(spec.get("topic", "")):
         scenes[0]["_top"] = True
     # ① VO + 길이 → 타이밍 (진행자 2인이면 장면마다 말하는 사람 목소리)
+    import vo_check
+    vo_check.reset()                       # 받아쓰기 대조는 한 편마다 새로 센다(시간 예산 포함)
     start = 0.0
     for i, sc in enumerate(scenes):
         # duo 가 아니면 assign_speakers 가 전부 별하로 둔다 → 별하 목소리 = 기존 단일 내레이터
@@ -1605,6 +1614,11 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
         sc["clip"] = round(vis + (0.5 if i < len(scenes) - 1 else 0.0), 2)
         start += vis - OVERLAP
     total = round(scenes[-1]["start"] + (probe_dur(scenes[-1]["_vo"]) + PAD), 2)
+    spec["_vo_check"] = vo_check.summary()
+    if spec["_vo_check"]:
+        v = spec["_vo_check"]
+        print(f"   🎧 받아쓰기 대조: 맞음 {v['ok']}/{v['checked']} · 다시 {v['redo']} · edge {v['edge']}"
+              f" · 건너뜀 {v['skipped']} ({v['sec']}초)")
     # 한 장 표처럼 내레이션이 짧은 형식은 최소 길이만큼 화면을 붙잡아 둔다(오디오는 apad 로 무음 채움)
     min_total = float(spec.get("_min_total") or 0)
     if total < min_total:

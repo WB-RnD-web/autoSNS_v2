@@ -21,6 +21,13 @@ API:
   GET  {BASE}/jobs/{id}                → {"status":"queued|...|done|error|failed","elapsed","model"}
   GET  {BASE}/jobs/{id}/file           → PNG 바이너리
 
+받아쓰기(STT · 2026-12-06 Spark 답 · 같은 날 게이트웨이 반영 — whisper-large-v3 로컬 · 오픈소스):
+  POST {BASE}/jobs/stt  (multipart) file=<wav>, lang=ko, mode=off(글자만 · 가장 빠름)|diarize(구간) → {"job_id"}
+    (JSON 도 된다: POST {BASE}/jobs {"type":"stt","audio_b64":..., "lang":"ko"} — 여기선 multipart 를 쓴다)
+  GET  {BASE}/jobs/{id}                → {"status":"done","text":"...","model","audio_sec","process_sec","elapsed"}
+  숫자는 들은 대로 아라비아 숫자("45년생", "11위"). 1분 이하 클립은 그림·영상 작업과 따로 줄을 서서 바로 처리
+  (4~7초 클립 왕복 1.5~2.5초 실측). diarize 는 첫 요청만 약 30초 — 대조는 off 로.
+
 환경변수:
   WBSPARK_BASE   기본 https://wangbyul.com/wbSpark
   WBSPARK_TOKEN  (선택) 있으면 Authorization: Bearer 로 전송
@@ -208,6 +215,40 @@ def tts(text: str, out_path: str, voice: str, timeout_sec: int = 180,
     except Exception as e:  # noqa: BLE001
         sys.stderr.write(f"[warn] wbSpark TTS 예외: {e}\n")
         return False
+
+
+def stt(path: str, mode: str = "off", initial_prompt: str | None = None, timeout_sec: float = 45, lang: str = "ko",
+        poll_sec: float = 1.0) -> dict | None:
+    """wav 한 개 받아쓰기 → {"text", "elapsed"} · 실패·시간 초과는 경고 후 None(호출측은 대조를 건너뛴다).
+    initial_prompt 는 받아쓰기를 그 글 쪽으로 끌어당기므로 대본 대조에는 넣지 않는다(vo_check)."""
+    requests = _requests()
+    base, headers = _base(), _headers()
+    deadline = time.monotonic() + timeout_sec
+    try:
+        data = {"mode": mode, "lang": lang}
+        if initial_prompt:
+            data["initial_prompt"] = initial_prompt
+        with open(path, "rb") as fh:
+            r = requests.post(f"{base}/jobs/stt", files={"file": (os.path.basename(path), fh, "audio/wav")},
+                              data=data, headers=headers, timeout=30)
+        job_id = r.json().get("job_id") if r.status_code == 200 else None
+        if not job_id:
+            sys.stderr.write(f"[warn] wbSpark 받아쓰기 제출 실패 {r.status_code}: {r.text[:200]}\n")
+            return None
+        while time.monotonic() < deadline:
+            time.sleep(poll_sec)
+            js = requests.get(f"{base}/jobs/{job_id}", headers=headers, timeout=20).json() or {}
+            st = js.get("status")
+            if st == "done":
+                return {"text": str(js.get("text") or ""), "elapsed": js.get("elapsed")}
+            if st in ("error", "failed"):
+                sys.stderr.write(f"[warn] wbSpark 받아쓰기 실패: {str(js)[:200]}\n")
+                return None
+        sys.stderr.write(f"[warn] wbSpark 받아쓰기 시간 초과({timeout_sec:.0f}s)\n")
+        return None
+    except Exception as e:  # noqa: BLE001
+        sys.stderr.write(f"[warn] wbSpark 받아쓰기 예외: {e}\n")
+        return None
 
 
 def main() -> int:
