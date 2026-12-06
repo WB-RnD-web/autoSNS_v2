@@ -491,7 +491,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import find_orphan_storyboards as FO  # noqa: E402
 ck("미아 감시·복구: output/fortune_lf27 → routine/fortune_lf27",
    "output/fortune_lf27/*.json" in FO.WATCH and FO.guess_topic("output/fortune_lf27/E01_2026-11-02.json") == "fortune_lf27"
-   and '"output/fortune_lf27/**.json"' in flows["orphan-rescue.yml"])
+   and ("orphan-rescue.yml" not in flows or '"output/fortune_lf27/**.json"' in flows["orphan-rescue.yml"]))   # 12/6 orphan-rescue 지움
 ck("ledger·로그는 커밋하지 않는다", all(x in open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
                                   for x in ("/output/lf27_ledger.json", "/output/lf27_log.json")))
 ck("글쓰기 안내서가 있다(구조·분량·금지)", os.path.exists(os.path.join(HERE, "LONGFORM_2027_WRITING.md")))

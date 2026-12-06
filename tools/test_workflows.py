@@ -97,16 +97,24 @@ ck("fortune-lf27.yml 은 routine/fortune_lf27 O · routine/fortune X(06:13 매�
    gh_match(trig["fortune-lf27.yml"], "routine/fortune_lf27") and not gh_match(trig["fortune-lf27.yml"], "routine/fortune"),
    str(trig["fortune-lf27.yml"]))
 ck("push 트리거가 없는 워크플로는 None(예약·호출 전용)",
-   trig["orphan-check.yml"] is None and trig["retry-no-runner.yml"] is None and trig["weekly-fortune-run.yml"] is None)
+   trig["orphan-check.yml"] is None and trig["retry-no-runner.yml"] is None and trig["fortune-lf27-run.yml"] is None)
 
 print("\n── 2. 누적 브랜치는 주인 워크플로 하나만 ──")
 # 누적 브랜치 = 대본이 계속 쌓이는 브랜치. 주인이 아닌 워크플로가 깨면 지난 대본까지 다시 집는다.
-OWNERS = {"routine/weekly_fortune": "weekly-fortune.yml", "routine/fortune_lf27": "fortune-lf27.yml"}
+OWNERS = {"routine/fortune_lf27": "fortune-lf27.yml"}
 for _br, _own in OWNERS.items():
     ck(f"{_br} 에 반응하는 push 워크플로는 {_own} 하나(shorts.yml 아님)", reacting(_br) == [_own], str(reacting(_br)))
 # AI 소식(routine/ai_am·ai_pm)은 2026-10-07 에 접었지만 브랜치에 대본이 쌓여 있다 — shorts.yml 이 집으면 두 번 올라간다.
-for _br in ("routine/ai_am", "routine/ai_pm"):
+# ★2026-12-06 주간 띠별 운세 롱폼(10/25 끝)의 weekly-fortune.yml 을 지웠다 — routine/weekly_fortune 에도 대본이 쌓여 있다.
+for _br in ("routine/ai_am", "routine/ai_pm", "routine/weekly_fortune"):
     ck(f"접은 누적 브랜치 {_br} 에 반응하는 push 워크플로가 없다", not reacting(_br), str(reacting(_br)))
+# ★2026-12-06 접은 프로젝트 워크플로 13개를 지웠다(인스타·고양이·구미호·옛 맥박 루틴·주간 롱폼·미아 복구 — knowledge/06).
+#   다시 켤 땐 git 기록에서 되살리고, 그 프로젝트 테스트의 워크플로 검사가 다시 돈다(파일이 없으면 건너뛴다).
+RETIRED = ("insta-api.yml", "insta-pick.yml", "meow-daily.yml", "meow-social.yml", "nt-story.yml", "nt-trend-api.yml",
+           "tales.yml", "tales-rules.yml", "tales-sleep.yml", "pulse.yml", "weekly-fortune.yml", "weekly-fortune-run.yml",
+           "orphan-rescue.yml")
+ck("접은 워크플로 13개는 없다(지운 뒤 다시 생기지 않았다 — 되살릴 땐 사용자에게 묻고 이 목록에서 뺀다)",
+   not [n for n in RETIRED if n in flows], [n for n in RETIRED if n in flows])
 
 print("\n── 3. 데이터·PR 브랜치 push 는 아무 워크플로도 깨우지 않는다 ──")
 for _br in ("data/trend-radar", "data/ai-news-feed", "data/anything", "pulse/2026-10-24-sample"):
@@ -118,14 +126,10 @@ ck("refill/insta_sci-20261101 에 반응하는 push 워크플로는 refill-pr.ym
 # 맥박 API 판 머지 전 시험 브랜치(api-test/pulse) — 깨는 건 pulse-api.yml 하나(업로드 워크플로 아님).
 ck("api-test/pulse 에 반응하는 push 워크플로는 pulse-api.yml 하나",
    reacting("api-test/pulse") == ["pulse-api.yml"], str(reacting("api-test/pulse")))
-ck("api-test/insta 에 반응하는 push 워크플로는 insta-api.yml 하나",
-   reacting("api-test/insta") == ["insta-api.yml"], str(reacting("api-test/insta")))
-ck("api-test/nt-trend 에 반응하는 push 워크플로는 nt-trend-api.yml 하나",
-   reacting("api-test/nt-trend") == ["nt-trend-api.yml"], str(reacting("api-test/nt-trend")))
+for _br in ("api-test/insta", "api-test/nt-trend", "api-test/meow"):
+    ck(f"접은 시험 브랜치 {_br} 에 반응하는 push 워크플로가 없다", not reacting(_br), str(reacting(_br)))
 ck("data/nt-trend 에 반응하는 push 워크플로가 없다(트렌드 편이 올라가도 업로드가 바로 깨지 않는다)",
    not reacting("data/nt-trend"), str(reacting("data/nt-trend")))
-ck("api-test/meow 에 반응하는 push 워크플로는 meow-daily.yml 하나(기획·렌더 시험 — 업로드 없음)",
-   reacting("api-test/meow") == ["meow-daily.yml"], str(reacting("api-test/meow")))
 for _br in ("data/meow", "data/meow-test"):
     ck(f"{_br} 에 반응하는 push 워크플로가 없다(기획이 올라가도 업로드가 바로 깨지 않는다)", not reacting(_br), str(reacting(_br)))
 ck("api-test/scout 에 반응하는 push 워크플로는 scout-api.yml 하나",
@@ -136,18 +140,12 @@ ck("refill-pr.yml: 읽기 권한 + PR 쓰기만 · secrets 안 씀 · 채우기 
    and _rp.find("tools/refill_check.py") < _rp.find("tools/run_tests.sh") < _rp.find("gh pr create"), "")
 
 print("\n── 4. 쓰기 권한은 데이터 브랜치·맥박 PR 브랜치 워크플로에만 ──")
-# 쓰기 권한은 '데이터 브랜치에 고아 커밋을 미는' 워크플로(트렌드 레이더, 2026-10-01 #112)와
-#   채널 맥박(pulse.yml — 분석 루틴이 제안한 개선 PR 브랜치 pulse/<날짜>-<slug> 만 push, 2026-10-05)에만.
-# 맥박 API 판(pulse-api.yml, 2026-10-31)은 비교 기간 동안 data/pulse-api 에만 쓴다.
-# 인스타 대본 API 판(insta-api.yml, 2026-10-31)도 비교 기간 동안 data/insta-api 에만 쓴다.
-# 웹 정찰(scout-api.yml, 2026-10-31)은 data/scout 에만 쓴다.
-# Nine Tails 트렌드 편(nt-trend-api.yml, 2026-11-01)은 data/nt-trend 에만 쓴다(nt-story.yml 은 읽기만).
-# ★2026-11-09 Meow Remix 매일 쇼츠(meow-daily.yml)는 기획 잡만 data/meow(시험 data/meow-test)에 쓴다 — 렌더·업로드 잡은 읽기.
-WRITERS = {"trend-radar.yml": "data/trend-radar", "pulse.yml": "refs/heads/$BR", "pulse-api.yml": "data/pulse-api",
-           "insta-api.yml": "data/insta-api", "scout-api.yml": "data/scout", "nt-trend-api.yml": "data/nt-trend",
-           "meow-daily.yml": "data/meow"}
+# 쓰기 권한은 '데이터 브랜치에 고아 커밋을 미는' 워크플로(트렌드 레이더, 2026-10-01 #112)에만.
+# 맥박 API 판(pulse-api.yml, 2026-10-31)은 data/pulse-api 에만, 웹 정찰(scout-api.yml, 2026-10-31)은 data/scout 에만 쓴다.
+# (12/6 지운 것: 옛 맥박 PR 브랜치 pulse.yml · 인스타 API 판 · NT 트렌드 편 · 고양이 매일판 — 다 접은 것)
+WRITERS = {"trend-radar.yml": "data/trend-radar", "pulse-api.yml": "data/pulse-api", "scout-api.yml": "data/scout"}
 _w = sorted(n for n, t in flows.items() if re.search(r"(?m)^\s*contents:\s*write", t))
-ck("contents: write 는 WRITERS(트렌드 레이더·맥박 PR 브랜치·맥박·인스타 API 판·웹 정찰·NT 트렌드 편)에만", _w == sorted(WRITERS), str(_w))
+ck("contents: write 는 WRITERS(트렌드 레이더·맥박·웹 정찰 — 데이터 브랜치)에만", _w == sorted(WRITERS), str(_w))
 for _wf, _br in WRITERS.items():
     _t = flows.get(_wf, "")
     _p = [ln for ln in _t.splitlines() if "git" in ln and " push" in ln and not ln.strip().startswith("#")]
@@ -156,12 +154,13 @@ for _wf, _br in WRITERS.items():
 _others = [n for n, t in flows.items() if n not in WRITERS
            and [ln for ln in t.splitlines() if re.search(r"\bgit\b.*\spush\b", ln.split(" #")[0])
                 and not ln.strip().startswith("#")]]
-# orphan-rescue.yml 은 예외 — GITHUB_TOKEN 은 읽기 권한이고, 미아 산출물을 PAT 으로 routine/* 에 되돌린다(그게 할 일이다).
+# (orphan-rescue.yml — 옛 루틴이 claude/* 에 흘린 산출물을 routine/* 로 옮기던 것 — 은 12/6 지웠다: 루틴이 없고,
+#   세션이 claude/* 에 output/ 을 올리면 업로드가 깨어날 수 있었다.)
 # ★2026-11-07 wb-triggers.yml · lf27-api.yml — 옛 클라우드 루틴이 하던 routine/* push 를 옮겼다(GITHUB_TOKEN 은 읽기, push 는 PAT).
 # ★2026-11-14 refill-api.yml — 옛 채우기 루틴이 하던 refill/<줄기>-<날짜> push 를 옮겼다(PR 은 refill-pr.yml 이 연다).
 # ★2026-12-06 judge-api.yml — 판정 PR 봇: judge/<실험>-<날짜> 를 PAT 으로 밀고 PR 은 GITHUB_TOKEN 으로 연다(머지는 사람).
-PAT_PUSHERS = {"orphan-rescue.yml", "wb-triggers.yml", "lf27-api.yml", "refill-api.yml", "judge-api.yml"}
-ck("그 밖에 git push 하는 워크플로는 PAT 으로 미는 다섯뿐(되돌리기·표 트리거·롱폼 API → routine/* · 채우기 API → refill/* · "
+PAT_PUSHERS = {"wb-triggers.yml", "lf27-api.yml", "refill-api.yml", "judge-api.yml"}
+ck("그 밖에 git push 하는 워크플로는 PAT 으로 미는 넷뿐(표 트리거·롱폼 API → routine/* · 채우기 API → refill/* · "
    "판정 PR 봇 → judge/*)", sorted(_others) == sorted(PAT_PUSHERS), str(_others))
 _ja = flows.get("judge-api.yml", "")
 _jp_l = [ln for ln in _ja.splitlines() if re.search(r"\bgit\b.*\spush\b", ln.split(" #")[0]) and not ln.strip().startswith("#")]
@@ -190,72 +189,6 @@ for _wf in ("wb-triggers.yml", "lf27-api.yml"):
        re.search(r"(?m)^\s*contents:\s*read", _t) is not None and "secrets.GH_PAT" in _t
        and all("main" not in ln and "-f" not in ln.split() and "--force" not in ln for ln in _p)
        and ("routine/" in _t), str(_p))
-
-# ★2026-11 Nine Tails Story(nt-story.yml): 예약으로만 깨고(push 없음) 읽기 권한 — 업로드 ledger 는 Actions 캐시.
-_ns = flows.get("nt-story.yml", "")
-ck("nt-story.yml: push 트리거 없음(예약·수동) · 읽기 권한 · 할 일은 story.py due · 5B 영상 잡 없음",
-   trig.get("nt-story.yml") is None and re.search(r"(?m)^\s*contents:\s*read", _ns) is not None
-   and "gumiho/tales/story.py due" in _ns and '"type": "video"' not in _ns, "")
-
-# ★2026-11-09 Meow Remix 매일 쇼츠: 업로드는 예약 실행(또는 수동 upload 켬)만 · api-test/meow 시험은 렌더만 ·
-#   쓰기 권한은 기획 잡에만(맨 위는 읽기) · 렌더 잡은 기획을 읽기만 · 유튜브 토큰은 Meow Remix(옛 Nine Tails) 것.
-_mw = flows.get("meow-daily.yml", "")
-_render = _mw.split("\n  render:", 1)[-1]
-ck("meow-daily.yml: 맨 위 읽기 · 쓰기는 기획 잡만 · 업로드는 예약/수동 upload 만 · 고양이 채널 토큰 · 조용한 시간·검수 막힘은 실패 아님",
-   re.search(r"(?m)^permissions:\n  contents: read", _mw) is not None and "contents: write" not in _render
-   and "UPLOAD: ${{ github.event_name == 'schedule' || github.event.inputs.upload == 'true' }}" in _mw
-   and "env.UPLOAD == 'true'" in _render and "YT_TOKEN_JSON_MEOW" in _render and "YT_TOKEN_JSON_GUMIHO" not in _mw and "YT_TOKEN_JSON_NOVEL" not in _mw
-   and "rc -eq 75" in _render and "rc -eq 3" in _render
-   and not [ln for ln in _render.splitlines() if re.search(r"\bgit\b.*\spush\b", ln)], "")
-
-# ★2026-11-09 사용자 "인스타·쓰레드에도 올려줘" — meow-social.yml 은 예약·수동으로만 깨고 읽기 권한 · 완성본은
-#   meow-daily 의 캐시에서 꺼낸다(actions/cache 는 경로 목록이 같아야 열린다 — 두 파일의 목록이 똑같은지 본다).
-_ms = flows.get("meow-social.yml", "")
-
-
-def _out_paths(t):
-    m = re.search(r"path: \|\n((?:\s+output/meow/\$\{\{ steps\.pick\.outputs\.stem \}\}[^\n]*\n)+)", t)
-    return [x.strip() for x in m.group(1).splitlines()] if m else None
-
-
-ck("meow-social.yml: push 트리거 없음 · 읽기 권한 · post.py social 하나 · 게시 ledger 캐시 · 유튜브 토큰 안 씀",
-   trig.get("meow-social.yml") is None and re.search(r"(?m)^permissions:\n  contents: read", _ms) is not None
-   and "contents: write" not in _ms and "python meow/post.py social" in _ms and "meow-posted-" in _ms
-   and "YT_TOKEN" not in _ms, "")
-_mw_name = re.search(r"(?m)^name:\s*(.+)$", _mw).group(1).strip()
-ck("meow-social.yml: 매일판이 끝나면 바로 깬다(workflow_run — 이름이 meow-daily.yml 의 name 과 똑같다) · 시험 push 뒤엔 안 깬다 · "
-   "날짜를 '오늘'로 묶지 않고 post.py pick 이 고른다(11/11~13 0편 사고) · 캐시 보기는 actions: read",
-   f'workflows: ["{_mw_name}"]' in _ms and "github.event.workflow_run.event != 'push'" in _ms
-   and "python meow/post.py pick" in _ms and "actions: read" in _ms and "date +%F" not in _ms, _mw_name)
-ck("meow-daily.yml: 편 a·b·c 를 matrix 로 하나씩(max-parallel 1 — 스파크 GPU 하나) · 조용한 시간이 곧 끝나면 기다린다",
-   "max-parallel: 1" in _render and "slot: [a, b, c, d, e, f, g, h, i, j, k, l]" in _render and "--wait-quiet" in _render
-   and _mw.count("vars.MEOW_SLOTS || 'a b c d e f g h i j k l'") == 2 and "matrix.slot == 'a'" not in _render
-   and "steps.yt.outcome != 'success'" in _render
-   and 'plan_api.py write --day' in _mw and '--slot "$S"' in _mw, "")
-_plan = _mw.split("\n  render:", 1)[0]
-ck("★11/14 분석 담당: 기획 잡이 기획 전에 새 채널 성적을 읽는다(meow/analyst.py pull) · 토큰 없거나 실패해도 기획은 그대로 · 토큰 파일은 지운다",
-   "meow/analyst.py pull" in _plan and _plan.find("meow/analyst.py pull") < _plan.find("meow/plan_api.py write")
-   and "성적 없이 기획" in _plan and 'rm -f "$T"' in _plan and "secrets.YT_TOKEN_JSON_MEOW" in _plan, "")
-_i = {k: _plan.find(k) for k in ("meow/analyst.py pull", "meow/tuner.py tune", "meow/notes.py write", "meow/plan_api.py write")}
-ck("★11/14 틀 자동 조정·정리 노트: 성적 읽기 → 틀 조정 → 노트 → 기획 순서 · 둘 다 실패해도 기획은 간다 · 스위치 MEOW_AUTOTUNE·MEOW_NOTES "
-   "· 노트만 API 키를 받는다(틀 조정은 코드만)",
-   all(v > 0 for v in _i.values()) and _i["meow/analyst.py pull"] < _i["meow/tuner.py tune"] < _i["meow/notes.py write"]
-   < _i["meow/plan_api.py write"] and "틀 조정 실패 — 어제 비율 그대로" in _plan and "정리 노트 실패 — 기획은 그대로" in _plan
-   and "MEOW_AUTOTUNE: ${{ vars.MEOW_AUTOTUNE || '1' }}" in _plan and "env.MEOW_AUTOTUNE != '0'" in _plan
-   and "(vars.MEOW_NOTES || '1') != '0'" in _plan
-   and "ANTHROPIC_API_KEY" not in _plan[_plan.find("name: 틀 조정"):_plan.find("name: 정리 노트")]
-   and "ANTHROPIC_API_KEY" in _plan[_plan.find("name: 정리 노트"):_plan.find("name: 기획(Claude API")], str(_i))
-_save_out = _render[_render.find("name: 완성본 저장"):_render.find("name: 받은 그림")]
-ck("★11/15 모든 편이 인스타·쓰레드로: 완성본은 편마다 저장 · 유튜브가 막혀도(always · 렌더 성공만) · "
-   "social 은 매시 깨고 MEOW_SOCIAL_SLOTS(기본 모든 편)를 pick 에 넘긴다 · 약 2시간 간격",
-   _save_out and "always() && steps.render.outcome == 'success'" in _save_out and "matrix.slot" not in _save_out
-   and "steps.yt" not in _save_out and 'cron: "20 * * * *"' in _ms
-   and "MEOW_SOCIAL_SLOTS: ${{ vars.MEOW_SOCIAL_SLOTS || 'a b c d e f g h i j k l' }}" in _ms
-   and '--days 2 --min-gap-h 1.75 --slots "$MEOW_SOCIAL_SLOTS"' in _ms, _save_out[:200])
-ck("완성본 캐시 경로가 meow-daily(저장)와 meow-social(받기)에서 똑같다 · 열쇠 앞머리 meow-out-",
-   _out_paths(_mw) is not None and _out_paths(_mw) == _out_paths(_ms) and len(_out_paths(_ms)) == 3
-   and "key: meow-out-${{ steps.pick.outputs.stem }}-${{ github.run_id }}" in _mw
-   and "restore-keys: meow-out-${{ steps.pick.outputs.stem }}-" in _ms, f"{_out_paths(_mw)} vs {_out_paths(_ms)}")
 
 print("\n── 5. 워크플로가 부르는 파일이 레포에 있다 ──")
 _miss = []

@@ -372,14 +372,17 @@ with tempfile.TemporaryDirectory() as td:
     ck("verify-pr: 루틴이 pulse.json 의 며칠째를 부풀려도 다시 낸 숫자로 막는다", PU.verify_pr(day, radar), "통과해 버림")
 
 print("── 워크플로·안내서 ──")
-wf = open(os.path.join(ROOT, ".github", "workflows", "pulse.yml"), encoding="utf-8").read()
-push = [ln for ln in wf.splitlines() if "git" in ln and " push" in ln and not ln.strip().startswith("#")]
-ck("트리거 = routine/pulse 의 output/pulse 만 · 코드는 main", '- "routine/pulse"' in wf and '- "output/pulse/**"' in wf and "ref: main" in wf)
-ck("push 는 한 줄 · pulse/<날짜>-<slug> 브랜치로만(main·routine/* 아님)",
-   len(push) == 1 and 'HEAD:refs/heads/$BR"' in push[0] and "BR=$(python tools/pulse.py pr" in wf, push)
-ck("PR 전에: 다시 검사 → 근거 재확인 → 모든 테스트 → push", wf.index("pulse.py check") < wf.index("verify-pr")
-   < wf.index("bash tools/run_tests.sh") < wf.index('git push origin "HEAD:refs/heads/$BR"'))
-ck("열린 맥박 PR 이 있으면 새로 안 만든다 · 수동 실행은 PR 안 만든다", "grep '^pulse/'" in wf and "github.event_name == 'push'" in wf)
+if os.path.exists(os.path.join(ROOT, ".github", "workflows", "pulse.yml")):
+    wf = open(os.path.join(ROOT, ".github", "workflows", "pulse.yml"), encoding="utf-8").read()
+    push = [ln for ln in wf.splitlines() if "git" in ln and " push" in ln and not ln.strip().startswith("#")]
+    ck("트리거 = routine/pulse 의 output/pulse 만 · 코드는 main", '- "routine/pulse"' in wf and '- "output/pulse/**"' in wf and "ref: main" in wf)
+    ck("push 는 한 줄 · pulse/<날짜>-<slug> 브랜치로만(main·routine/* 아님)",
+       len(push) == 1 and 'HEAD:refs/heads/$BR"' in push[0] and "BR=$(python tools/pulse.py pr" in wf, push)
+    ck("PR 전에: 다시 검사 → 근거 재확인 → 모든 테스트 → push", wf.index("pulse.py check") < wf.index("verify-pr")
+       < wf.index("bash tools/run_tests.sh") < wf.index('git push origin "HEAD:refs/heads/$BR"'))
+    ck("열린 맥박 PR 이 있으면 새로 안 만든다 · 수동 실행은 PR 안 만든다", "grep '^pulse/'" in wf and "github.event_name == 'push'" in wf)
+else:
+    print("  ✓ pulse.yml(옛 맥박 루틴 PR) (워크플로 파일 없음 — 12/6 접은 프로젝트 워크플로 정리 · 되살리면 다시 본다)")
 ck("어떤 다른 워크플로도 pulse/** push 에 반응하지 않는다(업로드가 깨어나지 않게)", not any(
     re.search(r'^\s*-\s*"?(pulse/|\*\*|pulse/\*\*)"?\s*$', ln) for n in os.listdir(os.path.join(ROOT, ".github", "workflows"))
     for ln in open(os.path.join(ROOT, ".github", "workflows", n), encoding="utf-8").read().splitlines()))

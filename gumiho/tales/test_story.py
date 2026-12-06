@@ -204,18 +204,21 @@ if HAVE_PIL:
                and not os.path.exists(led_p))
 
 print("── 8. 워크플로 ──")
-wf = open(os.path.join(ROOT, ".github", "workflows", "nt-story.yml"), encoding="utf-8").read()
-crons = re.findall(r'cron:\s*"([^"]+)"', wf)
-ck("예약 세 번(01:00 · 03:30 · 10:00 KST) — 아침 업로드 시간대(05:45~08:00)는 비운다",
-   crons == ["0 16 * * *", "30 18 * * *", "0 1 * * *"], crons)
-ck("할 일은 story.py due 가 정한다 · 75(조용한 시간)는 실패가 아니다 · 업로드는 그때 건너뛴다",
-   "story.py due" in wf and "rc -eq 75" in wf and "steps.render.outputs.quiet != '1'" in wf)
-ck("읽기 권한만(push 없음) · ledger 는 실패해도 저장 · 받은 그림 캐시", re.search(r"(?m)^\s*contents:\s*read", wf) is not None
-   and "contents: write" not in wf and not [ln for ln in wf.splitlines() if not ln.strip().startswith("#")
-                                            and re.search(r"\bgit\b.*\bpush\b", ln.split(" #")[0])]
-   and not re.search(r"(?m)^\s+push:", wf) and "nt-story-ledger-" in wf and "nt-story-work-" in wf)
-ck("렌더 전 유튜브 표식 확인(seen) · 테스트·카탈로그 검사 먼저", wf.find("story.py seen") < wf.find("story_reel.py")
-   and wf.find("test_story.py") < wf.find("story_reel.py"))
+if os.path.exists(os.path.join(ROOT, ".github", "workflows", "nt-story.yml")):
+    wf = open(os.path.join(ROOT, ".github", "workflows", "nt-story.yml"), encoding="utf-8").read()
+    crons = re.findall(r'cron:\s*"([^"]+)"', wf)
+    ck("예약 세 번(01:00 · 03:30 · 10:00 KST) — 아침 업로드 시간대(05:45~08:00)는 비운다",
+       crons == ["0 16 * * *", "30 18 * * *", "0 1 * * *"], crons)
+    ck("할 일은 story.py due 가 정한다 · 75(조용한 시간)는 실패가 아니다 · 업로드는 그때 건너뛴다",
+       "story.py due" in wf and "rc -eq 75" in wf and "steps.render.outputs.quiet != '1'" in wf)
+    ck("읽기 권한만(push 없음) · ledger 는 실패해도 저장 · 받은 그림 캐시", re.search(r"(?m)^\s*contents:\s*read", wf) is not None
+       and "contents: write" not in wf and not [ln for ln in wf.splitlines() if not ln.strip().startswith("#")
+                                                and re.search(r"\bgit\b.*\bpush\b", ln.split(" #")[0])]
+       and not re.search(r"(?m)^\s+push:", wf) and "nt-story-ledger-" in wf and "nt-story-work-" in wf)
+    ck("렌더 전 유튜브 표식 확인(seen) · 테스트·카탈로그 검사 먼저", wf.find("story.py seen") < wf.find("story_reel.py")
+       and wf.find("test_story.py") < wf.find("story_reel.py"))
+else:
+    print("  ✓ nt-story.yml (워크플로 파일 없음 — 12/6 접은 프로젝트 워크플로 정리 · 되살리면 다시 본다)")
 
 print("── 9. 트렌드 편 편성(data/nt-trend) ──")
 TR = copy.deepcopy(eps[8])
@@ -324,16 +327,22 @@ if HAVE_PIL:
         ck("답 파싱: 코드펜스 OK · 답 없는 컷은 통과로", not part[0]["ok"] and part[1]["ok"] and part[1].get("unanswered"))
         ck("검수 지시문: 대본 불일치·녹음·글자·잔혹·실제 얼굴 · 부정어 없는 고친 프롬프트", all(
             w in QA.SYSTEM for w in ("mismatch", "distortion", "text", "gore", "face", "negations")))
-wf2 = open(os.path.join(ROOT, ".github", "workflows", "nt-story.yml"), encoding="utf-8").read()
-ck("nt-story.yml: data/nt-trend 를 읽기만 · NT_TREND_DIR · 렌더에 ANTHROPIC_API_KEY · qa.json 아티팩트",
-   "origin data/nt-trend" in wf2 and "NT_TREND_DIR: output/nt_trend" in wf2 and "ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}" in wf2
-   and "*_qa.json" in wf2 and not [ln for ln in wf2.splitlines() if not ln.strip().startswith("#") and "git" in ln
-                                   and " push" in ln.split(" #")[0]])
+if os.path.exists(os.path.join(ROOT, ".github", "workflows", "nt-story.yml")):
+    wf2 = open(os.path.join(ROOT, ".github", "workflows", "nt-story.yml"), encoding="utf-8").read()
+    ck("nt-story.yml: data/nt-trend 를 읽기만 · NT_TREND_DIR · 렌더에 ANTHROPIC_API_KEY · qa.json 아티팩트",
+       "origin data/nt-trend" in wf2 and "NT_TREND_DIR: output/nt_trend" in wf2 and "ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}" in wf2
+       and "*_qa.json" in wf2 and not [ln for ln in wf2.splitlines() if not ln.strip().startswith("#") and "git" in ln
+                                       and " push" in ln.split(" #")[0]])
+else:
+    print("  ✓ nt-story.yml(트렌드 편 연결) (워크플로 파일 없음 — 12/6 접은 프로젝트 워크플로 정리 · 되살리면 다시 본다)")
 
 ck("캐시 이름: 수동 실행에 '1' 을 넣어도 due 와 같은 stem · 옛 이름은 카탈로그 id 숫자(11/01 시험 렌더 그림 잇기)",
    ST.cache_keys("1") == (ST.stem(ST.find("1")), "1") and ST.cache_keys(ST.stem(ST.find("1"))) == (ST.stem(ST.find("1")), "1"))
-ck("nt-story.yml: 캐시는 stem 으로 · 옛 이름(legacy)도 이어 받기 후보",
-   "story.py key" in wf2 and "nt-story-work-${{ steps.pick.outputs.legacy || 'none' }}-" in wf2)
+if os.path.exists(os.path.join(ROOT, ".github", "workflows", "nt-story.yml")):
+    ck("nt-story.yml: 캐시는 stem 으로 · 옛 이름(legacy)도 이어 받기 후보",
+       "story.py key" in wf2 and "nt-story-work-${{ steps.pick.outputs.legacy || 'none' }}-" in wf2)
+else:
+    print("  ✓ nt-story.yml(캐시 이름) (워크플로 파일 없음 — 12/6 접은 프로젝트 워크플로 정리 · 되살리면 다시 본다)")
 
 
 print()

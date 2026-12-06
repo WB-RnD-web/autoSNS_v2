@@ -3,7 +3,7 @@ name: 왕별이 표 트리거(루틴 대신) — 코드로 스토리보드 → r
 # 2026-11-07: 클라우드 루틴 4개(운세·풀이형·내 것 찾기·띠별 테마)가 하던 일을 그대로 옮겼다.
 #   그 루틴들은 '실행 스위치'였다 — 대본은 코드(pipeline/*_card.py make)가 만들고 루틴은 push 만 했다.
 #   루틴은 구독 주간 한도를 써서, 한도가 바닥나면 왕별이 업로드도 같이 멈췄다. 여기서는 한도를 안 쓴다.
-# ★push 는 GH_PAT 로 한다 — GITHUB_TOKEN 으로 push 하면 shorts.yml(push 트리거)이 깨어나지 않는다(orphan-rescue.yml 과 같은 이유).
+# ★push 는 GH_PAT 로 한다 — GITHUB_TOKEN 으로 push 하면 shorts.yml(push 트리거)이 깨어나지 않는다(옛 orphan-rescue.yml 과 같은 이유).
 # 같은 날 같은 파일이 원격에 이미 있으면 다시 push 하지 않는다(루틴과 겹치는 날·cron 이 두 번 도는 날 중복 업로드 방지).
 # ★2026-11-18 미리 만들고 예약 공개 — cron 은 공개 시각보다 12시간 먼저 깨운다(tools/wb_trigger.py SLOT_KST · LEAD_H).
 #   GitHub 예약이 6~10시간씩 늦게 돌아 표가 새벽에 올라갔다. 이제 늦게 돌아도 정한 시각에 공개된다(비공개 + 예약 공개).

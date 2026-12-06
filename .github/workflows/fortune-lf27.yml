@@ -3,10 +3,10 @@ name: 2027 정미년 깊이 보기 롱폼 (routine/fortune_lf27 push → main �
 # 트리거: 2027 롱폼 루틴(월·수·토 10:00 KST)이 데이터 브랜치 routine/fortune_lf27 에
 #   output/fortune_lf27/E01_2026-11-02.json 같은 대본 한 장을 올리면(main + 대본 한 장 · 강제 push) 실행.
 #   렌더 30~45분(목소리 한 건씩 · 배경 그림은 동시에) → 그 편의 날 20:00 KST 예약 공개(월·수·금).
-#   루틴이 claude/* 로 잘못 밀면 orphan-rescue.yml 이 경로(output/fortune_lf27/)로 routine/fortune_lf27 에 옮긴다.
+#   (옛 루틴이 claude/* 로 잘못 밀던 것을 옮기던 orphan-rescue.yml 은 12/6 지웠다 — 지금은 lf27-api.yml 이 바로 민다.)
 #
 # ⚠️ push 트리거는 ★push 된 브랜치의 사본이 실행된다 → 여기엔 로직을 두지 않고 실제 일은 @main 고정으로 부른다
-#    (weekly-fortune.yml · ai-news.yml 과 같은 구조). 코드는 main, 대본만 데이터 브랜치에서.
+#    (옛 weekly-fortune.yml · ai-news.yml 과 같은 구조). 코드는 main, 대본만 데이터 브랜치에서.
 # ⚠️ shorts.yml 은 "!routine/fortune_lf27" 로 이 브랜치를 빼고, 경로도 output/news 가 아니다 — 두 번 올라가지 않는다.
 #    06:13 매일 운세 브랜치 routine/fortune 과는 이름이 다르다(정확히 이 브랜치만).
 # 수동 실행 기본값 = 견본(docs/samples/longform_2027_E01.json) · 업로드 없음 · 비공개 · 앞 파트만(upto)
