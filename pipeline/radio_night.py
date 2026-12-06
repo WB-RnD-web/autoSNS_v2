@@ -51,6 +51,10 @@ CATEGORY = "24"
 SYNTHETIC = os.environ.get("RADIO_SYNTHETIC", "0") == "1"   # 그림체 배경 — 채널 운세 관례대로 표시 안 함
 PUBLISH_HHMM = os.environ.get("RADIO_PUBLISH_HHMM") or "20:00"
 RAIN_MIN = float(os.environ.get("RADIO_RAIN_MIN", "30"))
+# ★2026-12-06 사용자 '롱폼 끝, 빗소리 직전에 구독 부탁 한마디' — 고정 한 줄(API 가 쓰지 않는다 · 매일 같은 말).
+#   '구독하면 복 받는다' 같은 미끼는 쓰지 않는다(02 규칙). 올라오는 시각이 바뀌면 시각 대신 '이 시간'으로 말한다.
+SUBSCRIBE_LINE = ("구독 눌러 두시면, 매일 저녁 여덟 시에 놓치지 않고 들으실 수 있어요." if PUBLISH_HHMM == "20:00"
+                  else "구독 눌러 두시면, 매일 이 시간에 놓치지 않고 들으실 수 있어요.")
 
 # ══ 1. 말로 읽는 숫자 ═══════════════════════════════════════════════════════════════════
 _D = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"]
@@ -525,6 +529,7 @@ def compose(sc: dict, d: dt.date) -> dict:
     night += [_c("이제 불 끄시고, 이불 포근하게 덮으세요.", ns),
               _c("지금부터는 조용한 빗소리를 깔아 드릴게요. 빗소리 들으면서 편안히 주무세요.", ns),
               _c("내일 밤에도 이 시간에 다시 찾아올게요.", ns),
+              _c(SUBSCRIBE_LINE, ns),
               _c("안녕히 주무세요.", ns)]
     parts.append({"id": "night", "title": "잘 자요", "bg": "night", "chunks": night})
     return {"date": d.isoformat(), "for_date": f["for_date"], "title": SERIES, "story": title,
