@@ -705,6 +705,99 @@ def outro_audio(o, workdir):
             "t2": round(OUTRO_LEAD + (durs[0] + OUTRO_GAP) / tempo, 2) if len(durs) > 1 else OUTRO_LEAD}
 
 
+# ── 표 쇼츠 첫 1초 도장(2026-12-06, intro.py) — '오늘 1위' 도장 + 띵 소리 + "왕별이 운세!" ──────────
+# 첫 화면(= 피드에서 처음 보이는 장면)에 그날 1위가 찍혀 있다가 INTRO_HOLD 초 뒤 걷힌다. 표는 그 밑에서 그대로 시작한다.
+# ★0초 화면에 다 보여야 한다 — 막은 처음부터 불투명(opacity 1)이고, 도장만 살짝 커졌다가 '쾅' 자리 잡는다.
+# 판은 끝인사와 같은 자리(x 60~960 · y 약 470~1250) — 오른쪽 버튼 열·위 검색 줄·아래 제목 자리를 비운다.
+INTRO_BOX = 820
+INTRO_BIG_MAX, INTRO_HEAD_MAX, INTRO_DATE = 170, 76, 46
+CSS_INTRO = """
+#intro{position:absolute;inset:0;z-index:60;opacity:1;pointer-events:none;}
+#intro .iv{position:absolute;inset:0;background:rgba(10,8,8,.84);}
+#intro .ipanel{position:absolute;left:60px;width:900px;border-radius:40px;padding:48px 40px 56px;text-align:center;
+  background:rgba(18,14,12,.95);border:5px solid var(--acc,#D97757);box-shadow:0 18px 60px rgba(0,0,0,.5);}
+#intro .idate{display:inline-block;font-size:46px;font-weight:800;color:#0A0808;background:var(--acc,#D97757);
+  padding:12px 30px;border-radius:999px;line-height:1.1;white-space:nowrap;}
+#intro .ihead{font-weight:900;color:var(--acc,#D97757);letter-spacing:-1px;line-height:1.15;margin-top:34px;white-space:nowrap;}
+#intro .irow{display:flex;align-items:center;justify-content:center;gap:48px;margin-top:30px;}
+#intro .iseal{flex:none;display:inline-block;background:#C8102E;color:#FFFFFF;font-weight:900;font-size:92px;line-height:1;
+  padding:22px 26px;border-radius:22px;border:6px solid #FFE3E3;box-shadow:0 0 0 6px #C8102E,0 14px 34px rgba(0,0,0,.45);
+  transform:rotate(-6deg);will-change:transform;}
+#intro .istar{flex:none;width:120px;height:120px;background:#F6C85F;will-change:transform;
+  clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
+#intro .ibig{font-weight:900;color:#FFFFFF;letter-spacing:-3px;line-height:1.08;white-space:nowrap;will-change:transform;}
+#intro .ibig span{display:block;}
+#intro .irow.stack{flex-direction:column;gap:38px;}
+#intro.light .iv{background:rgba(255,247,242,.88);}
+#intro.light .ipanel{background:rgba(255,252,249,.98);border-color:#E0758A;box-shadow:0 14px 44px rgba(110,45,60,.18);}
+#intro.light .ibig{color:#3E1F2A;}
+#intro.light .ihead{color:#A8324F;}
+"""
+
+
+INTRO_ONE_MIN = 112                   # 도장 옆 한 줄로 이 크기를 못 지키면 → 도장을 위로 올리고 큰 글자는 판 폭 전체(두 줄까지)
+
+
+def intro_layout(st):
+    """(큰 글자 줄들, 큰 글자 px, 머리말 px, 쌓기) — 짧으면 [도장 큰 글자] 한 줄, 길면 도장 위 · 큰 글자 아래(두 줄까지)."""
+    big = str(st.get("big", "")).strip()
+    head = int(min(INTRO_HEAD_MAX, INTRO_BOX / _outro_em(st.get("head", "") or "가")))
+    side = 255 if st.get("seal") else 175         # 도장(약 205px)·별 + 사이 48px — 0초에 1.2배로 커져 있어도 글자를 덮지 않게
+    one = min(INTRO_BIG_MAX, (INTRO_BOX - side) / _outro_em(big))
+    if one >= INTRO_ONE_MIN:
+        return [big], int(one), head, False
+    full = min(INTRO_BIG_MAX, INTRO_BOX / _outro_em(big))
+    cuts = [k for k, c in enumerate(big) if c == " "]
+    best = ([big], full)
+    for k in cuts:
+        parts = [big[:k].strip(), big[k + 1:].strip()]
+        f = min(INTRO_BIG_MAX, INTRO_BOX / max(_outro_em(x) for x in parts))
+        if f > best[1] * 1.15:                      # 두 줄이 꽤 커질 때만 나눈다
+            best = (parts, f)
+    return best[0], int(best[1]), head, True
+
+
+def intro_sizes(st):
+    """(큰 글자 px, 머리말 px)."""
+    _, big, head, _ = intro_layout(st)
+    return big, head
+
+
+def intro_html(st, light=False):
+    lines, big, head, stacked = intro_layout(st)
+    bh = len(lines) * big * 1.08
+    h = 48 + 56 + 60 + (34 + head * 1.15 if st.get("head") else 0) + 30 + (150 + 38 + bh if stacked else max(bh, 150))
+    top = int(max(470, 880 - h / 2))
+    mark = (f'<span class="iseal">{esc(st["seal"])}</span>' if st.get("seal") else '<span class="istar"></span>')
+    hd = f'<div class="ihead" style="font-size:{head}px">{esc(st["head"])}</div>' if st.get("head") else ""
+    bg = "".join(f"<span>{esc(x)}</span>" for x in lines)
+    row = (f'<div class="irow stack">{mark}<div class="ibig" style="font-size:{big}px">{bg}</div></div>' if stacked else
+           f'<div class="irow">{mark}<div class="ibig" style="font-size:{big}px">{bg}</div></div>')
+    return (f'<div id="intro" class="{"light" if light else "dark"}"><div class="iv"></div>'
+            f'<div class="ipanel" style="top:{top}px"><div class="idate">{esc(st.get("date_line", ""))}</div>{hd}'
+            f'{row}</div></div>\n')
+
+
+def intro_js(st):
+    hold, fade = float(st.get("hold", 1.0)), float(st.get("fade", 0.25))
+    return "\n".join([
+        'tl.set("#intro",{opacity:1},0);',
+        'tl.fromTo("#intro .iseal,#intro .istar",{scale:1.2,rotation:-12},{scale:1,rotation:-6,duration:0.22,ease:"back.out(3)"},0.02);',
+        'tl.fromTo("#intro .ibig",{scale:1.08},{scale:1,duration:0.25,ease:"power2.out"},0);',
+        f'tl.to("#intro",{{opacity:0,duration:{fade:.2f},ease:"power1.in"}},{hold:.2f});',
+    ])
+
+
+def intro_chime(workdir):
+    """0초에 울리는 짧은 '띵'(E6 + B6 + E7 배음 · 0.9초에 사라짐) — 음원 파일 없이 ffmpeg 로 만든다."""
+    out = os.path.join(workdir, "intro_chime.wav")
+    expr = ("0.30*sin(2*PI*1318.5*t)*exp(-5*t)+0.16*sin(2*PI*1975.5*t)*exp(-7*t)"
+            "+0.08*sin(2*PI*2637*t)*exp(-10*t)")
+    sh([FFMPEG, "-nostdin", "-y", "-f", "lavfi", "-i", f"aevalsrc={expr}:s=48000:d=0.9",
+        "-af", "afade=t=in:d=0.004,aformat=sample_fmts=s16:channel_layouts=mono", out])
+    return out
+
+
 # ── 소식 '10초 한 장' (2026-10-04, news_card.py) — 정치 찬반 · 주식 성적표 · AI 체크리스트 · 요점 ──────────
 # 위에서 아래로 흐르는 한 기둥(flex). 오른쪽 끝(x 960~)과 아래 22%(y 1500~)는 비운다.
 # ▲▼·✓·○× 는 글꼴마다 없을 수 있어 CSS 도형으로 그린다(리눅스 러너에서 네모로 나오지 않게).
@@ -1414,7 +1507,7 @@ def scene_js(i, sc, acc, bar_h=560, presenter=False):
     return "\n".join(out)
 
 
-def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=None):
+def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=None, intro=None):
     css = f":root{{--acc:{acc};}}\n" + CSS.replace("#D97757", "var(--acc,#D97757)")
     if any(sc.get("_top") for sc in scenes):
         css += CSS_TOP
@@ -1451,6 +1544,12 @@ def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=No
         css += CSS_OUTRO
         out_html = outro_html(outro, light=bool(scenes) and scenes[-1].get("type") == "bless")
         js += "\n" + outro_js(outro)
+    in_html = ""
+    if intro:
+        # 표 쇼츠 첫 1초 도장(intro.py) — 덕담표(밝은 꽃 바탕)면 밝은 판
+        css += CSS_INTRO
+        in_html = intro_html(intro, light=bool(intro.get("light")))
+        js += "\n" + intro_js(intro)
     bg_html = ""
     if bg:
         css += CSS_BG
@@ -1469,7 +1568,7 @@ def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=No
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{total:.2f}" data-width="1080" data-height="1920">
 {bg_html}{''.join(parts)}
-{pr_html}{out_html}<div id="progbase"></div><div id="prog"></div>
+{pr_html}{out_html}{in_html}<div id="progbase"></div><div id="prog"></div>
 <div id="fade"></div>
 </div>
 <script>
@@ -1559,6 +1658,11 @@ def vo_track(scenes, outro, total, workdir, spec) -> str:
         ins += ["-i", outro["vo"]]
         ms = int((outro["start"] + OUTRO_LEAD) * 1000)
         filt.append(f"[{i}]adelay={ms}|{ms}[a{i}]"); labs.append(f"[a{i}]")
+    chime = (spec.get("_intro_applied") or {}).get("chime")
+    if chime and os.path.isfile(chime):
+        i = len(labs)
+        ins += ["-i", chime]
+        filt.append(f"[{i}]adelay=0|0[a{i}]"); labs.append(f"[a{i}]")    # 첫 화면 도장의 '띵'(0초)
     vo = os.path.join(workdir, "votrack.m4a")
     # 무음 바탕(길이 total) + 목소리들 → 바탕 길이에서 끝(normalize=0 이라 바탕은 소리를 바꾸지 않는다)
     voices = (f"anullsrc=r=48000:cl=mono:d={total:.2f}[vbase];" + ";".join(filt) + ";[vbase]" + "".join(labs)
@@ -1602,12 +1706,28 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
     # ① VO + 길이 → 타이밍 (진행자 2인이면 장면마다 말하는 사람 목소리)
     import vo_check
     vo_check.reset()                       # 받아쓰기 대조는 한 편마다 새로 센다(시간 예산 포함)
+    # ⓪ 표 쇼츠 첫 1초 도장(intro.py) — 글 배치가 깨지면 도장 없이 간다. 첫 내레이션 앞에 "왕별이 운세!"
+    intro_st = None
+    if spec.get("_intro") and scenes:
+        try:
+            import intro as intro_mod
+            intro_html(spec["_intro"])
+            intro_st = dict(spec["_intro"], hold=intro_mod.HOLD, fade=intro_mod.FADE)
+            scenes[0]["narration"] = intro_mod.with_prefix(scenes[0].get("narration", ""))
+        except Exception as e:  # noqa: BLE001
+            sys.stderr.write(f"[warn] 첫 화면 도장 실패 → 도장 없이: {e}\n")
+            intro_st = None
     start = 0.0
     for i, sc in enumerate(scenes):
         # duo 가 아니면 assign_speakers 가 전부 별하로 둔다 → 별하 목소리 = 기존 단일 내레이터
         spk = SPEAKERS[sc["_spk"]]
         vo = synth_vo(sc["narration"], os.path.join(workdir, f"vo_{i}"),
                       voice=spk["voice"], preset=spk["preset"])
+        if i == 0 and intro_st:
+            try:                           # 도장이 걷히기 전에 "왕별이 운세!"가 들리게 — 앞 무음(0.4~0.6초)을 자른다
+                vo = _trim_silence(vo, os.path.join(workdir, "vo_0_trim.wav"))
+            except Exception as e:  # noqa: BLE001
+                sys.stderr.write(f"[warn] 첫 목소리 앞 무음 자르기 실패 → 그대로: {e}\n")
         sc["_vo"] = vo
         vis = probe_dur(vo) + PAD
         sc["start"] = round(start, 2)
@@ -1638,11 +1758,17 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
             total = round(total + oa["dur"], 2)
             scenes[-1]["clip"] = round(total - scenes[-1]["start"], 2)    # 표는 끝인사 밑에 그대로 깔린다
     spec["_outro_applied"] = outro
+    if intro_st:
+        try:
+            intro_st["chime"] = intro_chime(workdir)
+        except Exception as e:  # noqa: BLE001 — 띵 소리가 안 돼도 도장은 간다
+            sys.stderr.write(f"[warn] 띵 소리 만들기 실패 → 소리 없이: {e}\n")
+    spec["_intro_applied"] = intro_st
     # ③ HTML
     has_bg = _stage_bg(spec.get("_bg"))
     with open(os.path.join(PROJ, "index.html"), "w", encoding="utf-8") as f:
         acc = spec.get("accent") or topic_accent(spec.get("topic", ""))
-        f.write(build_html(scenes, total, acc, bg=has_bg, presenter=pr_on, outro=outro))
+        f.write(build_html(scenes, total, acc, bg=has_bg, presenter=pr_on, outro=outro, intro=intro_st))
     why = "" if pr_on or not presenter_on() else f" (토픽 {spec.get('topic', '')!r} 은 진행자 제외 — PRESENTER_TOPICS)"
     print(f"   🎙️ 진행자: {'별이·별하 번갈아' if duo else ('별하' if pr_on else '없음')}{why} · 목소리 {VO_BACKEND}")
     # ④ render
@@ -1657,6 +1783,8 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
     sh([FFMPEG, "-y", "-i", silent, "-i", vo, "-map", "0:v", "-map", "1:a",
         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4])
     ot = f", 끝인사 {outro['dur']:.1f}s · 빠르기 ×{outro['tempo']:.2f}" if outro else ""
+    if intro_st:
+        ot += f", 첫 화면 도장 '{intro_st.get('big', '')}'"
     if spec.get("_bgm_applied"):
         ot += f", 배경음 '{spec['_bgm_applied']['title']}' {spec['_bgm_applied']['db']}dB"
     print(f"✅ {out_mp4}  ({total:.1f}s, {len(scenes)} scenes{ot})")

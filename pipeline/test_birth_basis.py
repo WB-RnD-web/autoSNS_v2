@@ -91,6 +91,10 @@ ck("끝자리: 입춘 기준 · 예시 1955-01-10 → '54년생, 끝자리 4'(�
    "입춘" in yn and "→ 54년생, 끝자리 4로 보세요" in yn, yn)
 mn = B.month_note()
 ck("태어난 달: 음력 생일 달 · 윤달 · 양력만 아는 분", "음력 생일 달" in mn and "윤4월생 → 4월생" in mn and "양력 생일만" in mn)
+mb = B.month_both_note()
+ck("매일 태어난 달(12/6 겹복 놀이): 음력·양력 둘 다 · 겹복 · 윤달 · 맞고 틀림 없음",
+   "음력·양력 둘 다" in mb and f"둘 다 {B.GYEOPBOK_TOP}위 안이면 겹복" in mb and "윤4월생 → 4월생" in mb
+   and "맞고 틀린 건 없어요" in mb and "겹복" in B.SCREEN_MONTH_BOTH and B.GYEOPBOK_TOP == 5, mb)
 ck("좋은 달 표: 절기로 나눈 양력 달 · 음력 달과 어긋남 안내", "절기로 나눈 양력 달" in B.cal_month_note()
    and "음력 달" in B.cal_month_note())
 ck("손주 궁합표 화면 줄은 '2월 4일쯤 전'(2021·2025 입춘이 2월 3일 밤)",
@@ -98,7 +102,7 @@ ck("손주 궁합표 화면 줄은 '2월 4일쯤 전'(2021·2025 입춘이 2월 
 ck("화면 띠 줄: '양력'을 생일 쪽에(음력으로 생각하는 분이 헷갈리지 않게)", "양력 1월~2월 3일생" in B.SCREEN_DDI
    and "양력 1월~2월 3일생" in B.SCREEN_YEAR)
 words = ("십신", "편인", "정관", "월건", "지지")         # 어르신 눈높이 — 화면 줄에 명리 용어 없이
-for s in (B.SCREEN_DDI, B.SCREEN_DDI_WIDE, B.SCREEN_YEAR, B.SCREEN_MONTH, B.SCREEN_CAL_MONTH):
+for s in (B.SCREEN_DDI, B.SCREEN_DDI_WIDE, B.SCREEN_YEAR, B.SCREEN_MONTH, B.SCREEN_MONTH_BOTH, B.SCREEN_CAL_MONTH):
     em = sum(0.56 if c.isdigit() else 0.3 if c in "·., ()~" else 0.6 if c.isascii() else 1.0 for c in s)
     ck(f"화면 줄 28px 로 한 줄: '{s}' ({em:.1f}em)", em * 28 <= 900 - 96 and not any(w in s for w in words))
 
@@ -122,11 +126,14 @@ ck("신년 좋은 달: 발밑 글 = SCREEN_CAL_MONTH · 설명에 절기로 나�
    and "'좋은 달'은 절기로 나눈 양력 달" in ny_m["platforms"]["youtube"]["description"])
 pm = N.storyboard(d, "pm")
 sc = pm["scenes"][0]
-ck("태어난 달 표: 화면 제목 '음력 생일 달로 보는' · 기준 줄 · 목소리 '음력 생일 달'",
-   sc["title"] == "음력 생일 달로 보는" and sc.get("basis") == B.SCREEN_MONTH and "음력 생일 달" in sc["narration"])
-ck("태어난 달 표: 유튜브 제목 앞머리는 그대로(형식 집계) + '음력 1월생'",
-   N.title(d, "pm").startswith("태어난 달로 보는") and "음력 1월생~12월생" in N.title(d, "pm"))
-ck("태어난 달 표: 설명에 음력 안내", "'태어난 달'은 음력 생일 달" in N.description(d, "pm"))
+ck("태어난 달 표(12/6 겹복): 화면 제목 '음력·양력 생일 달로 보는' · 기준 줄 · 목소리도 둘 다 + 겹복",
+   sc["title"] == "음력·양력 생일 달로 보는" and sc.get("basis") == B.SCREEN_MONTH_BOTH
+   and "음력으로 한 번, 양력으로 한 번" in sc["narration"] and "겹복" in sc["narration"], sc)
+ck("태어난 달 표: 유튜브 제목 앞머리는 그대로(형식 집계) + '음력·양력 둘 다' · 100자 안",
+   N.title(d, "pm").startswith("태어난 달로 보는") and "음력·양력 둘 다" in N.title(d, "pm") and len(N.title(d, "pm")) <= 100,
+   N.title(d, "pm"))
+ck("태어난 달 표: 설명에 겹복 안내(음력만이라고 하지 않는다)", "'태어난 달'은 음력·양력 둘 다" in N.description(d, "pm")
+   and "겹복" in N.description(d, "pm") and "'태어난 달'은 음력 생일 달" not in N.description(d, "pm"))
 yr = N.storyboard(d, "year")
 ck("해 끝자리 표: 기준 줄 · 설명에 입춘 안내", yr["scenes"][0].get("basis") == B.SCREEN_YEAR
    and "끝자리도 띠처럼" in N.description(d, "year"))

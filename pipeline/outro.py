@@ -27,6 +27,11 @@ A/B(2026-10-26~11-08, 14일): 그날 나가는 표 쇼츠 '전부'에 붙이거�
   판정: tools/pulse_experiments.json 'outro-blessing'(11/9). 채널 맥박은 게시일(KST)로 arm() 을 불러 영상을 나눈다.
   ★끝나는 날을 조용히 넘기지 않는다: 11/9 부터는 OUTRO_DEFAULT(기본 True = 매일 켬)가 그대로 간다 — 판정에서 접으면 False 로.
 
+★2026-12-06 덕담 → '내일 또 오게'(TEASER_FROM 12/8~): 사용자 "아웃트로는 덕담보다는 또 오시게 만드는 걸" ·
+  고른 말 "내일 1위는 누굴까요? 내일 또 만나요". 순위가 없는 표(궁합·덕담·나이)는 "내일은 어떤 복일까요?",
+  등급표는 "내일 대길은 누굴까요?". 같은 날 첫 화면엔 '오늘 1위' 도장이 붙는다(intro.py) — 처음과 끝이 이어진다.
+  둘째 A/B '끝인사 끄기'(12/16~12/29)는 사용자가 끝인사를 살리기로 해 시작 전에 접었다(OUTRO_AB2 = None).
+
     python pipeline/outro.py show [--date 2026-10-26] [--days 14]     # 날짜별 켜짐·덕담 미리보기
 """
 from __future__ import annotations
@@ -58,7 +63,9 @@ OUTRO_FROM = D(2026, 10, 26)      # 이 날 전에는 붙이지 않는다(OUTRO_
 #   그중 동지(12/22 · KST)에 끝인사가 붙는 쪽(동지 덕담 줄이 나간다). 기간 뒤(12/30~)는 다시 OUTRO_DEFAULT.
 # 붙는 날 7일 — 수 12/16 · 토 12/19 · 화 12/22(동지) · 목 12/24 · 금 12/25 · 일 12/27 · 월 12/28
 #   안 붙는 날 7일 — 목 12/17 · 금 12/18 · 일 12/20 · 월 12/21 · 수 12/23 · 토 12/26 · 화 12/29
-OUTRO_AB2: tuple[dt.date, dt.date] | None = (D(2026, 12, 16), D(2026, 12, 29))
+#   ★12/6 시작 전에 접음 — 사용자가 끝인사를 끄지 않고 '또 오게 만드는 말'로 바꾸기로 함(TEASER_FROM).
+#   아래 날짜표는 기록으로만 남긴다(맥박이 세지 않는다).
+OUTRO_AB2: tuple[dt.date, dt.date] | None = None    # 접기 전: (D(2026, 12, 16), D(2026, 12, 29))
 OUTRO_AB2_ON = frozenset({D(2026, 12, 16), D(2026, 12, 19), D(2026, 12, 22), D(2026, 12, 24), D(2026, 12, 25),
                           D(2026, 12, 27), D(2026, 12, 28)})
 
@@ -71,6 +78,14 @@ LABEL = "오늘의 덕담 한마디"                       # 화면 위 작은 �
 INVITE_SCREEN = "띠 남기시면 덕담 드려요"           # 화면 둘째 줄(14자 이내 · 글꼴에 없는 이모지는 화면에 쓰지 않는다)
 INVITE_VO = "띠 남기시면 덕담 드려요."
 DESC_LINE = "댓글에 띠를 남겨 주시면 왕별이가 덕담 드려요 🙏"   # 설명란 한 줄(첫 문단 바로 아래)
+# ★12/8~ 덕담 대신 '내일 또 오게'(TEASER_FROM) — 첫째 줄은 표 종류로, 둘째 줄은 늘 같다
+TEASER_FROM = D(2026, 12, 8)
+TEASER_LABEL = "왕별이 운세"
+TEASER_RANK = "내일 1위는 누굴까요?"            # 순위표(12띠 표·내 것 찾기 순위)
+TEASER_TIER = "내일 대길은 누굴까요?"           # 등급표(맨 위 칸이 '대길')
+TEASER_OTHER = "내일은 어떤 복일까요?"          # 순위 없는 표(궁합·덕담·나이·이름 글자)
+TEASER_LINE2 = "내일 또 만나요"
+TEASER_MAX_HANGUL = 9             # 두 문장이 2.5초 안에(덕담 8자 + 초대 10자보다 짧다)
 LINE_MAX_HANGUL = 8               # 덕담 한 줄 한글 글자 수 — 목소리가 2.5초 안에 들어가는 한계
 LINE_MAX_CHARS = 16               # 화면 큰 글자 한 줄(빈칸·문장부호 포함)
 REPEAT_GAP = 13                   # 앞선 13일 안에 나온 줄은 다시 쓰지 않는다(어제와 같은 줄 금지 — 2주 A/B 안에서도 겹치지 않게)
@@ -244,8 +259,33 @@ def vo_text(line: str) -> str:
     return re.sub(r"\s+", " ", line.replace(",", " ")).strip().rstrip(".") + "."
 
 
-def build(d: dt.date) -> dict:
-    """렌더러(motion_short)가 받는 끝인사 스펙."""
+def teaser_kind(spec: dict | None) -> str:
+    """'rank'(순위표) · 'tier'(등급표) · 'other'(순위 없는 표) — 표 장면을 보고 정한다."""
+    for sc in (spec or {}).get("scenes") or []:
+        if not isinstance(sc, dict):
+            continue
+        t = sc.get("type")
+        if t == "card":
+            return "rank"
+        if t == "tier":
+            return "tier"
+        if t == "grid":
+            return "rank" if any(re.fullmatch(r"\d+위", str(c.get("small", ""))) for c in sc.get("cells") or []) else "other"
+        if t in TABLE_TYPES:
+            return "other"
+    return "rank"
+
+
+def teaser_line(kind: str) -> str:
+    return {"tier": TEASER_TIER, "other": TEASER_OTHER}.get(kind, TEASER_RANK)
+
+
+def build(d: dt.date, spec: dict | None = None) -> dict:
+    """렌더러(motion_short)가 받는 끝인사 스펙. 12/8(TEASER_FROM)부터는 덕담 대신 '내일 또 오게'."""
+    if d >= TEASER_FROM:
+        line = teaser_line(teaser_kind(spec))
+        return {"date": d.isoformat(), "kind": "teaser", "label": TEASER_LABEL, "line1": line, "line2": TEASER_LINE2,
+                "vo": [line, TEASER_LINE2 + "."]}
     line = blessing(d)
     return {"date": d.isoformat(), "label": LABEL, "line1": line, "line2": INVITE_SCREEN,
             "vo": [vo_text(line), INVITE_VO]}
@@ -258,7 +298,7 @@ def for_storyboard(sb: dict, spec: dict | None = None, now: dt.datetime | None =
     d = day_for(sb, now)
     if d is None or not is_on(d):
         return None
-    return build(d)
+    return build(d, spec or sb)
 
 
 def with_line(desc: str) -> str:
@@ -283,8 +323,9 @@ def main(argv=None) -> int:
     for k in range(a.days):
         d = d0 + dt.timedelta(days=k)
         ab = arm(d)
+        line = (f"{TEASER_RANK} / {TEASER_LINE2}" if d >= TEASER_FROM else blessing(d))
         print(f"{d} {'월화수목금토일'[d.weekday()]} {'켬' if is_on(d) else '끔'}"
-              f"{f' (A/B {ab})' if ab else ''} · {blessing(d)}")
+              f"{f' (A/B {ab})' if ab else ''} · {line}")
     return 0
 
 

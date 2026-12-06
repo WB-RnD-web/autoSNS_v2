@@ -260,7 +260,7 @@ def title(d: dt.date, slot: str) -> str:
     if slot == "lunar":
         return f"음력 생일 끝자리로 보는 {month_label(d, lunar_theme(d))} 순위 1위~10위 | 1일~30일 전부 · {when}"
     th = month_theme(d)
-    return f"태어난 달로 보는 {month_label(d, th)} 순위 1위~12위 | 음력 1월생~12월생 전부 · {when}"
+    return f"태어난 달로 보는 {month_label(d, th)} 순위 1위~12위 | 1월생~12월생 · 음력·양력 둘 다 · {when}"
 
 
 def description(d: dt.date, slot: str) -> str:
@@ -283,14 +283,15 @@ def description(d: dt.date, slot: str) -> str:
         tags = "#성씨 #성씨운세 #운세 #shorts"
     else:
         th = month_theme(d)
-        head = (f"태어난 달로 보는 {month_label(d, th)} 순위 — 음력 1월생부터 12월생까지 한 장에 모았어요. "
+        head = (f"태어난 달로 보는 {month_label(d, th)} 순위 — 1월생부터 12월생까지 한 장에 모았어요. "
+                f"음력 생일 달로 한 번, 양력 생일 달로 한 번 찾아보세요. 둘 다 {birth_basis.GYEOPBOK_TOP}위 안이면 겹복! "
                 "내 생일 달은 몇 위인가요? 댓글로 남겨 주세요 🙏")
         tags = "#생일운세 #태어난달 #운세 #shorts"
     sched = " · ".join(f"{SLOT_TIME[k]} {lab}" for k, lab in
                        (("year", "태어난 해"), ("am", "이름 글자"), ("surname", "성씨"), ("pm", "태어난 달·음력 생일 끝자리")))
     note = "한자 뜻은 사전의 새김을 따랐어요." if slot == "am" else "순위는 재미로 정한 것이에요."
-    # 기준 안내(2026-10-08 댓글 '월생 기준이 양력? 음력?') — 해 끝자리 = 입춘 · 태어난 달 = 음력 생일 달
-    basis = {"year": birth_basis.year_note(), "pm": birth_basis.month_note(), "lunar": birth_basis.lunar_day_note()}.get(slot)
+    # 기준 안내(2026-10-08 댓글 '월생 기준이 양력? 음력?') — 해 끝자리 = 입춘 · 태어난 달 = 음력·양력 둘 다(12/6 겹복 놀이)
+    basis = {"year": birth_basis.year_note(), "pm": birth_basis.month_both_note(), "lunar": birth_basis.lunar_day_note()}.get(slot)
     return (f"{head}\n매일 {sched} 표가 올라와요.\n\n" + (f"{basis}\n\n" if basis else "")
             + f"※ 재미로 보는 풀이입니다. {note}\n\n{tags}")
 
@@ -331,11 +332,13 @@ def storyboard(d: dt.date, slot: str) -> dict:
     else:
         th = month_theme(d)
         rows = month_rows(d, th)
-        # 화면 제목부터 '음력'을 박는다(댓글 '월생 기준이 양력? 음력?') — 유튜브 제목 앞머리는 그대로(형식 집계가 쓴다)
-        scene = {"type": "grid", "pill": pill, "title": "음력 생일 달로 보는", "title2": f"{month_label(d, th)} 순위",
-                 "cols": 2, "cells": month_cells(rows), "basis": birth_basis.SCREEN_MONTH, "foot": "※ 재미로 보는 운세",
+        # 화면 제목부터 달력을 박는다(10/8 댓글 '월생 기준이 양력? 음력?') — 유튜브 제목 앞머리는 그대로(형식 집계가 쓴다)
+        # ★12/6 사용자 "양력을 아예 안 보여 주면 안 되겠던데" → 음력·양력 둘 다 찾는 겹복 놀이(birth_basis.SCREEN_MONTH_BOTH)
+        scene = {"type": "grid", "pill": pill, "title": "음력·양력 생일 달로 보는", "title2": f"{month_label(d, th)} 순위",
+                 "cols": 2, "cells": month_cells(rows), "basis": birth_basis.SCREEN_MONTH_BOTH, "foot": "※ 재미로 보는 운세",
                  "brand": BRAND,
-                 "narration": f"태어난 달로 보는 {month_label(d, th)} 순위예요. 음력 생일 달로 내 순위를 찾아보세요."}
+                 "narration": f"태어난 달로 보는 {month_label(d, th)} 순위예요. 음력으로 한 번, 양력으로 한 번 찾아보세요. "
+                              f"둘 다 {birth_basis.GYEOPBOK_TOP}위 안이면 겹복이에요."}
         hook, theme_id = th["hook"], f"month:{th['id']}"
     t = title(d, slot)
     return {
