@@ -56,5 +56,19 @@ own = {f"o{k}": vid("W", d, p, {"2026-10-01T00": 0, "2026-12-30T00": 10}, title=
 g = S.own_halves([dict(x, ratio=1) for x in S.collect(own, "own_wb", 7, {})])
 ck("표 제목만 · KST 보름(상 1~15 · 하 16~)", set(g) == {("2026-10 상", "≤10초"), ("2026-10 하", "11~15초")}, set(g))
 
+print("── 스튜디오 CSV(유효 조회수)")
+import tempfile  # noqa: E402
+with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8-sig") as f:
+    f.write("콘텐츠,동영상 제목,동영상 게시 시간,길이,유효 조회수,평균 시청 지속 시간,평균 조회율 (%),계속 시청함 (%),조회수\n"
+            "합계,,,,30,0:00:17,161,62.29,90\n"
+            'o0,말년 복,"Oct 3, 2026",9,20,0:00:15,190,60.5,60\n'
+            'o2,금리,"Oct 20, 2026",40,10,0:00:30,70,40,30\n')
+    path = f.name
+st_ = S.load_studio(path)
+os.unlink(path)
+ck("합계 줄은 빼고 ID 별 길이·유효·조회·계속 시청", set(st_) == {"o0", "o2"} and st_["o0"] == {"len": 9, "eng": 20, "views": 60, "stay": 60.5})
+rows = S.studio_rows(own, st_)
+ck("레지스트리와 이어 표 쇼츠만(게시일 KST)", [(x["id"], str(x["d"])) for x in rows] == [("o0", "2026-10-03")], rows)
+
 print("\n✅ 전부 통과" if not FAIL else f"\n❌ {FAIL}개 실패")
 sys.exit(1 if FAIL else 0)
