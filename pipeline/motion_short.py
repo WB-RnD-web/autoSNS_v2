@@ -1529,6 +1529,9 @@ def _stage_bg(src):
         return False
 
 
+BGM_MIX_TIMEOUT = 120   # 초 — 배경음 섞기는 보통 몇 초. 넘기면 멈춘 것으로 보고 목소리만으로 간다
+
+
 def vo_track(scenes, outro, total, workdir, spec) -> str:
     """장면마다 목소리를 시작 시각에 맞춰 한 트랙으로(끝인사 포함). spec['_bgm'] 이 있으면 곡을 밑에 깐다
     (표 쇼츠 배경음 A/B · shorts_bgm.py — 곡은 끝없이 되풀이(-stream_loop) · 말할 때 더 줄인다).
@@ -1554,8 +1557,11 @@ def vo_track(scenes, outro, total, workdir, spec) -> str:
               "aformat=sample_rates=48000:channel_layouts=mono,pan=stereo|c0=c0|c1=c0,asplit=2[vo][vsc];"
               + shorts_bgm.graph(len(labs), total, float(bgm.get("db", shorts_bgm.DB))))
         try:
+            # ★시간 제한: 곡을 끝없이 되풀이(-stream_loop -1)하는데 곡에서 소리가 안 나오면 ffmpeg 가 멈추지 않고
+            #   목소리(apad)만 쌓아 메모리를 다 먹는다 — 12/5 까지 Actions 실행기가 20분쯤 뒤 통째로 죽었다
+            #   (테스트의 깨진 곡 · ubuntu-26.04 ffmpeg 8). 넘기면 목소리만으로 다시 만든다(쇼츠는 나간다).
             sh([FFMPEG, "-y", *ins, "-stream_loop", "-1", "-i", bgm["path"], "-filter_complex", fc, "-map", "[a]",
-                "-t", f"{total:.2f}", "-c:a", "aac", "-b:a", "192k", vo])
+                "-t", f"{total:.2f}", "-c:a", "aac", "-b:a", "192k", vo], timeout=BGM_MIX_TIMEOUT)
             spec["_bgm_applied"] = {k: bgm.get(k) for k in ("title", "artist", "date", "db")}
             return vo
         except Exception as e:  # noqa: BLE001 — 곡이 깨져도 쇼츠는 목소리만으로 나간다

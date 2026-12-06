@@ -166,11 +166,34 @@ spec2 = {"_bgm": {"path": os.path.join(tmp, "없는곡.mp3"), "title": "X", "db"
 M.vo_track(scenes, None, total, wd, spec2)
 ck("곡 파일이 없으면 목소리만(멈추지 않는다)", spec2["_bgm_applied"] is None)
 junk = os.path.join(tmp, "junk.mp3")
-open(junk, "wb").write(os.urandom(4096))
+# ★깨진 곡은 늘 같은 바이트로 — 예전엔 os.urandom 이라 돌 때마다 달랐고, Actions(ubuntu-26.04 · ffmpeg 8)에서
+#   ffmpeg 가 끝나지 않아 실행기가 20분쯤 뒤 죽었다(12/5 까지 채우기 PR 이 매번 실패).
+open(junk, "wb").write(b"not an mp3 -- broken track for test " * 120)
 spec3 = {"_bgm": {"path": junk, "title": "깨진 곡", "db": -16}}
+_old_to, M.BGM_MIX_TIMEOUT = M.BGM_MIX_TIMEOUT, 30
 out3 = M.vo_track(scenes, None, total, wd, spec3)
 ck("곡 파일이 깨져 있어도 목소리만으로 다시 만든다(쇼츠는 나간다)", spec3["_bgm_applied"] is None
    and abs(dur_of(out3) - total) < 0.15)
+# 섞기가 멈추면(곡에서 소리가 안 나와 -stream_loop 가 끝나지 않는 경우) 시간 제한 뒤 목소리만으로 간다.
+#   ffmpeg 를 진짜로 멈추게 만들기는 판마다 달라서, 멈춘 프로그램(잠만 자는 파이썬)을 대신 돌려 본다.
+_real_sh = M.sh
+
+
+def _hang_sh(cmd, **kw):
+    if "-stream_loop" in cmd:
+        return _real_sh([sys.executable, "-c", "import time; time.sleep(60)"], **kw)
+    return _real_sh(cmd, **kw)
+
+
+M.sh, M.BGM_MIX_TIMEOUT = _hang_sh, 2
+_t0 = dt.datetime.now()
+spec4 = {"_bgm": {"path": music, "title": "멈추는 곡", "db": -16}}
+out4 = M.vo_track(scenes, None, total, wd, spec4)
+_took = (dt.datetime.now() - _t0).total_seconds()
+M.sh, M.BGM_MIX_TIMEOUT = _real_sh, _old_to
+ck("섞기가 멈추면 시간 제한(BGM_MIX_TIMEOUT) 뒤 목소리만으로(실행기가 죽지 않게)", spec4["_bgm_applied"] is None
+   and abs(dur_of(out4) - total) < 0.15 and _took < 30, _took)
+ck("시간 제한 기본값은 넉넉히(보통 몇 초 걸리는 섞기 · 60초 이상)", M.BGM_MIX_TIMEOUT >= 60)
 g = B.graph(3, 20.0, -16)
 ck("graph: 곡 입력 [3:a] · 말할 때 줄이기 · 끝 18.5초부터 줄이기 · [a] 로 낸다",
    g.startswith("[3:a]") and "sidechaincompress" in g and "afade=t=out:st=18.50" in g and g.endswith("[a]"), g)
