@@ -151,7 +151,7 @@ def date_label(d: dt.date) -> str:
 def build_spec(sb: dict) -> dict:
     d = sb_date(sb) or dt.date.today()
     scope = scope_of(sb)
-    brand = next((sc.get("brand") for sc in sb.get("scenes") or [] if sc.get("brand")), "일상공감뉴스 · 운세")
+    brand = next((sc.get("brand") for sc in sb.get("scenes") or [] if sc.get("brand")), "왕별이 · 운세")  # 12/6 사용자: 옛 이름(일상공감뉴스) → 왕별이
     return {
         "topic": sb.get("topic", "fortune"), "date": sb.get("date"),
         "accent": sb.get("accent") or "#C9A227",
@@ -225,7 +225,7 @@ def make_storyboard(d: dt.date) -> dict:
     (a1, why1), (a2, _), (a3, _) = top3(base)
     s1 = 88 + _h(d, "s1") % 10
     ys = [y for y in years_of(a1) if 1950 <= y <= 1990][-3:]
-    brand = "일상공감뉴스 · 운세"
+    brand = "왕별이 · 운세"
     hook = f"{scope} 1위는 {a1}띠"
     head = f"{d.month}월 {d.day}일 {scope} 띠별 운세 순위"
     return {

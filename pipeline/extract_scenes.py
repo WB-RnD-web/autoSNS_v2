@@ -28,7 +28,7 @@ SCHEMA_GUIDE = """\
     // 1) 반드시 첫 장면은 hook
     {"type":"hook","pill":"BREAKING","ghost":"<영문 토픽 한 단어, 예 ECONOMY>",
      "lines":["짧게","2~3줄로","나눈 후크"], "highlight":"<lines 안에 등장하는 짧은 강조 토큰(숫자/단어)>",
-     "brand":"일상공감뉴스 · <한글 토픽>", "narration":"<도입 내레이션 1문장>"},
+     "brand":"왕별이 · <한글 토픽>", "narration":"<도입 내레이션 1문장>"},
     // 2~) 핵심 숫자별로 stat/gauge/trend 중 선택 (2~4개)
     {"type":"stat","label":"<무엇의 수치인가>","prefix":"<예 +$ 또는 빈칸>","suffix":"<예 만원/% 또는 빈칸>",
      "from":0,"to":<숫자>,"bar":true,"sub":"<보조설명, <b>강조</b> 가능>","brand":"...","narration":"<1문장>"},

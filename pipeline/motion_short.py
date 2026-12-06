@@ -1076,7 +1076,7 @@ def scene_html(i, sc, acc):
     gid = f"s{i}"
     glow = f'<div class="glow" id="{gid}-glow" style="width:760px;height:760px;left:-160px;top:280px;background:radial-gradient(circle,{acc},{acc}00);opacity:.45;"></div>'
     grain = '<div class="grain"></div>'
-    brand = f'<div class="brand">{esc(sc.get("brand","일상공감뉴스"))}</div>'
+    brand = f'<div class="brand">{esc(sc.get("brand","왕별이"))}</div>'
     body = ""
     if t == "hook" and sc.get("_top"):
         lines = sc.get("lines", [])
@@ -1536,7 +1536,7 @@ def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=No
     pr_html = ""
     if presenter:
         css += CSS_PRESENTER
-        pr_html = presenter_html(scenes[0].get("brand", "일상공감뉴스") if scenes else "일상공감뉴스")
+        pr_html = presenter_html(scenes[0].get("brand", "왕별이") if scenes else "왕별이")
         js += "\n" + presenter_js(scenes, total)
     out_html = ""
     if outro:
