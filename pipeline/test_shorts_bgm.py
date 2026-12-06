@@ -166,14 +166,56 @@ spec2 = {"_bgm": {"path": os.path.join(tmp, "없는곡.mp3"), "title": "X", "db"
 M.vo_track(scenes, None, total, wd, spec2)
 ck("곡 파일이 없으면 목소리만(멈추지 않는다)", spec2["_bgm_applied"] is None)
 junk = os.path.join(tmp, "junk.mp3")
-open(junk, "wb").write(os.urandom(4096))
+# 깨진 곡은 늘 같은 바이트로(예전엔 os.urandom 이라 돌 때마다 달랐다)
+open(junk, "wb").write(b"not an mp3 -- broken track for test " * 120)
 spec3 = {"_bgm": {"path": junk, "title": "깨진 곡", "db": -16}}
 out3 = M.vo_track(scenes, None, total, wd, spec3)
 ck("곡 파일이 깨져 있어도 목소리만으로 다시 만든다(쇼츠는 나간다)", spec3["_bgm_applied"] is None
    and abs(dur_of(out3) - total) < 0.15)
+# ★2026-12-06 섞기가 끝나지 않는 일(Actions ubuntu-26.04 · ffmpeg 8 에서 이 테스트의 목소리만 섞기가 가끔 안 끝나
+#   11/30~12/5 실행기가 통째로 죽었다 · apad=whole_dur 로 바꾸니 가끔 3.8초에서 끝났다) → apad 를 쓰지 않는다:
+#   길이 total 무음 바탕(anullsrc)에 목소리를 얹어 바탕 길이에서 끝(amix duration=first) · 입력 대기 없음(-nostdin)
+#   · 시간 제한(MIX_TIMEOUT). ffmpeg 를 진짜로 멈추게 만들기는 판마다 달라서, 멈춘 프로그램(잠만 자는 파이썬)을 대신 돌린다.
+_real_sh = M.sh
+_calls = []
+
+
+def _hang_sh(cmd, **kw):
+    _calls.append(("-stream_loop" in cmd, kw.get("timeout")))
+    if "-stream_loop" in cmd or (_hang_sh.plain and len(_calls) == 1):
+        return _real_sh([sys.executable, "-c", "import time; time.sleep(60)"], **kw)
+    return _real_sh(cmd, **kw)
+
+
+_old_to = M.MIX_TIMEOUT
+M.sh, M.MIX_TIMEOUT, _hang_sh.plain = _hang_sh, 2, False
+_t0 = dt.datetime.now()
+spec4 = {"_bgm": {"path": music, "title": "멈추는 곡", "db": -16}}
+out4 = M.vo_track(scenes, None, total, wd, spec4)
+_took = (dt.datetime.now() - _t0).total_seconds()
+ck("배경음 섞기가 멈추면 시간 제한(MIX_TIMEOUT) 뒤 목소리만으로(실행기가 죽지 않게)", spec4["_bgm_applied"] is None
+   and abs(dur_of(out4) - total) < 0.15 and _took < 30 and _calls[0] == (True, 2), (_took, _calls))
+_calls.clear()
+_hang_sh.plain = True
+_t0 = dt.datetime.now()
+out5 = M.vo_track(scenes, None, total, wd, {})
+_took = (dt.datetime.now() - _t0).total_seconds()
+M.sh, M.MIX_TIMEOUT = _real_sh, _old_to
+ck("목소리만 섞기가 멈추면 한 번 더 해서 만든다(두 번째는 끝난다)", abs(dur_of(out5) - total) < 0.15 and len(_calls) == 2
+   and _took < 30, (_took, _calls))
+ck("시간 제한 기본값은 넉넉히(보통 몇 초 걸리는 섞기 · 60초 이상)", M.MIX_TIMEOUT >= 60)
+_src = open(os.path.join(HERE, "motion_short.py"), encoding="utf-8").read()
+_vt = _src[_src.index("def vo_track("):_src.index("def build_motion(")]
+_code = "\n".join(ln for ln in _vt.splitlines() if not ln.lstrip().startswith("#"))
+ck("vo_track: 무음 바탕(anullsrc · 길이 total)에서 끝난다(apad 안 씀 · ffmpeg 8) · 두 번 다 -nostdin · 시간 제한",
+   "apad" not in _code and _code.count("anullsrc=r=48000:cl=mono:d={total:.2f}") == 1
+   and "normalize=0:duration=first" in _code and _code.count("voices") >= 3
+   and _code.count('"-nostdin"') == 2 and _code.count("timeout=MIX_TIMEOUT") >= 2)
 g = B.graph(3, 20.0, -16)
 ck("graph: 곡 입력 [3:a] · 말할 때 줄이기 · 끝 18.5초부터 줄이기 · [a] 로 낸다",
    g.startswith("[3:a]") and "sidechaincompress" in g and "afade=t=out:st=18.50" in g and g.endswith("[a]"), g)
+ck("graph: 마지막 섞기는 목소리 길이에서 끝(duration=first · 곡 되풀이에 기대지 않는다)",
+   g.endswith("[vo][bd]amix=inputs=2:normalize=0:duration=first[a]"), g)
 
 print("── 파이프라인 연결(run_pipeline.process — 렌더·업로드는 가짜로)")
 import run_pipeline as R  # noqa: E402

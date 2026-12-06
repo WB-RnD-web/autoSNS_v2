@@ -1529,6 +1529,15 @@ def _stage_bg(src):
         return False
 
 
+# ★2026-12-06 목소리 트랙 섞기(ffmpeg) — Actions 실행기가 ubuntu-26.04(ffmpeg 8.0.1)로 바뀐 뒤 'amix → apad'
+#   (끝없이 무음을 덧대고 -t 로 자르던 모양)가 몇 번에 한 번꼴로 ① 끝나지 않거나(11/30~12/5 채우기 PR 실행기가
+#   20분쯤 뒤 통째로 죽은 원인 · test_shorts_bgm) ② apad=whole_dur 로 바꿔도 덧대기를 빼먹고 목소리 끝(3.8초)에서
+#   끝났다(Actions 에서 10번 중 1번 · ffprobe 로 확인). 그래서 apad 를 쓰지 않는다:
+#   길이 total 짜리 무음 바탕(anullsrc)에 목소리를 얹고 amix duration=first 로 바탕 길이에서 끝낸다(소리 크기는 그대로).
+#   더해서 -nostdin · 시간 제한 MIX_TIMEOUT — 배경음 섞기는 넘기면 목소리만으로, 목소리만 섞기는 한 번 더.
+MIX_TIMEOUT = 120   # 초 — 섞기는 보통 몇 초
+
+
 def vo_track(scenes, outro, total, workdir, spec) -> str:
     """장면마다 목소리를 시작 시각에 맞춰 한 트랙으로(끝인사 포함). spec['_bgm'] 이 있으면 곡을 밑에 깐다
     (표 쇼츠 배경음 A/B · shorts_bgm.py — 곡은 끝없이 되풀이(-stream_loop) · 말할 때 더 줄인다).
@@ -1544,25 +1553,32 @@ def vo_track(scenes, outro, total, workdir, spec) -> str:
         ms = int((outro["start"] + OUTRO_LEAD) * 1000)
         filt.append(f"[{i}]adelay={ms}|{ms}[a{i}]"); labs.append(f"[a{i}]")
     vo = os.path.join(workdir, "votrack.m4a")
+    # 무음 바탕(길이 total) + 목소리들 → 바탕 길이에서 끝(normalize=0 이라 바탕은 소리를 바꾸지 않는다)
+    voices = (f"anullsrc=r=48000:cl=mono:d={total:.2f}[vbase];" + ";".join(filt) + ";[vbase]" + "".join(labs)
+              + f"amix=inputs={len(labs) + 1}:normalize=0:duration=first")
     spec["_bgm_applied"] = None
     bgm = spec.get("_bgm")
     if bgm and os.path.isfile(str(bgm.get("path", ""))):
         import shorts_bgm
         # ★목소리(모노)를 스테레오로 바꿀 때 양쪽에 그대로 복사한다(pan) — aformat 로 올리면 −3dB 작아져서
         #   '까는 날'만 목소리가 작아지는 A/B 오염이 생겼다(11/30 견본에서 잼: 말하는 구간 −25.2 → −28.0dB).
-        fc = (";".join(filt) + ";" + "".join(labs) + f"amix=inputs={len(labs)}:normalize=0,apad,"
-              "aformat=sample_rates=48000:channel_layouts=mono,pan=stereo|c0=c0|c1=c0,asplit=2[vo][vsc];"
+        fc = (voices + ",aformat=sample_rates=48000:channel_layouts=mono,pan=stereo|c0=c0|c1=c0,asplit=2[vo][vsc];"
               + shorts_bgm.graph(len(labs), total, float(bgm.get("db", shorts_bgm.DB))))
         try:
-            sh([FFMPEG, "-y", *ins, "-stream_loop", "-1", "-i", bgm["path"], "-filter_complex", fc, "-map", "[a]",
-                "-t", f"{total:.2f}", "-c:a", "aac", "-b:a", "192k", vo])
+            # 시간 제한(MIX_TIMEOUT)을 넘기면 멈춘 것으로 보고 목소리만으로 다시 만든다(쇼츠는 나간다)
+            sh([FFMPEG, "-nostdin", "-y", *ins, "-stream_loop", "-1", "-i", bgm["path"], "-filter_complex", fc,
+                "-map", "[a]", "-t", f"{total:.2f}", "-c:a", "aac", "-b:a", "192k", vo], timeout=MIX_TIMEOUT)
             spec["_bgm_applied"] = {k: bgm.get(k) for k in ("title", "artist", "date", "db")}
             return vo
         except Exception as e:  # noqa: BLE001 — 곡이 깨져도 쇼츠는 목소리만으로 나간다
             sys.stderr.write(f"[warn] 배경음 섞기 실패 → 목소리만: {str(e)[-300:]}\n")
-    fc = ";".join(filt) + ";" + "".join(labs) + f"amix=inputs={len(labs)}:normalize=0,apad[a]"
-    sh([FFMPEG, "-y", *ins, "-filter_complex", fc, "-map", "[a]", "-t", f"{total:.2f}",
-        "-c:a", "aac", "-b:a", "192k", vo])
+    cmd = [FFMPEG, "-nostdin", "-y", *ins, "-filter_complex", voices + "[a]", "-map", "[a]", "-t", f"{total:.2f}",
+           "-c:a", "aac", "-b:a", "192k", vo]
+    try:
+        sh(cmd, timeout=MIX_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        sys.stderr.write(f"[warn] 목소리 섞기가 {MIX_TIMEOUT}초 안에 안 끝남 → 한 번 더\n")
+        sh(cmd, timeout=MIX_TIMEOUT)
     return vo
 
 

@@ -66,8 +66,12 @@ ck("띠 궁합표 접음(GUNGHAP_STOPPED)이면 꺼짐 · 끝 사유 · 재고 �
 ns = by["wb_newyear_series"]
 ck("신년운세 시리즈: 마지막 = newyear_series.last_day() · 남은 편 = schedule 의 오늘 이후", ns["last"] == NS.last_day()
    and ns["left"] == sum(d >= TODAY for d, _ in NS.schedule(D(12, 31, 2027))), ns)
-ck("깊이 보기 롱폼: 16편 · 마지막 12/07(코드 상수) = longform_2027.EPISODES 끝", by["wb_lf27"]["last"] == L.last_day() == D(12, 7)
-   and by["wb_lf27"]["left"] == 16 and len(L.EPISODES) == 16)
+# 편수·마지막 날은 채울 때마다 늘어난다 → 처음 16편(마지막 12/07)은 그대로 있고, 끝은 EPISODES 끝에서 읽는다(2026-12-06)
+ck("깊이 보기 롱폼: 처음 16편(E16 = 12/07) 뒤에 이어 붙인다 · 마지막 = longform_2027.EPISODES 끝 · 남은 편 = 오늘 이후 편 수",
+   len(L.EPISODES) >= 16 and L.EPISODES[15]["id"] == "E16" and L.EPISODES[15]["publish"] == "2026-12-07"
+   and by["wb_lf27"]["last"] == L.last_day() == dt.date.fromisoformat(L.EPISODES[-1]["publish"])
+   and by["wb_lf27"]["left"] == sum(dt.date.fromisoformat(e["publish"]) >= TODAY for e in L.EPISODES),
+   (len(L.EPISODES), by["wb_lf27"]["last"], by["wb_lf27"]["left"]))
 ck("주간 롱폼: STOP_FROM 앞 주 월요일의 전날(10/25 일) · 일부러 끝냄(대체 표시)", by["wb_weekly_lf"]["last"] == W.last_day() == D(10, 25)
    and by["wb_weekly_lf"]["ended"] and W.publish_at(D(10, 26), now=dt.datetime(2026, 10, 1, tzinfo=RW.KST)).startswith("2026-10-24T23:00"))
 import wisdom_card as WI  # noqa: E402
@@ -116,11 +120,17 @@ ck("경고 = 14일 안 · 일부러 끝낸 것(1차 묶음·주간 롱폼·수�
    and not {"wb_newyear_card", "wb_weekly_lf", "nt_sleep", "wb_daily", "insta_pick"} & {r["id"] for r in lw})
 ck("10/25: 바닥이 가까운 줄기를 잡는다(병맛 시험 13일 · 깊이 보기 43일은 아님)", "insta_bm" in {r["id"] for r in lw}
    and "wb_lf27" not in {r["id"] for r in lw}, [r["id"] for r in lw])
-far = {r["id"]: r for r in RW.collect(D(3, 1, 2027))}
-ck("2027-03-01: 깊이 보기·신년 시리즈는 끝(0일) → 경고 · 매일 운세는 그대로 끝없음",
+# ★2026-12-06 카탈로그 끝 날짜를 박아 두지 않는다(→ 04 '새 테스트는 카탈로그 끝 id·남은 날짜를 고정하지 않는다'):
+#   깊이 보기를 채우면(E17~ · 1/4 까지) '60일 안'이 깨져 11/18~11/29 채우기 PR 이 매번 이 테스트에서 막혔다.
+#   이제 '마지막 날 다음 날'과 '남은 날 + 1'을 그때그때 계산한다 — 몇 편을 채워도 그대로 통한다.
+_end = max(by["wb_lf27"]["last"], by["wb_newyear_series"]["last"])
+far = {r["id"]: r for r in RW.collect(_end + dt.timedelta(days=1))}
+ck("두 시리즈의 마지막 날 다음 날: 깊이 보기·신년 시리즈는 끝(0일) → 경고 · 매일 운세는 그대로 끝없음",
    far["wb_lf27"]["days_left"] == 0 and far["wb_newyear_series"]["days_left"] == 0
    and {"wb_lf27", "wb_newyear_series"} <= {r["id"] for r in RW.low(list(far.values()))} and far["wb_daily"]["days_left"] is None)
-ck("--warn 을 바꾸면 경고 범위가 바뀐다(60일 → 깊이 보기도)", "wb_lf27" in {r["id"] for r in RW.low(rows, 60)})
+_lf = by["wb_lf27"]["days_left"]
+ck("--warn 을 바꾸면 경고 범위가 바뀐다(깊이 보기 남은 날 + 1 → 깊이 보기도 · 기본 14일엔 아님)",
+   "wb_lf27" in {r["id"] for r in RW.low(rows, _lf + 1)} and "wb_lf27" not in {r["id"] for r in RW.low(rows, _lf)}, _lf)
 
 _cp = P.c_plan()
 ck("밤 편 두 줄기: 목록(catalog) · 마지막 = c_plan 의 그 꼴 마지막 날 · 남은 편 = 그 꼴 날 수 · 채우는 곳 = 그 catalog",
