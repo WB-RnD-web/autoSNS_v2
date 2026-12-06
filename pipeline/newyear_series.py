@@ -17,6 +17,10 @@
   대본을 올리고, 시리즈 날엔 파이프라인(run_pipeline)이 화면·제목·설명·배경·재생목록만 이 시리즈 편으로 바꾼다
   (등급표 A/B 와 같은 방식). 어느 날 무엇이 나가는지: python pipeline/newyear_series.py plan
   끄기 = SERIES_FROM 을 None 으로(그날부터 06:13 은 매일 운세로 돌아간다). 판정: pulse_experiments 'newyear-slot'(11/25).
+  ★2026-12-06 접음(SERIES_UNTIL = 12/5 · 사용자 '둘 다 해줘'): 판정일(11/25)이 지나도록 판정이 안 됐다. 12/6 맥박 숫자로
+    시리즈 첫 24시간 중앙값 1,637(30일) ÷ 매일 운세 표 2,890 = 0.57배 → 기준 '1배 미만이면 접는다'.
+    12/5(토) 편이 마지막이고 12/8 부터 06:13 은 원래대로(월 = 이번 주 운세 · 나머지 = 매일 운세 표).
+    SERIES_FROM 을 None 으로 하지 않은 까닭: 지난 날짜(10/27~12/5)는 시리즈 날로 남아야 맥박·A/B 날짜표가 지난 편을 바르게 센다.
 
 편(EPISODES — 이 순서로 한 번씩만 낸다 · 같은 꼴(family)이 연달아 나오지 않는다):
   ★편마다 보는 근거가 다르다(유튜브 '서로 바꿔 끼워도 될 만큼 비슷한 영상' 정책 — 순위만 섞은 표는 내지 않는다).
@@ -58,6 +62,7 @@ from tier_card import TIERS, tier_of  # noqa: E402
 
 TOPIC = "fortune"                     # 06:13 루틴 대본의 토픽 — 이 토픽(정확히)만 바꾼다
 SERIES_FROM: dt.date | None = dt.date(2026, 10, 27)
+SERIES_UNTIL: dt.date | None = dt.date(2026, 12, 5)   # 마지막 시리즈 날(12/6 접음 · newyear-slot 0.57배) — None 이면 목록 끝까지
 CADENCE = ((dt.date(2026, 10, 27), (1, 5)),          # 화·토
            (dt.date(2026, 12, 8), (1, 4, 5)))        # 화·금·토(시즌)
 ACCENT = NY.ACCENT
@@ -743,7 +748,8 @@ def post_days(d: dt.date) -> tuple[int, ...]:
 
 def is_slot_day(d: dt.date) -> bool:
     """06:13 을 시리즈가 쓰는 요일인가(목록이 남았는지는 보지 않는다)."""
-    return SERIES_FROM is not None and d >= SERIES_FROM and d.weekday() in post_days(d) and d.day != 1
+    return (SERIES_FROM is not None and d >= SERIES_FROM and (SERIES_UNTIL is None or d <= SERIES_UNTIL)
+            and d.weekday() in post_days(d) and d.day != 1)
 
 
 def series_index(d: dt.date) -> int:
@@ -1088,13 +1094,16 @@ def main() -> int:
                 what = "이번 주 운세(월)"
             elif is_slot_day(d):
                 what = "매일 운세 표 — 시리즈 목록이 바닥났다(새 편을 채울 것)"
+            elif SERIES_UNTIL and d > SERIES_UNTIL:
+                what = "매일 운세 표" + (" — 시리즈 접음" if d.weekday() in post_days(d) else "")
             elif d.weekday() in post_days(d):
                 what = "매일 운세 표 — 1일은 건너뜀(이번 달 운세 자리)"
             else:
                 what = "매일 운세 표"
             print(f"{d} ({WD[d.weekday()]}) 06:13  {what}")
             d += dt.timedelta(days=1)
-        print(f"마지막 시리즈 편: {last_day()}  ({len(EPISODES)}편)")
+        print(f"마지막 시리즈 편: {last_day()}  ({len(schedule(SERIES_UNTIL or until))}편 나감 · 목록 {len(EPISODES)}편)"
+              + (f" · {SERIES_UNTIL} 로 접음" if SERIES_UNTIL else ""))
         return 0
     d = dt.date.fromisoformat(a.date) if a.date else kst_today()
     ep = BY_ID[a.episode] if a.episode else episode_for(d)

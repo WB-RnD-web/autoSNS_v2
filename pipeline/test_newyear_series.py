@@ -41,7 +41,18 @@ def routine_sb(d: dt.date, topic: str = "fortune", mode: str = "daily") -> dict:
             "notes": f"모션그래픽 · MODE={mode}."}
 
 
-print("── 편성 ──")
+print("── 접기(12/6 · newyear-slot 판정 0.57배 · SERIES_UNTIL) ──")
+_fold = S.SERIES_UNTIL
+ck("12/5(토)가 마지막 시리즈 날 · 12/6 부터 06:13 에 시리즈 편이 없다",
+   _fold == D(2026, 12, 5) and S.last_day() == D(2026, 12, 5) and S.episode_for(D(2026, 12, 5)) is not None
+   and not any(S.episode_for(D(2026, 12, 6) + dt.timedelta(days=k)) for k in range(120)))
+ck("…지난 날(10/27~12/5)은 그대로 시리즈 날(맥박·A/B 날짜표가 지난 편을 바르게 센다)",
+   S.is_slot_day(D(2026, 10, 27)) and S.is_slot_day(D(2026, 11, 28)) and len(S.schedule(D(2027, 3, 1))) == 11)
+ck("…접은 뒤 06:13 오늘 운세 대본은 그대로 매일 운세(가로채지 않는다)",
+   not any(S.use_slot(routine_sb(D(2026, 12, 6) + dt.timedelta(days=k))) for k in range(60)))
+
+print("── 편성(접기 전 설계 그대로 — SERIES_UNTIL 없이 · 다시 켤 때를 위해) ──")
+S.SERIES_UNTIL = None
 END = D(2026, 12, 31)
 plan = S.schedule(D(2027, 3, 1))
 days = [d for d, _ in plan]
@@ -75,6 +86,7 @@ _keep = S.SERIES_FROM
 S.SERIES_FROM = None
 _off = (S.episode_for(D(2026, 10, 27)), S.use_slot(routine_sb(D(2026, 10, 27))), S.schedule(D(2027, 1, 31)))
 S.SERIES_FROM = _keep
+S.SERIES_UNTIL = _fold
 ck("끄기 스위치: SERIES_FROM = None 이면 아무 날도 안 바꾼다", _off == (None, False, []), _off)
 
 print("── 루틴 대본 가로채기(use_slot) ──")

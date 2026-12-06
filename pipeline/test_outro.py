@@ -105,8 +105,11 @@ for a, b in zip(AB2, AB2[1:]):
 ck("같은 쪽은 많아야 이틀 연속", max(runs2) <= 2, runs2)
 ck("낮 12시 띠 테마 표 ↔ 나이 표가 4:3", {sum(theme_card.is_post_day(d) for d in ON2), sum(theme_card.is_post_day(d) for d in OFF2)}
    == {3, 4} and all(theme_card.is_post_day(d) or theme_card.is_age_day(d) for d in AB2))
-ck("06시 신년운세 시리즈(화·금·토)는 3:3", sum(newyear_series.is_slot_day(d) for d in ON2) == 3
-   and sum(newyear_series.is_slot_day(d) for d in OFF2) == 3)
+_ny_until, newyear_series.SERIES_UNTIL = newyear_series.SERIES_UNTIL, None   # 날짜표를 고를 때(접기 전) 기준
+ck("06시 신년운세 시리즈(화·금·토)는 3:3(날짜표를 고를 때 기준 · 12/6 시리즈 접음 → 지금은 0:0 이라 한쪽에 몰리지 않는다)",
+   sum(newyear_series.is_slot_day(d) for d in ON2) == 3 and sum(newyear_series.is_slot_day(d) for d in OFF2) == 3)
+newyear_series.SERIES_UNTIL = _ny_until
+ck("…접은 뒤엔 두 쪽 다 0", not any(newyear_series.is_slot_day(d) for d in AB2))
 s_on = sorted(str(name_card.slot_of_day(d)) for d in ON2)
 s_off = sorted(str(name_card.slot_of_day(d)) for d in OFF2)
 ck("내 것 찾기 칸이 두 쪽에 고루", all(abs(s_on.count(x) - s_off.count(x)) <= 1 for x in set(s_on + s_off)), (s_on, s_off))
