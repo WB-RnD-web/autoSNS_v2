@@ -116,6 +116,9 @@
    - 라디오는 cron이 몇 시간 늦어도 그날 밤 편을 만들어 20:00 예약 공개한다(12/5·12/6 확인).
 4. 표 쇼츠 전체 소리가 작다(약 −26 LUFS, 유튜브는 키워 주지 않는다). 따로 볼 거리다. 배경음 시험이 끝난 뒤에 손대야 A/B가 안 섞인다.
 5. Actions의 Node.js 20 지원 종료 경고(`actions/checkout@v4`, `setup-python@v5`). 급하지 않다.
+6. **Spark 받아쓰기(STT) 요청 — 답 기다림(12/6, 사용자가 전달).** 만든 목소리를 받아써 띠·생년·순위가 대본과 맞는지 보려는 것(`knowledge/07` 10절).
+   - 답이 오면: `pipeline/wbspark.py`에 받아쓰기 함수를 넣고, 표 쇼츠 목소리 대조(다르면 그 장면만 edge)를 PR로 만든다.
+   - 같이 부탁한 것: 지금 쓰는 F1(쇼츠)·F2(라디오)로 순위·생년 문장을 한 번 역인식해서 틀린 곳 목록.
 
 ## 5. 스위치 (레포 변수 — 바꾸는 건 사용자 요청이 있을 때만)
 
@@ -182,6 +185,7 @@ python tools/runway.py                                    # 재고
   - 12/6 확인: `GH_TOKEN`이 들어가 있어 `gh run list`·`gh api repos/WB-RnD-web/autoSNS_v2/actions/...`가 된다. 실행 중인 job의 로그는 끝나야 받아진다.
 - **로컬 통과 ≠ Actions 통과.** Actions는 ubuntu-26.04(ffmpeg 8.0.1 · Python 3.12)이고, 클라우드 세션 컨테이너는 24.04(ffmpeg 6.1)다.
   - 세션 컨테이너엔 `pipeline/requirements.txt` 패키지와 `fonts-noto-cjk`가 없다. 전체 테스트 전에 `pip install -r pipeline/requirements.txt`, `apt-get install -y fonts-noto-cjk`(무료).
+  - 12/6 이 레포용 개인 클라우드 환경 `autoSNS_v2`를 만들었다(사용자 승인). 위 설치를 준비 스크립트로 넣었고(새 세션에서 처음 돈다 · 아직 검증 전), 네트워크에 `www.instagram.com`을 열었다. 그래도 인스타는 로그인 없는 접속을 막는다(429 · 빈 화면) → 릴스는 사용자가 분석해 오거나 캡처를 준다.
   - Actions에서만 나는 문제는 **세션 브랜치에 임시 진단 워크플로**(push 트리거, `paths`로 그 파일만, `contents: read`, 업로드·시크릿 없음)를 올려 재고, PR 전에 지운다. 12/6에 이렇게 ffmpeg 8 멈춤을 찾았다. 멈춘 자리는 `python -X faulthandler`와 `faulthandler.dump_traceback_later(90, exit=True)`로 찍는다.
 
 ## 8. 사용자 PC에만 있는 것 (git 밖)
@@ -199,4 +203,4 @@ python tools/runway.py                                    # 재고
 | #198~#202 | 라디오 밤 편(매일 20:00), 개편(창작 야담·노후 사연 맨 앞, 동화 뺌), 메모리·출력 한도 수정 |
 | #203 · #204 | 표 쇼츠 배경음 날짜 A/B, 잠근 곡 5개, 배경음 편 목소리 −3dB 버그 수정 |
 | #205 | 표 트리거 하루치 채우기, 쇼츠 대기 줄 지키기, 브랜치 이력으로 중복 검사 |
-| 12/6 PR | 깊이 보기 E17~E28 채우기 + 채우기 PR 막던 테스트 2개(runway 고정 날짜 · ffmpeg 8 목소리 섞기 멈춤) + run_tests 시간 제한 |
+| 12/6 PR | 깊이 보기 E17~E28 채우기 + 채우기 PR 막던 테스트 2개(runway 고정 날짜 · ffmpeg 8 목소리 섞기 멈춤) + run_tests 시간 제한 + 인스타 릴스에서 배운 것(문서) · `wbspark.py`에 있던 집 장비 주소 지움 |
