@@ -143,7 +143,7 @@ def graph(idx: int, total: float, db: float = DB) -> str:
     return (f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={db:.1f}dB,"
             f"afade=t=in:d={FADE_IN},afade=t=out:st={out_at:.2f}:d={FADE_OUT}[bm];"
             "[bm][vsc]sidechaincompress=threshold=0.02:ratio=4:attack=60:release=500[bd];"
-            "[vo][bd]amix=inputs=2:normalize=0[a]")
+            "[vo][bd]amix=inputs=2:normalize=0:duration=first[a]")   # ★12/6 목소리 길이(total)에서 끝 — 곡 되풀이에 기대지 않는다
 
 
 def credit_line(b: dict | None) -> str:

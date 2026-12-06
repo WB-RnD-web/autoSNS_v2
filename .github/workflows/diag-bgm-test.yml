@@ -35,32 +35,57 @@ jobs:
           python -m pip install -q -r pipeline/requirements.txt numpy pillow google-api-python-client google-auth
           ffmpeg -version | head -1
 
-      - name: L. 길이 재기 — 같은 목소리만 섞기 10번 · dur_of(테스트 방식) vs ffprobe
+      - name: M. 새 방식(무음 바탕 · apad 없음) — 목소리만 15번 · 배경음 15번 · 시간과 ffprobe 길이
         continue-on-error: true
         run: |
+          set +e
           python - <<'PY'
-          import os, re, subprocess, sys, tempfile
+          import os, subprocess, sys, tempfile, time
           sys.path.insert(0, "pipeline")
           import motion_short as M
           d = tempfile.mkdtemp()
           def tone(path, freq, sec, vol=0.5):
               subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"sine=frequency={freq}:duration={sec}:sample_rate=48000",
                               "-af", f"volume={vol}", "-ac", "1", path], check=True)
-          vo1, vo2 = f"{d}/vo1.wav", f"{d}/vo2.wav"
+          vo1, vo2, mus = f"{d}/vo1.wav", f"{d}/vo2.wav", f"{d}/m.mp3"
           tone(vo1, 3000, 1.5); tone(vo2, 3000, 1.5)
+          subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=220:duration=4:sample_rate=48000", "-ac", "2", mus], check=True)
           scenes = [{"_vo": vo1, "start": 0.0}, {"_vo": vo2, "start": 2.0}]
-          def dur_of(path):
-              r = subprocess.run(["ffmpeg", "-v", "info", "-i", path, "-f", "null", "-"], capture_output=True, text=True)
-              t = re.findall(r"time=(\d+):(\d+):([\d.]+)", r.stderr)
-              return (int(t[-1][0]) * 3600 + int(t[-1][1]) * 60 + float(t[-1][2])) if t else None, len(t), r.stderr[-160:].replace(chr(10), " | ")
           def probe(path):
-              r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=duration,nb_frames", "-of", "csv=p=0", path], capture_output=True, text=True)
-              return r.stdout.strip().replace(chr(10), " / ")
-          for i in range(10):
-              wd = f"{d}/w{i}"; os.makedirs(wd)
-              out = M.vo_track(scenes, None, 7.0, wd, {})
-              dv, n, tail = dur_of(out)
-              print(f"#{i} dur_of={dv} (time= {n}개) · ffprobe={probe(out)}")
-              if dv is None or abs(dv - 7.0) >= 0.15:
-                  print("    dur_of stderr 끝:", tail)
+              r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path], capture_output=True, text=True)
+              try:
+                  return float(r.stdout.strip())
+              except ValueError:
+                  return None
+          bad = 0
+          for kind in ("plain", "bgm"):
+              for i in range(15):
+                  wd = f"{d}/{kind}{i}"; os.makedirs(wd)
+                  spec = {"_bgm": {"path": mus, "title": "t", "db": -16}} if kind == "bgm" else {}
+                  t0 = time.time()
+                  out = M.vo_track(scenes, None, 7.0, wd, spec)
+                  took = time.time() - t0
+                  pd = probe(out)
+                  ok = pd is not None and abs(pd - 7.0) < 0.1 and took < 30 and (kind == "plain" or spec["_bgm_applied"])
+                  bad += not ok
+                  print(f"{'OK ' if ok else 'BAD'} {kind}#{i} {took:.1f}s ffprobe={pd} bgm={spec.get('_bgm_applied')}")
+          print("BAD =", bad)
           PY
+
+      - name: N. test_shorts_bgm 8번(각 300초 제한)
+        continue-on-error: true
+        run: |
+          set +e
+          for i in 1 2 3 4 5 6 7 8; do
+            S=$SECONDS
+            timeout -k 10 300 python pipeline/test_shorts_bgm.py > /tmp/t.log 2>&1
+            RC=$?
+            echo "#$i rc=$RC $((SECONDS - S))s · ❌ $(grep -c '❌' /tmp/t.log)"
+            [ "$RC" -ne 0 ] && grep -n '❌' /tmp/t.log | head -5
+          done
+
+      - name: O. 전체 테스트(run_tests.sh — 이 임시 파일 때문에 test_retry_no_runner 하나는 ❌ 가 정상)
+        continue-on-error: true
+        run: |
+          set +e
+          bash tools/run_tests.sh
