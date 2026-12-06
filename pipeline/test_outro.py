@@ -114,8 +114,8 @@ ck("표 종류로 첫째 줄: 등급표 → 대길 · 내 것 찾기 순위 → 
 _tl = [O.TEASER_RANK, O.TEASER_TIER, O.TEASER_OTHER, O.TEASER_LINE2, O.TEASER_LABEL]
 ck("'내일 또 오게' 줄: 짧게(한글 9자 이내) · 금지 말 없음 · 화면 한 줄 폭", all(O.hangul(x) <= O.TEASER_MAX_HANGUL for x in _tl)
    and not any(w in x for x in _tl for w in BANNED) and all(len(x) <= O.LINE_MAX_CHARS for x in _tl), _tl)
-ck("…두 문장 말소리가 2.5초 안(10/25 실측 한글 1자 ≈ 0.14초 · 빠르기 1.18배까지)",
-   all((O.hangul(x) + O.hangul(O.TEASER_LINE2)) * 0.14 + 0.08 <= (M.OUTRO_MAX - M.OUTRO_LEAD - M.OUTRO_TAIL) * M.OUTRO_TEMPO_MAX
+ck("…두 문장 말소리가 빠르게 하지 않아도 3.2초 안(10/25 실측 한글 1자 ≈ 0.14초 · 뒤 0.6초 남김)",
+   all((O.hangul(x) + O.hangul(O.TEASER_LINE2)) * 0.14 + 0.08 <= M.TEASER_MAX - M.OUTRO_LEAD - M.TEASER_HOLD
        for x in _tl[:3]))
 _ab = O.OUTRO_AB
 O.OUTRO_AB = None
@@ -281,6 +281,21 @@ ck("짧으면 빠르기 그대로 · 최소 2.0초", tempo == 1.0 and dur == M.O
 tempo, vo, dur = M.outro_timing([2.4, 1.37])
 ck("너무 길면 1.18배까지만 빠르게 하고 그만큼 길어진다(목소리를 자르지 않는다)",
    tempo == M.OUTRO_TEMPO_MAX and dur > M.OUTRO_MAX, (tempo, vo, dur))
+# 12/8~ '내일 1위는 누굴까요? / 내일 또 만나요' — 사용자 12/6 "15초 정도까진 늘어져도 괜찮으니 여유 있게"
+tempo, vo, dur = M.outro_timing([1.15, 0.85], "teaser")             # 한글 8자 + 6자(1자 ≈ 0.14초)
+ck("내일 또 오게: 빠르게 하지 않고 · 목소리 뒤 글자가 0.5초 넘게 남는다 · 2.5~3.2초",
+   tempo == 1.0 and dur - vo - M.OUTRO_LEAD >= 0.5 and M.TEASER_MIN <= dur <= M.TEASER_MAX, (tempo, vo, dur))
+tempo, vo, dur = M.outro_timing([1.6, 1.4], "teaser")
+ck("내일 또 오게: 길게 나와도 빠르게 하지 않는다(그만큼 길어진다)", tempo == 1.0 and dur > M.TEASER_MAX, (tempo, vo, dur))
+print("── 15초 상한(도장이 덮은 시간만큼 표를 더 · 끝인사까지 15초 안)")
+_in = {"hold": 1.0, "fade": 0.25}
+_len = {n: M.table_min_total(m, _in, 3.0) + 3.0 for n, m in (("오늘 띠별 운세", 7.0), ("띠 테마·나이·이름·궁합", 9.0),
+                                                          ("등급표", 9.6), ("덕담표", 10.0))}
+ck("표마다: 도장 1.25초를 더 줘도 끝인사(3초)까지 15초 안", all(x <= M.TOTAL_CAP for x in _len.values())
+   and M.table_min_total(9.0, _in, 3.0) == 10.25, _len)
+ck("15초에 닿으면 거기서 멈춘다 · 원래 최소 길이보다 줄이지 않는다 · 도장 없으면 그대로",
+   M.table_min_total(11.5, _in, 3.0) == 12.0 and M.table_min_total(14.0, _in, 3.0) == 14.0
+   and M.table_min_total(9.0, None, 3.0) == 9.0 and M.table_min_total(0, _in, 3.0) == 0.0)
 sizes = {x: M.outro_split(x) for x in lines}
 small = {x: v for x, v in sizes.items() if v[1] < 100 or len(v[0]) > 2}
 ck("큰 글자: 덕담 전부 100px 이상 · 두 줄 이내(어르신 눈높이 — 표 제목 96px 보다 크게)", not small, small)
@@ -314,7 +329,8 @@ ck("덕담표(밝은 꽃 바탕) 뒤엔 밝은 판", 'id="outro" class="light"' 
 src = open(os.path.join(HERE, "motion_short.py"), encoding="utf-8").read()
 bm = src[src.index("def build_motion("):]
 ck("build_motion: 최소 길이로 머문 뒤에 끝인사 · 표(마지막 장면)는 끝인사 밑에 그대로 · 목소리 실패면 끝인사 없이",
-   bm.index('if total < min_total:') < bm.index('outro_audio(spec["_outro"], workdir)')
+   bm.index('outro_audio(spec["_outro"], workdir)') < bm.index("table_min_total(")      # 끝인사 길이를 알고 15초 상한을 잰다
+   < bm.index('if total < min_total:') < bm.index('outro = dict(spec["_outro"], start=total')
    and 'scenes[-1]["clip"] = round(total - scenes[-1]["start"], 2)' in bm and 'spec["_outro_applied"] = outro' in bm
    and "끝인사 없이" in bm and "vo_track(scenes, outro, total, workdir, spec)" in bm
    # 목소리 트랙은 vo_track 이 만든다(2026-11-29 배경음 A/B 로 떼어 냄) — 끝인사 목소리도 그 시작 시각에 맞춘다
