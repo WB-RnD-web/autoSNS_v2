@@ -100,7 +100,10 @@ def wangbyul(today: dt.date) -> list[dict]:
                     _count(today, n_last, nc.is_post_day), ended="06:13 신년운세 시리즈(newyear_series)가 이어받음"))
     sched = ns.schedule((ns.last_day() or today) + dt.timedelta(days=1)) if ns.SERIES_FROM else []
     out.append(_row(ch, "wb_newyear_series", f"06:13 2027 신년운세 시리즈(화·토 → 12/8~ 화·금·토 · {len(ns.EPISODES)}편)",
-                    "catalog" if ns.SERIES_FROM else "off", ns.last_day(), sum(d >= today for d, _ in sched),
+                    "off" if (not ns.SERIES_FROM or (ns.SERIES_UNTIL and ns.SERIES_UNTIL < today)) else "catalog",
+                    ns.last_day(), sum(d >= today for d, _ in sched),
+                    ended=(f"{ns.SERIES_UNTIL:%m/%d} 로 접음(newyear-slot 판정 0.57배) · 06:13 은 매일 운세로"
+                           if ns.SERIES_UNTIL and ns.SERIES_UNTIL < today else ""),
                     refill="pipeline/newyear_series.py EPISODES 끝에 새 편(같은 꼴 연달아 X) — 바닥나면 06:13 은 매일 운세로",
                     note="판정 pulse_experiments 'newyear-slot'"))
     eps = [dt.date.fromisoformat(e["publish"]) for e in lf.EPISODES]

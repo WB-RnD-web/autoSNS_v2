@@ -125,9 +125,14 @@ ck("10/25: 바닥이 가까운 줄기를 잡는다(병맛 시험 13일 · 깊이
 #   이제 '마지막 날 다음 날'과 '남은 날 + 1'을 그때그때 계산한다 — 몇 편을 채워도 그대로 통한다.
 _end = max(by["wb_lf27"]["last"], by["wb_newyear_series"]["last"])
 far = {r["id"]: r for r in RW.collect(_end + dt.timedelta(days=1))}
-ck("두 시리즈의 마지막 날 다음 날: 깊이 보기·신년 시리즈는 끝(0일) → 경고 · 매일 운세는 그대로 끝없음",
-   far["wb_lf27"]["days_left"] == 0 and far["wb_newyear_series"]["days_left"] == 0
-   and {"wb_lf27", "wb_newyear_series"} <= {r["id"] for r in RW.low(list(far.values()))} and far["wb_daily"]["days_left"] is None)
+_ny_folded = bool(NS.SERIES_UNTIL and NS.SERIES_UNTIL < _end + dt.timedelta(days=1))
+_ny_ok = ((far["wb_newyear_series"]["limit"] == "off" and far["wb_newyear_series"]["ended"]
+           and "wb_newyear_series" not in {r["id"] for r in RW.low(list(far.values()))}) if _ny_folded
+          else (far["wb_newyear_series"]["days_left"] == 0 and "wb_newyear_series" in {r["id"] for r in RW.low(list(far.values()))}))
+ck("두 시리즈의 마지막 날 다음 날: 깊이 보기는 끝(0일) → 경고 · 신년 시리즈는 끝(0일) → 경고, 접었으면(SERIES_UNTIL) 꺼짐·경고 없음"
+   " · 매일 운세는 그대로 끝없음",
+   far["wb_lf27"]["days_left"] == 0 and "wb_lf27" in {r["id"] for r in RW.low(list(far.values()))} and _ny_ok
+   and far["wb_daily"]["days_left"] is None, far["wb_newyear_series"])
 _lf = by["wb_lf27"]["days_left"]
 ck("--warn 을 바꾸면 경고 범위가 바뀐다(깊이 보기 남은 날 + 1 → 깊이 보기도 · 기본 14일엔 아님)",
    "wb_lf27" in {r["id"] for r in RW.low(rows, _lf + 1)} and "wb_lf27" not in {r["id"] for r in RW.low(rows, _lf)}, _lf)
