@@ -14,6 +14,7 @@ TO=()
 if command -v timeout >/dev/null 2>&1 && timeout --version >/dev/null 2>&1; then
   TO=(timeout -k 20 "$TO_SEC")      # GNU timeout 이 있을 때만(윈도 cmd 의 timeout.exe 는 다른 것)
 fi
+export PYTHONUNBUFFERED=1             # 시간 초과로 끊겨도 마지막 줄까지 로그에 남게(버퍼에 갇히지 않게)
 FAIL=0
 LOG="$(mktemp)"
 for t in $(ls pipeline/test_*.py tools/test_*.py gumiho/tales/test_*.py insta/test_*.py meow/test_*.py 2>/dev/null | sort); do

@@ -66,8 +66,12 @@ ck("띠 궁합표 접음(GUNGHAP_STOPPED)이면 꺼짐 · 끝 사유 · 재고 �
 ns = by["wb_newyear_series"]
 ck("신년운세 시리즈: 마지막 = newyear_series.last_day() · 남은 편 = schedule 의 오늘 이후", ns["last"] == NS.last_day()
    and ns["left"] == sum(d >= TODAY for d, _ in NS.schedule(D(12, 31, 2027))), ns)
-ck("깊이 보기 롱폼: 16편 · 마지막 12/07(코드 상수) = longform_2027.EPISODES 끝", by["wb_lf27"]["last"] == L.last_day() == D(12, 7)
-   and by["wb_lf27"]["left"] == 16 and len(L.EPISODES) == 16)
+# 편수·마지막 날은 채울 때마다 늘어난다 → 처음 16편(마지막 12/07)은 그대로 있고, 끝은 EPISODES 끝에서 읽는다(2026-12-06)
+ck("깊이 보기 롱폼: 처음 16편(E16 = 12/07) 뒤에 이어 붙인다 · 마지막 = longform_2027.EPISODES 끝 · 남은 편 = 오늘 이후 편 수",
+   len(L.EPISODES) >= 16 and L.EPISODES[15]["id"] == "E16" and L.EPISODES[15]["publish"] == "2026-12-07"
+   and by["wb_lf27"]["last"] == L.last_day() == dt.date.fromisoformat(L.EPISODES[-1]["publish"])
+   and by["wb_lf27"]["left"] == sum(dt.date.fromisoformat(e["publish"]) >= TODAY for e in L.EPISODES),
+   (len(L.EPISODES), by["wb_lf27"]["last"], by["wb_lf27"]["left"]))
 ck("주간 롱폼: STOP_FROM 앞 주 월요일의 전날(10/25 일) · 일부러 끝냄(대체 표시)", by["wb_weekly_lf"]["last"] == W.last_day() == D(10, 25)
    and by["wb_weekly_lf"]["ended"] and W.publish_at(D(10, 26), now=dt.datetime(2026, 10, 1, tzinfo=RW.KST)).startswith("2026-10-24T23:00"))
 import wisdom_card as WI  # noqa: E402

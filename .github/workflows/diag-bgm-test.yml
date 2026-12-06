@@ -35,69 +35,12 @@ jobs:
           python -m pip install -q -r pipeline/requirements.txt numpy pillow google-api-python-client google-auth
           ffmpeg -version | head -1
 
-      - name: A. ffmpeg 섞기 경우마다(45초 제한 · 시간 · 최대 메모리)
+      - name: B2. 배경음 테스트가 멈춘 자리(90초 뒤 파이썬 호출 위치 · 그때 돌던 프로그램)
         continue-on-error: true
         run: |
-          python - <<'PY'
-          import os, shutil, subprocess, sys, time
-          sys.path.insert(0, "pipeline")
-          import shorts_bgm
-          d = os.environ["RUNNER_TEMP"]
-          FF = "ffmpeg"
-          def mk(path, args):
-              subprocess.run([FF, "-y", "-v", "error", *args, path], check=True)
-          vo1, vo2 = f"{d}/vo1.wav", f"{d}/vo2.wav"
-          mk(vo1, ["-f", "lavfi", "-i", "sine=frequency=3000:duration=1.5:sample_rate=48000", "-af", "volume=0.5", "-ac", "1"])
-          shutil.copy(vo1, vo2)
-          mk(f"{d}/short.wav", ["-f", "lavfi", "-i", "sine=frequency=200:duration=2.5:sample_rate=48000", "-af", "volume=0.5", "-ac", "1"])
-          mk(f"{d}/short.mp3", ["-f", "lavfi", "-i", "sine=frequency=200:duration=2.5:sample_rate=48000", "-ac", "2", "-c:a", "libmp3lame"])
-          mk(f"{d}/long.mp3", ["-f", "lavfi", "-i", "sine=frequency=200:duration=90:sample_rate=48000", "-ac", "2", "-c:a", "libmp3lame"])
-          open(f"{d}/fixed_junk.mp3", "wb").write(b"not an mp3 -- broken track for test " * 120)
-          open(f"{d}/empty.mp3", "wb").close()
-          head = "[0]adelay=300|300[a0];[1]adelay=2300|2300[a1];[a0][a1]amix=inputs=2:normalize=0,apad,"
-          PAN = head + "aformat=sample_rates=48000:channel_layouts=mono,pan=stereo|c0=c0|c1=c0,asplit=2[vo][vsc];" + shorts_bgm.graph(2, 7.0, -16.0)
-          OLD = head + "aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[vo][vsc];" + shorts_bgm.graph(2, 7.0, -16.0)
-          cases = [("pan · 짧은 wav 되풀이(테스트와 같음)", PAN, f"{d}/short.wav"),
-                   ("old(11/29) · 짧은 wav 되풀이", OLD, f"{d}/short.wav"),
-                   ("pan · 짧은 mp3 되풀이", PAN, f"{d}/short.mp3"),
-                   ("pan · 90초 mp3(실제 곡 길이)", PAN, f"{d}/long.mp3"),
-                   ("pan · 같은 바이트 깨진 곡", PAN, f"{d}/fixed_junk.mp3"),
-                   ("pan · 빈 파일", PAN, f"{d}/empty.mp3")]
-          for i in range(8):
-              p = f"{d}/rand_{i}.mp3"
-              open(p, "wb").write(os.urandom(4096))
-              cases.append((f"pan · 무작위 깨진 곡 {i}", PAN, p))
-          for name, fc, bgm in cases:
-              err = f"{d}/err.txt"
-              t0 = time.time()
-              with open(err, "wb") as ef:
-                  pr = subprocess.Popen([FF, "-y", "-i", vo1, "-i", vo2, "-stream_loop", "-1", "-i", bgm, "-filter_complex", fc,
-                                         "-map", "[a]", "-t", "7.00", "-c:a", "aac", "-b:a", "192k", f"{d}/out.m4a"],
-                                        stdout=subprocess.DEVNULL, stderr=ef)
-                  hung = False
-                  while pr.poll() is None and time.time() - t0 < 45:
-                      time.sleep(0.2)
-                  if pr.poll() is None:
-                      hung = True
-                      pr.kill()
-                  pr.wait()
-              el = time.time() - t0
-              sz = os.path.getsize(err)
-              tail = open(err, "rb").read()[-300:].decode("utf-8", "replace").replace("\n", " | ")
-              print(f"{'⏳멈춤' if hung else '끝남'} rc={pr.returncode} {el:5.1f}s stderr={sz:,}B · {name}")
-              if hung or pr.returncode:
-                  print(f"      …{tail}")
-          PY
-
-      - name: B. 지금 main 의 테스트 그대로(150초 제한 · 어디서 멈추나)
-        continue-on-error: true
-        run: |
-          git worktree add -q "$RUNNER_TEMP/main" origin/main
-          cd "$RUNNER_TEMP/main"
-          S=$SECONDS
-          timeout -k 10 150 python -u pipeline/test_shorts_bgm.py > "$RUNNER_TEMP/b.txt" 2>&1
-          echo "rc=$? $((SECONDS - S))s"
-          grep -E "^──|✅|❌|warn" "$RUNNER_TEMP/b.txt" | cut -c1-160 | tail -25
-
-      - name: C. 이 브랜치 전체 테스트(고친 것 · 테스트 하나 600초 제한)
-        run: bash tools/run_tests.sh
+          set +e
+          ( sleep 80; echo "── 80초 때 프로세스"; ps -eo pid,ppid,etimes,rss,args --forest | grep -vE "ps -eo|sleep 80|grep" | grep -A3 -B1 test_shorts_bgm | cut -c1-220 ) &
+          PYTHONUNBUFFERED=1 timeout -k 10 150 python -X faulthandler -c "import faulthandler, runpy, sys; faulthandler.dump_traceback_later(90, exit=True); sys.argv=['pipeline/test_shorts_bgm.py']; runpy.run_path('pipeline/test_shorts_bgm.py', run_name='__main__')" > "$RUNNER_TEMP/b2.txt" 2>&1
+          echo "rc=$?"
+          wait
+          grep -E "^──|❌|Thread|File \"|Timeout|warn" "$RUNNER_TEMP/b2.txt" | cut -c1-220 | tail -60
