@@ -117,9 +117,10 @@
    - 라디오는 cron이 몇 시간 늦어도 그날 밤 편을 만들어 20:00 예약 공개한다(12/5·12/6 확인).
 4. 표 쇼츠 전체 소리가 작다(약 −26 LUFS, 유튜브는 키워 주지 않는다). 따로 볼 거리다. 배경음 시험이 끝난 뒤에 손대야 A/B가 안 섞인다.
 5. Actions의 Node.js 20 지원 종료 경고(`actions/checkout@v4`, `setup-python@v5`). 급하지 않다.
-6. **Spark 받아쓰기(STT) 요청 — 답 기다림(12/6, 사용자가 전달).** 만든 목소리를 받아써 띠·생년·순위가 대본과 맞는지 보려는 것(`knowledge/07` 10절).
-   - 답이 오면: `pipeline/wbspark.py`에 받아쓰기 함수를 넣고, 표 쇼츠 목소리 대조(다르면 그 장면만 edge)를 PR로 만든다.
-   - 같이 부탁한 것: 지금 쓰는 F1(쇼츠)·F2(라디오)로 순위·생년 문장을 한 번 역인식해서 틀린 곳 목록.
+6. **목소리 받아쓰기 대조(12/6 PR · `pipeline/vo_check.py`).** Spark 받아쓰기(whisper)로 표 쇼츠 목소리의 순위·생년·날짜·띠를 대본과 맞춰 본다(`knowledge/07` 10절).
+   - 볼 것: 쇼츠 로그의 `🎧 받아쓰기 대조` 줄, ledger `vo_check`(맞음·다시·edge·건너뜀). edge가 자주 나오면 받아쓰기 쪽 거짓 경보인지 먼저 본다.
+   - Spark 게이트웨이(12/6 반영): `lang=ko`, 1분 이하 클립은 그림·영상과 따로 줄(4~7초 클립 왕복 1.5~2.5초), JSON 입력도 된다. Spark 권고: 목소리 버전이 바뀔 수 있으니 새 대본마다 자동 대조.
+   - 라디오(F2)는 아직 안 본다. 생년을 한글로 써서 읽히기 때문(`radio_night.num_ko`). Spark 점검(12/6)에서 F2 오독은 0건이었다.
 
 ## 5. 스위치 (레포 변수 — 바꾸는 건 사용자 요청이 있을 때만)
 
@@ -129,6 +130,7 @@
 | `WB_CATCHUP` / `WB_CATCHUP_H` | 1 / 24 | 하루치 채우기 끔 / 창 길이(시간) |
 | `SHORTS_PAUSED_TOPICS` | 지금 `horoscope,zodiac` | 쉬게 할 표 종류(쉼표). 예: `wisdom` 추가 |
 | `SHORTS_BGM` / `SHORTS_BGM_DB` | ab / -16 | 배경음: `ab`(날짜 시험) · `1`(늘) · `0`(끔) / 크기 |
+| `VO_STT_CHECK` | fix | 목소리 받아쓰기 대조: `fix`(다르면 한 번 더 · 또 다르면 그 장면만 edge) · `warn`(경고만) · `0`(끔). 한 편 예산 `VO_STT_BUDGET`(120초) |
 | `RADIO_NIGHT` | 1 | 0이면 밤 편 끔. 그 밖에 `RADIO_MODEL`, `RADIO_VOICE`, `RADIO_TEMPO`, `RADIO_RAIN_MIN`, `RADIO_PUBLISH_HHMM` |
 | `LF27_API` | 1 | 롱폼 대본(API) 끔. 그 밖에 `LF27_MODEL`, `LF27_VOICE`, `LF27_TEMPO`, `LF27_PUBLISH_HHMM`, `LF27_PLAYLIST` |
 | `REFILL_API` / `REFILL_MODEL` | 1 | 채우기 끔 / 모델 |
@@ -204,5 +206,6 @@ python tools/runway.py                                    # 재고
 | #198~#202 | 라디오 밤 편(매일 20:00), 개편(창작 야담·노후 사연 맨 앞, 동화 뺌), 메모리·출력 한도 수정 |
 | #203 · #204 | 표 쇼츠 배경음 날짜 A/B, 잠근 곡 5개, 배경음 편 목소리 −3dB 버그 수정 |
 | #205 | 표 트리거 하루치 채우기, 쇼츠 대기 줄 지키기, 브랜치 이력으로 중복 검사 |
+| 12/6 PR ③ | 목소리 받아쓰기 대조(`vo_check` · Spark whisper) · `wbspark.stt` · 스위치 `VO_STT_CHECK` |
 | 12/6 PR ② | 끝인사 끄기 A/B(12/16~12/29) 날짜표 · 맥박이 실험 기간(start~end)만 세고 조회 비율(med48_ratio)도 냄 · 밤 라디오 빗소리 직전 구독 한마디 |
 | 12/6 PR | 깊이 보기 E17~E28 채우기 + 채우기 PR 막던 테스트 2개(runway 고정 날짜 · ffmpeg 8 목소리 섞기 멈춤) + run_tests 시간 제한 + 인스타 릴스에서 배운 것(문서) · `wbspark.py`에 있던 집 장비 주소 지움 |
