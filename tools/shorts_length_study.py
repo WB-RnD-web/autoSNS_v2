@@ -16,6 +16,7 @@
     python tools/shorts_length_study.py                      # fortune_kr · 7일
     python tools/shorts_length_study.py --niche senior_kr
     python tools/shorts_length_study.py --niche own_wb --days 2 --own
+    python tools/shorts_length_study.py --studio 스튜디오_내보내기.csv     # 유효 조회수로(PC 에서 받아 온 CSV)
 """
 from __future__ import annotations
 
@@ -114,6 +115,35 @@ def own_halves(vids: list[dict]) -> dict[tuple[str, str], list[float]]:
     return g
 
 
+def load_studio(path: str) -> dict[str, dict]:
+    """스튜디오 고급 모드 내보내기 CSV(콘텐츠·길이·유효 조회수·계속 시청함 (%)·조회수 …) → {영상 ID: 숫자}.
+    열 이름은 한국어 스튜디오 그대로. '합계' 줄은 뺀다."""
+    import csv
+    out = {}
+    with open(path, encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            vid = (r.get("콘텐츠") or "").strip()
+            if not vid or vid == "합계":
+                continue
+            out[vid] = {"len": int(r["길이"]), "eng": int(r["유효 조회수"]), "views": int(r["조회수"]),
+                        "stay": float(r.get("계속 시청함 (%)") or 0)}
+    return out
+
+
+def studio_rows(reg: dict, studio: dict, until: dt.date | None = None) -> list[dict]:
+    """우리 표 쇼츠만 — 레지스트리(게시 시각·제목)와 스튜디오(길이·유효 조회수)를 영상 ID 로 잇는다."""
+    out = []
+    for vid, s in studio.items():
+        v = reg.get(vid)
+        if not v or not TABLE.search(v.get("title", "")):
+            continue
+        d = (_t(v["pub"]) + dt.timedelta(hours=9)).date()
+        if until and d > until:
+            continue
+        out.append(dict(s, id=vid, d=d, title=v["title"]))
+    return out
+
+
 def load_registry(path: str | None) -> dict:
     if path:
         with open(path, encoding="utf-8") as f:
@@ -129,7 +159,25 @@ def main(argv=None) -> int:
     ap.add_argument("--days", type=float, default=7)
     ap.add_argument("--registry", help="registry.json 경로(없으면 origin/data/trend-radar)")
     ap.add_argument("--own", action="store_true", help="우리 표 쇼츠를 보름 단위로 나눠 길이별")
+    ap.add_argument("--studio", help="스튜디오 내보내기 CSV — 우리 표 쇼츠를 유효 조회수(반복 재생 뺀 수)로 본다")
     a = ap.parse_args(argv)
+    if a.studio:
+        rows = studio_rows(load_registry(a.registry), load_studio(a.studio), dt.date.today() - dt.timedelta(days=5))
+        lab = lambda n: "≤10초" if n <= 10 else "11~15초" if n <= 15 else "16초↑"   # noqa: E731
+        print(f"== 우리 표 쇼츠 {len(rows)}편 · 스튜디오 유효 조회수(전체 기간 · 5일 안 된 편 뺌)")
+        for b in ("≤10초", "11~15초", "16초↑"):
+            L = [x for x in rows if lab(x["len"]) == b]
+            if L:
+                print(f"  {b:7s} {len(L):3d}편  유효÷조회 {st.median([x['eng'] / x['views'] for x in L]):.2f}"
+                      f"  계속 시청 {st.median([x['stay'] for x in L]):.1f}%")
+        g = collections.defaultdict(list)
+        for x in rows:
+            g[(f"{x['d'].year}-{x['d'].month:02d} {'상' if x['d'].day <= 15 else '하'}", lab(x["len"]))].append(x)
+        print("[같은 보름끼리 · 유효 조회수 중앙 (공개 조회수 중앙)]")
+        for k, L in sorted(g.items()):
+            print(f"  {k[0]} {k[1]:7s} {len(L):3d}편  {st.median([x['eng'] for x in L]):>7,.0f}"
+                  f"  ({st.median([x['views'] for x in L]):>7,.0f})")
+        return 0
     with open(os.path.join(HERE, "trend_niches.json"), encoding="utf-8") as f:
         names = {c: nm for nv in json.load(f)["niches"].values() for c, nm in nv.get("channels", {}).items()}
     vids = collect(load_registry(a.registry), a.niche, a.days, names)
