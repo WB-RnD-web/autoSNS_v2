@@ -377,18 +377,25 @@ def _pipeline_mod(name: str):
 
 
 def arm_split(e: dict, c: dict) -> dict:
-    """실험의 arms 가 'outro' 면(표 쇼츠 끝인사 A/B · pipeline/outro.py) formats 에 든 영상을 게시일(KST)로 on/off 로 나눈다.
+    """실험의 arms 가 'outro' 면(표 쇼츠 끝인사 A/B · pipeline/outro.py) formats 에 든 영상을 게시일(KST)로 on/off 로 나눈다
+    (실험의 start~end 안만).
     arm 마다 편 수·형식별 편 수·첫 48시간 조회·첫 48시간 댓글 ÷ 조회 1천 회(c1k48 — 레이더 댓글 스냅숏 cmts 가 있을 때)·
     지금까지 댓글 ÷ 조회 1천 회(c1k_now). 평균 시청 비율은 스튜디오 숫자라 여기 없다."""
     if e.get("arms") not in ARMS:                    # 실험 달력(분석 루틴도 PR 로 고친다)이 아무 모듈이나 부르지 못하게
         return {}
     arm_of = _pipeline_mod(ARMS[e["arms"]]).arm
     fk = c.get("_fk", {})
+    # ★실험 기간(start~end)만 — 같은 모듈에 A/B 가 둘 이상일 수 있다(끝인사: 10/26~11/8 · 12/16~12/29). end 가 없으면 start 부터 전부
+    lo = dt.date.fromisoformat(e["start"]) if e.get("start") else None
+    hi = dt.date.fromisoformat(e["end"]) if e.get("end") else None
     out = {}
     for v, r in (c.get("_recs") or {}).items():
         if fk.get(v) not in e.get("formats", []):
             continue
-        a = arm_of(dt.date.fromisoformat(kst_day(parse_t(r["pub"]))))
+        day = dt.date.fromisoformat(kst_day(parse_t(r["pub"])))
+        if (lo and day < lo) or (hi and day > hi):
+            continue
+        a = arm_of(day)
         if a is None:
             continue
         g = out.setdefault(a, {"n": 0, "fmts": {}, "n48": 0, "views48": 0.0, "cmts48": 0.0, "views": 0, "cmts": 0, "_v48": []})
@@ -410,6 +417,8 @@ def arm_split(e: dict, c: dict) -> dict:
         g["c1k_now"] = round(1000 * g["cmts"] / g["views"], 2) if g["views"] else None
         g["views48"], g["cmts48"] = round(g["views48"]), round(g["cmts48"], 1)
     on, off = out.get("on", {}), out.get("off", {})
+    if on.get("med48") and off.get("med48"):
+        out["med48_ratio"] = round(on["med48"] / off["med48"], 2)      # 첫 48시간 조회 중앙값 on ÷ off
     if on.get("c1k48") and off.get("c1k48"):
         out["c1k48_ratio"] = round(on["c1k48"] / off["c1k48"], 2)
     if on.get("c1k_now") and off.get("c1k_now"):

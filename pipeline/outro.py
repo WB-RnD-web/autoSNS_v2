@@ -49,6 +49,19 @@ OUTRO_AB_ON = frozenset({D(2026, 10, 26), D(2026, 10, 29), D(2026, 11, 1), D(202
 OUTRO_DEFAULT = True              # A/B 뒤(11/9~) 기본. 판정이 '끈다'면 False — 그 전엔 바꾸지 않는다
 OUTRO_FROM = D(2026, 10, 26)      # 이 날 전에는 붙이지 않는다(OUTRO_AB 를 None 으로 해도)
 
+# ★둘째 A/B '끝인사 끄기'(12/16~12/29, 14일 · 12/6 사용자 '끝인사 끄기 시험'):
+#   첫 A/B(10/26~11/8)는 댓글 ÷ 조회 1천 회가 2.16배로 기준을 넘었는데, 첫 48시간 조회 중앙값이 붙인 날 2,891 vs
+#   안 붙인 날 6,799(0.43배)였다(맥박 12/6 · 조회는 그때 기준에 없었다 · 판정이 미기록인 채 11/9부터 매일 켜짐).
+#   8~10초 표 뒤 2.5초가 '끝까지 보기·되풀이 보기'를 깎는지(추측) 조회로 다시 본다. 판정: pulse_experiments 'outro-off'.
+#   날짜표 조건은 첫 A/B 와 같다(요일 하나씩 · 같은 쪽 많아야 이틀 · 낮 12시 띠 테마/나이 표 4:3 · 06시 신년 시리즈 3:3 ·
+#   내 것 찾기 칸 고루 — 테스트가 본다). 이 조건을 다 맞추는 표는 두 개뿐이고 둘 다 12/24·12/25 가 한쪽에 간다.
+#   그중 동지(12/22 · KST)에 끝인사가 붙는 쪽(동지 덕담 줄이 나간다). 기간 뒤(12/30~)는 다시 OUTRO_DEFAULT.
+# 붙는 날 7일 — 수 12/16 · 토 12/19 · 화 12/22(동지) · 목 12/24 · 금 12/25 · 일 12/27 · 월 12/28
+#   안 붙는 날 7일 — 목 12/17 · 금 12/18 · 일 12/20 · 월 12/21 · 수 12/23 · 토 12/26 · 화 12/29
+OUTRO_AB2: tuple[dt.date, dt.date] | None = (D(2026, 12, 16), D(2026, 12, 29))
+OUTRO_AB2_ON = frozenset({D(2026, 12, 16), D(2026, 12, 19), D(2026, 12, 22), D(2026, 12, 24), D(2026, 12, 25),
+                          D(2026, 12, 27), D(2026, 12, 28)})
+
 # ── 대상 ──────────────────────────────────────────────────
 TOPIC_PREFIX = "fortune"          # 왕별이 운세 토픽(fortune · fortune_theme · fortune_name · fortune_pulli · …)
 TABLE_TYPES = ("card", "grid", "tier", "gunghap", "bless", "agetable")   # motion_short 의 표 장면
@@ -118,11 +131,17 @@ def kst_today() -> dt.date:
     return dt.datetime.now(KST).date()
 
 
+def _windows() -> list[tuple[tuple[dt.date, dt.date], frozenset]]:
+    return [(w, on) for w, on in ((OUTRO_AB, OUTRO_AB_ON), (OUTRO_AB2, OUTRO_AB2_ON)) if w is not None]
+
+
 def arm(d: dt.date) -> str | None:
-    """A/B 기간이면 'on'/'off', 기간 밖이면 None. 채널 맥박(tools/pulse.py)이 게시일(KST)로 부른다."""
-    if OUTRO_AB is None or not (OUTRO_AB[0] <= d <= OUTRO_AB[1]):
-        return None
-    return "on" if d in OUTRO_AB_ON else "off"
+    """A/B 기간(첫째 10/26~11/8 · 둘째 12/16~12/29)이면 'on'/'off', 밖이면 None.
+    채널 맥박(tools/pulse.py)이 게시일(KST)로 부른다 — 실험마다 start~end 로 기간을 나눈다."""
+    for (a, b), on in _windows():
+        if a <= d <= b:
+            return "on" if d in on else "off"
+    return None
 
 
 def is_on(d: dt.date) -> bool:
@@ -137,12 +156,14 @@ def is_on(d: dt.date) -> bool:
     return bool(OUTRO_DEFAULT)
 
 
-def ab_calendar() -> dict[str, list[str]]:
-    """{'on': [...], 'off': [...]} — 실험 달력(pulse_experiments.json 'outro-blessing')과 같아야 한다(테스트가 본다)."""
-    if OUTRO_AB is None:
+def ab_calendar(which: int = 1) -> dict[str, list[str]]:
+    """{'on': [...], 'off': [...]} — 실험 달력(pulse_experiments.json 첫째 'outro-blessing' · 둘째 'outro-off')과
+    같아야 한다(테스트가 본다)."""
+    w = OUTRO_AB if which == 1 else OUTRO_AB2
+    if w is None:
         return {"on": [], "off": []}
-    n = (OUTRO_AB[1] - OUTRO_AB[0]).days + 1
-    days = [OUTRO_AB[0] + dt.timedelta(days=k) for k in range(n)]
+    n = (w[1] - w[0]).days + 1
+    days = [w[0] + dt.timedelta(days=k) for k in range(n)]
     return {a: [d.isoformat() for d in days if arm(d) == a] for a in ("on", "off")}
 
 

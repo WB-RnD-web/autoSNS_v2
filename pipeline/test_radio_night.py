@@ -93,6 +93,10 @@ ck("띠 운세 끝에 댓글 부탁(띠·사는 동네·이야기 소감)",
    any("사시는 동네" in c["text"] for c in plan["parts"][-3]["chunks"]))
 night = [c["text"] for c in plan["parts"][-1]["chunks"]]
 ck("잘 자요 파트에 빗소리 신호가 있다(렌더가 여기서 빗소리를 연다)", any("빗소리" in t for t in night))
+ck("빗소리 직전(마지막 인사 바로 앞)에 구독 한마디 — 고정 한 줄 · 미끼 말 없음(12/6 사용자)",
+   night[-2] == N.SUBSCRIBE_LINE and night[-1] == "안녕히 주무세요." and "구독" in N.SUBSCRIBE_LINE
+   and "여덟 시" in N.SUBSCRIBE_LINE and not any(w in N.SUBSCRIBE_LINE for w in ("복", "행운", "대박", "로또"))
+   and not N.ban_hits(N.SUBSCRIBE_LINE), night[-3:])
 ck("따라 하는 좋은 말 8줄 · 줄마다 5.5초 쉼",
    [c.get("pause") for c in plan["parts"][-2]["chunks"] if c["slide"]["kind"] == "wish"] == [5.5] * 8)
 ck("화면 글에 한자가 없다", not N.HANJA.search(json.dumps(plan, ensure_ascii=False)))
