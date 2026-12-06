@@ -35,12 +35,41 @@ jobs:
           python -m pip install -q -r pipeline/requirements.txt numpy pillow google-api-python-client google-auth
           ffmpeg -version | head -1
 
-      - name: B2. 배경음 테스트가 멈춘 자리(90초 뒤 파이썬 호출 위치 · 그때 돌던 프로그램)
+      - name: P. 목소리만 섞기(배경음 없는 길) 모양마다(30초 제한)
         continue-on-error: true
         run: |
-          set +e
-          ( sleep 80; echo "── 80초 때 프로세스"; ps -eo pid,ppid,etimes,rss,args --forest | grep -vE "ps -eo|sleep 80|grep" | grep -A3 -B1 test_shorts_bgm | cut -c1-220 ) &
-          PYTHONUNBUFFERED=1 timeout -k 10 150 python -X faulthandler -c "import faulthandler, runpy, sys; faulthandler.dump_traceback_later(90, exit=True); sys.argv=['pipeline/test_shorts_bgm.py']; runpy.run_path('pipeline/test_shorts_bgm.py', run_name='__main__')" > "$RUNNER_TEMP/b2.txt" 2>&1
-          echo "rc=$?"
-          wait
-          grep -E "^──|❌|Thread|File \"|Timeout|warn" "$RUNNER_TEMP/b2.txt" | cut -c1-220 | tail -60
+          python - <<'PY'
+          import os, subprocess, time
+          d = os.environ["RUNNER_TEMP"]
+          def mk(path, src, extra=()):
+              subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", src, *extra, path], check=True)
+          mk(f"{d}/v48.wav", "sine=frequency=3000:duration=1.5:sample_rate=48000", ["-af", "volume=0.5", "-ac", "1"])
+          mk(f"{d}/v44.wav", "sine=frequency=3000:duration=1.5:sample_rate=44100", ["-af", "volume=0.5", "-ac", "1"])
+          mk(f"{d}/v48s.wav", "sine=frequency=3000:duration=1.5:sample_rate=48000", ["-af", "volume=0.5", "-ac", "2"])
+          A = "[0]adelay=300|300[a0];[1]adelay=2300|2300[a1];[a0][a1]amix=inputs=2:normalize=0"
+          A1 = "[0]adelay=300[a0];[1]adelay=2300[a1];[a0][a1]amix=inputs=2:normalize=0"
+          A3 = "[0]adelay=300|300[a0];[1]adelay=2300|2300[a1];[2]adelay=4300|4300[a2];[a0][a1][a2]amix=inputs=3:normalize=0"
+          cases = [
+            ("테스트 그대로(48k 모노 2개 · apad)", ["v48.wav", "v48.wav"], A + ",apad[a]", []),
+            ("apad=whole_dur=7", ["v48.wav", "v48.wav"], A + ",apad=whole_dur=7.00[a]", []),
+            ("-nostdin", ["v48.wav", "v48.wav"], A + ",apad[a]", ["-nostdin"]),
+            ("44.1k 모노", ["v44.wav", "v44.wav"], A + ",apad[a]", []),
+            ("48k 스테레오", ["v48s.wav", "v48s.wav"], A + ",apad[a]", []),
+            ("adelay 채널 하나", ["v48.wav", "v48.wav"], A1 + ",apad[a]", []),
+            ("입력 3개(끝인사처럼)", ["v48.wav", "v48.wav", "v48.wav"], A3 + ",apad[a]", []),
+            ("aac 대신 pcm wav", ["v48.wav", "v48.wav"], A + ",apad[a]", ["WAV"]),
+          ]
+          for name, ins, fc, extra in cases:
+              out = f"{d}/o.m4a"; enc = ["-c:a", "aac", "-b:a", "192k"]
+              pre = [x for x in extra if x != "WAV"]
+              if "WAV" in extra:
+                  out, enc = f"{d}/o.wav", []
+              cmd = ["ffmpeg", *pre, "-y"] + sum([["-i", f"{d}/{x}"] for x in ins], []) + ["-filter_complex", fc, "-map", "[a]", "-t", "7.00", *enc, out]
+              t0 = time.time()
+              try:
+                  r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+                  print(f"끝남 rc={r.returncode} {time.time()-t0:4.1f}s · {name}")
+                  if r.returncode: print("   …", r.stderr[-300:].replace(chr(10), " | "))
+              except subprocess.TimeoutExpired as e:
+                  print(f"⏳멈춤 30s · {name} · 마지막 출력: {(e.stderr or b'')[-200:]!r}")
+          PY
