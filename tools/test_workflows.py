@@ -159,9 +159,21 @@ _others = [n for n, t in flows.items() if n not in WRITERS
 # orphan-rescue.yml 은 예외 — GITHUB_TOKEN 은 읽기 권한이고, 미아 산출물을 PAT 으로 routine/* 에 되돌린다(그게 할 일이다).
 # ★2026-11-07 wb-triggers.yml · lf27-api.yml — 옛 클라우드 루틴이 하던 routine/* push 를 옮겼다(GITHUB_TOKEN 은 읽기, push 는 PAT).
 # ★2026-11-14 refill-api.yml — 옛 채우기 루틴이 하던 refill/<줄기>-<날짜> push 를 옮겼다(PR 은 refill-pr.yml 이 연다).
-PAT_PUSHERS = {"orphan-rescue.yml", "wb-triggers.yml", "lf27-api.yml", "refill-api.yml"}
-ck("그 밖에 git push 하는 워크플로는 PAT 으로 미는 넷뿐(되돌리기·표 트리거·롱폼 API → routine/* · 채우기 API → refill/*)",
-   sorted(_others) == sorted(PAT_PUSHERS), str(_others))
+# ★2026-12-06 judge-api.yml — 판정 PR 봇: judge/<실험>-<날짜> 를 PAT 으로 밀고 PR 은 GITHUB_TOKEN 으로 연다(머지는 사람).
+PAT_PUSHERS = {"orphan-rescue.yml", "wb-triggers.yml", "lf27-api.yml", "refill-api.yml", "judge-api.yml"}
+ck("그 밖에 git push 하는 워크플로는 PAT 으로 미는 다섯뿐(되돌리기·표 트리거·롱폼 API → routine/* · 채우기 API → refill/* · "
+   "판정 PR 봇 → judge/*)", sorted(_others) == sorted(PAT_PUSHERS), str(_others))
+_ja = flows.get("judge-api.yml", "")
+_jp_l = [ln for ln in _ja.splitlines() if re.search(r"\bgit\b.*\spush\b", ln.split(" #")[0]) and not ln.strip().startswith("#")]
+ck("…judge-api.yml: 읽기 권한(+PR 쓰기) · push 는 PAT 으로 judge/<실험>-<날짜> 하나만(routine/*·main X · 강제 X) · "
+   "API 키는 판정 단계에만 · 열리거나 닫힌 판정 PR 이 있으면 건너뜀 · dry 기본 · 끄기 변수 · push 트리거 없음",
+   re.search(r"(?m)^\s*contents:\s*read", _ja) is not None and "contents: write" not in _ja and "secrets.GH_PAT" in _ja
+   and re.search(r"(?m)^\s*pull-requests:\s*write", _ja) is not None
+   and len(_jp_l) == 1 and '"$BRANCH"' in _jp_l[0] and 'case "$BRANCH" in judge/*)' in _ja
+   and "routine/" not in _ja and all("main" not in ln and "-f" not in ln.split() and "--force" not in ln for ln in _jp_l)
+   and _ja.count("secrets.ANTHROPIC_API_KEY") == 1 and "tools/judge_api.py judge" in _ja and "(OPEN|CLOSED)" in _ja
+   and "vars.JUDGE_API" in _ja and trig.get("judge-api.yml") is None
+   and re.search(r"dry:\n(?:\s+.*\n)*?\s+default: true", _ja) is not None, str(_jp_l))
 _ra = flows.get("refill-api.yml", "")
 _rp_l = [ln for ln in _ra.splitlines() if re.search(r"\bgit\b.*\spush\b", ln.split(" #")[0]) and not ln.strip().startswith("#")]
 ck("…refill-api.yml: 읽기 권한 · push 는 PAT 으로 refill/<줄기>-<날짜> 하나만(routine/*·main X · 강제 X) · "

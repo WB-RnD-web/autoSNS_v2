@@ -69,7 +69,8 @@
 | `pulse-api.yml` | 10:10 | 채널 맥박. 조회·실험 수치와 해석(`data/pulse-api`) |
 | `scout-api.yml` | 09:40 | 웹 정찰. 뜨는 주제 후보(`data/scout`) |
 | `trend-radar.yml` | 04:17 | 참고 채널·우리 채널 주제별 떡상·끝물(`data/trend-radar`) |
-| `refill-api.yml` → `refill-pr.yml` | 11:50 | 재고가 21일 안에 바닥나면 다음 편 명세를 써서 `refill/*` → 검사 통과 시 PR. **지금 고장(4절)** |
+| `refill-api.yml` → `refill-pr.yml` | 11:50 | 재고가 21일 안에 바닥나면 다음 편 명세를 써서 `refill/*` → 검사 통과 시 PR(12/6 #207로 다시 됨) |
+| `judge-api.yml` | 맥박 뒤 · 13:23 예비 | **판정 PR 봇(12/6~).** 판정일이 지난 실험 하나를 기준대로 판정 → 고침 → 전체 테스트 → `judge/*` → PR. 머지는 사용자 |
 | `orphan-check.yml` | 10:43 | 발행 감시(산출물이 엉뚱한 데로 갔나, 안 만들어졌나) |
 | `retry-no-runner.yml` | 실행 끝날 때마다 | 실행기를 못 잡아 실패한 실행만 다시 돌린다(취소된 실행은 안 다시 돌린다) |
 | `refresh-tokens.yml` | 월 12:00 | 인스타·쓰레드 장기 토큰 갱신(GH_PAT 필요) |
@@ -92,11 +93,12 @@
 | ~~신년운세 시리즈~~ | 10/27~**12/5 접음** | `newyear-slot` | 12/6 늦은 판정: 30일 첫 24시간 중앙값 매일 운세 표의 0.57배(기준 1배 미만 → 접기 · 사용자 승인). `newyear_series.SERIES_UNTIL = 12/5`. 12/8부터 06:13은 매일 운세 표 |
 | YPP `ypp-wb` | ~2027-01-31 | 상시 | 2027-02-01부터 신규 기준이 바뀐다(8,000시간·쇼츠 2,000만). `knowledge/01` |
 
-- `pulse_experiments.json`에는 판정일이 지났는데 `status: scheduled`로 남은 실험이 여럿 있다. 결과는 `knowledge/03`에 모았다. 정리 PR을 해도 좋다.
+- 판정일이 지난 실험은 **판정 PR 봇**(`judge-api.yml`)이 하루 하나씩 판정해 PR로 올린다(6절 '판정'). 12/6 기준 남은 것: `nt-relaunch-3d`·`wisdom-trial`.
+  - `lf27-series`는 사용자가 E17~E28을 머지해 '이어 간다'로 닫았다(12/6).
 
 ## 4. 열린 문제 (우선순위 순)
 
-1. **롱폼 '2027 정미년 깊이 보기' 재고 → 12/6 PR로 고침(머지 대기).** 마지막 편이 12/7(월) E16이다.
+1. **롱폼 '2027 정미년 깊이 보기' 재고 → 12/6 #207로 고침(머지됨 · E17~E28, 1/4까지).**
    - PR(브랜치 `claude/wonderful-brown-y8wmyv`): 채우기 E17~E28 12편(12/9~2027-01-04, 월·수·금) + 채우기 PR을 막던 테스트 고침.
      - **머지 전엔 12/9부터 롱폼 0편.** `lf27-api.yml`(월·수·토 10:07)이 공개 3시간~3.5일 전 편을 쓴다. 12/7(월) 아침 전에 머지돼야 E17(12/9)이 넉넉하다.
      - 머지 = '이어 간다'는 결정이다(`knowledge/03`).
@@ -135,6 +137,7 @@
 | `RADIO_NIGHT` | 1 | 0이면 밤 편 끔. 그 밖에 `RADIO_MODEL`, `RADIO_VOICE`, `RADIO_TEMPO`, `RADIO_RAIN_MIN`, `RADIO_PUBLISH_HHMM` |
 | `LF27_API` | 1 | 롱폼 대본(API) 끔. 그 밖에 `LF27_MODEL`, `LF27_VOICE`, `LF27_TEMPO`, `LF27_PUBLISH_HHMM`, `LF27_PLAYLIST` |
 | `REFILL_API` / `REFILL_MODEL` | 1 | 채우기 끔 / 모델 |
+| `JUDGE_API` / `JUDGE_MODEL` | 1 | 판정 PR 봇 끔 / 모델(없으면 `REFILL_MODEL`) |
 | `PULSE_MODEL`, `SCOUT_MODEL` 등 | — | 분석 모델 |
 | `PRESENTER`(0), `SOCIAL_CROSSPOST_TOPICS`(none), `INSTA_PUBLISH`(1), `INSTA_THREADS`(1), `MEOW_SLOTS`, `TALES_PUBLISH` | 지금 값 | 접은 것들의 흔적. 함부로 바꾸지 않는다 |
 
@@ -170,12 +173,18 @@ python tools/runway.py                                    # 재고
 
 ### 재고 채우기
 - `python tools/runway.py`로 14일 안에 바닥나는 줄을 본다. 채우는 법은 `tools/REFILL.md`에 있다.
-- 평소엔 `refill-api.yml`이 알아서 채운다. 지금은 4절 1번 문제로 PR이 안 열린다.
+- 평소엔 `refill-api.yml`이 알아서 채운다(PR까지). 머지만 하면 된다.
 
 ### 판정
 - `tools/pulse_experiments.json`의 기준대로, 채널 맥박(`data/pulse-api`)의 수치로 한다.
 - '계속 시청함' 같은 스튜디오 숫자는 사용자 PC가 있어야 볼 수 있다(`knowledge/05`).
 - 결과는 표와 결론 한 줄로 보고한다. 끄거나 켜는 변경은 PR이나 사용자 요청으로 한다.
+- **판정 PR 봇(12/6~ · `judge-api.yml` · `tools/judge_api.py`)**: 판정일이 지난 실험(owner `pulse`)을 하루 하나씩 판정해 PR을 연다.
+  - 왜: 정찰·맥박은 매일 돌았지만 '할 일'을 코드로 옮기는 손이 없었다. 06시 신년 시리즈는 판정일을 11일 넘겼다(12/6 사용자 "둘 다 해줘").
+  - 하는 일: 맥박 숫자 + 기준 + 관련 코드 → Claude API → 판정·가장 작은 고침(`pipeline/`만) → 실험 기록 닫기·`knowledge/03` 한 줄 → 전체 테스트 통과 → `judge/<실험>-<날짜>` → PR.
+  - 사용자 결정이 기준보다 먼저다(`user_decided`). 스튜디오 숫자가 필요하면 PR 본문 '머지 전에 볼 것'에 적는다. 표본이 모자라면 한 번만 7일 미룬다.
+  - PR을 머지 안 하고 닫으면 그 실험은 다시 안 집는다(세션에서 사람이 정한다). 봇이 집지 않게 하려면 실험에 `"auto_judge": false`.
+  - 시험: Actions에서 `judge-api.yml`을 수동 실행(`dry` 기본 켬 → push·PR 없이 판정·테스트만). 끄기: 레포 변수 `JUDGE_API=0`.
 
 ## 7. 새 세션(클라우드)에서 되는 것과 안 되는 것
 
@@ -210,5 +219,6 @@ python tools/runway.py                                    # 재고
 | 12/6 PR ③ | 목소리 받아쓰기 대조(`vo_check` · Spark whisper) · `wbspark.stt` · 스위치 `VO_STT_CHECK` |
 | 12/6 PR ④ | 받아쓰기 대조 거짓 경보 고침('11일 일요일' → '111일'로 바꾸던 한글 숫자 변환) |
 | 12/6 PR ⑤ | 06시 신년 시리즈 접기(`SERIES_UNTIL` 12/5 · 판정일 지난 `newyear-slot` · `newyear-pull-forward` 닫음) |
+| 12/6 PR ⑥ | 판정 PR 봇(`judge-api.yml` · `tools/judge_api.py`) · `lf27-series` 사용자 결정으로 닫음 |
 | 12/6 PR ② | 끝인사 끄기 A/B(12/16~12/29) 날짜표 · 맥박이 실험 기간(start~end)만 세고 조회 비율(med48_ratio)도 냄 · 밤 라디오 빗소리 직전 구독 한마디 |
 | 12/6 PR | 깊이 보기 E17~E28 채우기 + 채우기 PR 막던 테스트 2개(runway 고정 날짜 · ffmpeg 8 목소리 섞기 멈춤) + run_tests 시간 제한 + 인스타 릴스에서 배운 것(문서) · `wbspark.py`에 있던 집 장비 주소 지움 |
