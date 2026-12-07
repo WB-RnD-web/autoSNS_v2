@@ -589,7 +589,8 @@ OUTRO_F1_MAX, OUTRO_F1_SPLIT, OUTRO_F2 = 128, 108, 72   # 큰 글자 최대 · �
 # ★12/8~ '내일 1위는 누굴까요? / 내일 또 만나요'(outro.TEASER_FROM · kind 'teaser') — 사용자 12/6 "15초 정도까진 늘어져도
 #   괜찮으니 여유 있게": 빠르게 읽지 않고(빠르기 그대로) 목소리가 끝난 뒤에도 글자를 TEASER_HOLD 초 더 둔다. 길이 2.5~3.2초.
 TEASER_MIN, TEASER_MAX, TEASER_HOLD = 2.5, 3.2, 0.6
-TOTAL_CAP = 15.0                     # 표 쇼츠 한 편 길이 상한(끝인사까지) — 도장 덕에 늘리는 몫만 여기서 멈춘다(목소리는 자르지 않는다)
+TOTAL_CAP = 20.0                     # 표 쇼츠 한 편 길이 상한(끝인사까지) — 도장 덕에 늘리는 몫만 여기서 멈춘다(목소리는 자르지 않는다)
+#   12/6 15초 → 12/7 20초: 사용자 "여유 있게 15~20초 정도 영상 길이가 되면서 말하기" — 표를 읽어 준다(readout.py)
 CSS_OUTRO = """
 #outro{position:absolute;inset:0;z-index:55;opacity:0;pointer-events:none;}
 #outro .ov{position:absolute;inset:0;background:rgba(10,8,8,.80);}
