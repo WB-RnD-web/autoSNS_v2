@@ -287,14 +287,15 @@ ck("내일 또 오게: 빠르게 하지 않고 · 목소리 뒤 글자가 0.5초
    tempo == 1.0 and dur - vo - M.OUTRO_LEAD >= 0.5 and M.TEASER_MIN <= dur <= M.TEASER_MAX, (tempo, vo, dur))
 tempo, vo, dur = M.outro_timing([1.6, 1.4], "teaser")
 ck("내일 또 오게: 길게 나와도 빠르게 하지 않는다(그만큼 길어진다)", tempo == 1.0 and dur > M.TEASER_MAX, (tempo, vo, dur))
-print("── 15초 상한(도장이 덮은 시간만큼 표를 더 · 끝인사까지 15초 안)")
+print("── 길이 상한(도장이 덮은 시간만큼 표를 더 · 끝인사까지 TOTAL_CAP 안)")
 _in = {"hold": 1.0, "fade": 0.25}
 _len = {n: M.table_min_total(m, _in, 3.0) + 3.0 for n, m in (("오늘 띠별 운세", 7.0), ("띠 테마·나이·이름·궁합", 9.0),
                                                           ("등급표", 9.6), ("덕담표", 10.0))}
 ck("표마다: 도장 1.25초를 더 줘도 끝인사(3초)까지 15초 안", all(x <= M.TOTAL_CAP for x in _len.values())
    and M.table_min_total(9.0, _in, 3.0) == 10.25, _len)
-ck("15초에 닿으면 거기서 멈춘다 · 원래 최소 길이보다 줄이지 않는다 · 도장 없으면 그대로",
-   M.table_min_total(11.5, _in, 3.0) == 12.0 and M.table_min_total(14.0, _in, 3.0) == 14.0
+_c = M.TOTAL_CAP                    # 12/6 15초 → 12/7 20초(표 읽어 주기 · readout.py)
+ck("상한에 닿으면 거기서 멈춘다 · 원래 최소 길이보다 줄이지 않는다 · 도장 없으면 그대로",
+   M.table_min_total(_c - 3.5, _in, 3.0) == _c - 3.0 and M.table_min_total(_c - 1.0, _in, 3.0) == _c - 1.0
    and M.table_min_total(9.0, None, 3.0) == 9.0 and M.table_min_total(0, _in, 3.0) == 0.0)
 sizes = {x: M.outro_split(x) for x in lines}
 small = {x: v for x, v in sizes.items() if v[1] < 100 or len(v[0]) > 2}

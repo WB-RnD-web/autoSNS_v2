@@ -42,6 +42,7 @@ import motion_short
 import news_copy_check
 import outro
 import intro
+import readout
 import shorts_bgm
 import upload_youtube
 from upload_from_storyboard import build_meta
@@ -582,6 +583,16 @@ def process(sb_path, args, led):
             # 정치·주식·AI 소식은 '10초 한 장'(2026-10-04) — 루틴 대본에서 뽑는다. 끄기: 레포 변수 NEWS_CARD=0
             spec = news_card.build_spec(sb)
             print(f"   🗂️ 소식 한 장 ({spec['scenes'][0].get('layout')} · news_card)")
+        # 표 쇼츠 읽어 주기(2026-12-07, readout.py) — 표 이름만 말하고 끝내지 않고 표를 위에서부터 읽는다 · 12/8 부터
+        #   (사용자 "여유 있게 15~20초 정도 영상 길이가 되면서 말하기"). 실패해도 원래 한 줄 내레이션으로 나간다.
+        try:
+            rn = readout.for_storyboard(sb, spec)
+        except Exception as e:  # noqa: BLE001 — 읽어 주기 때문에 표 쇼츠가 안 나가면 안 된다
+            print(f"::warning title=읽어 주기 건너뜀::{str(e)[:200]}")
+            rn = None
+        if rn:
+            spec["scenes"][0]["narration"] = rn
+            print(f"   📢 읽어 주기({readout.est(rn):.1f}초 어림): {rn[:70]}…")
         # 표 쇼츠 끝인사(2026-10-24, outro.py) — '오늘의 덕담 한마디' + '띠 남기시면 덕담 드려요'. 날짜가 켤지 정한다
         #   (10/26~11/8 A/B · 그 뒤 outro.OUTRO_DEFAULT). 그날 표 쇼츠 전부 같이 — 실제로 붙었는지는 렌더러가 spec 에 남긴다.
         try:
