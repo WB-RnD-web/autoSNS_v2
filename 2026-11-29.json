@@ -1,0 +1,227 @@
+{
+ "date": "2026-11-29",
+ "hot": [
+  {
+   "topic": "FCC가 스페이스X 위성 100만 기 궤도 AI 데이터센터 '스타마인드'를 승인했고, 천문학계(ESO·AAS)가 밤하늘이 바뀐다며 반발",
+   "market": "kr",
+   "where": "국내 IT·경제 기사(솔루션뉴스·글로벌이코노믹), 해외 천문학계 성명",
+   "evidence": [
+    {
+     "title": "스페이스X 우주 데이터센터 '스타마인드'…천문학계 반발 이유는",
+     "url": "https://www.solnews.co.kr/news/articleView.html?idxno=85270",
+     "date": "2026-11-28"
+    },
+    {
+     "title": "우주 데이터센터 띄우는 스페이스X, 100만 개 위성 허가 받아도 과제는 남았다",
+     "url": "https://www.g-enews.com/article/Global-Biz/2026/11/202611261750168723fda4f5ab74_1",
+     "date": "2026-11-26"
+    }
+   ],
+   "why_now": "11/25(현지) 승인 뒤 11/26~28 기사와 천문학계 성명이 이어졌다. '밤하늘에 별보다 위성이 많아진다'는 그림이 확실해서 과학 쇼츠 소재로 좋다.",
+   "fit": [
+    "insta_sci",
+    "nt_story"
+   ],
+   "idea": "같은 밤하늘을 지금(가동 위성 약 1만 4천 기)과 100만 기일 때로 나눠 보여 주는 '속이 보이는' 비교 화면"
+  },
+  {
+   "topic": "심해 신종 발표가 잇따름: 42년 전 물고기 위 속에서 나온 신종, 심해에만 사는 첫 살프, 성게 목구멍에 사는 조개",
+   "market": "us",
+   "where": "영어권 과학 기사(Mongabay·Phys.org)",
+   "evidence": [
+    {
+     "title": "A tiny deep-sea fish eaten 42 years ago has now been named a new species",
+     "url": "https://news.mongabay.com/short-article/2026/11/a-tiny-deep-sea-fish-eaten-42-years-ago-has-now-been-named-a-new-species/",
+     "date": "2026-11-27"
+    },
+    {
+     "title": "Underwater robots reveal first salp species known to live exclusively in deep sea",
+     "url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html",
+     "date": "2026-11-24"
+    },
+    {
+     "title": "Deep-sea clam discovered living inside the throat of a sea urchin",
+     "url": "https://phys.org/news/2026-11-deep-sea-clam-throat-urchin.html",
+     "date": "2026-11-24"
+    }
+   ],
+   "why_now": "11/24~27 사이에 논문 기반 기사 3건이 나왔다. 심해 신종은 원래 꾸준히 나오는 주제지만 이번 주에 특이한 사연이 몰렸다.",
+   "fit": [
+    "insta_worker",
+    "insta_danger",
+    "insta_sci"
+   ],
+   "idea": "블롭피시 사무실에 '42년 만에 이름 받은 신입'·'저전력 모드 동료'·'남의 목구멍에 사는 하숙생'을 차례로 들이기"
+  },
+  {
+   "topic": "2026 동지(12/22 화요일 · 중동지)와 팥죽·팥시루떡 풍습 안내 글",
+   "market": "kr",
+   "where": "생활정보 블로그·지역 기사(검색 노출)",
+   "evidence": [
+    {
+     "title": "2026년 동지 날짜 12월 22일｜중동지 팥죽 먹는 이유·새알심 풍습",
+     "url": "https://www.make2t.kr/2026/11/2026-winter-solstice-dongji-red-bean-porridge.html",
+     "date": "2026-11-08"
+    }
+   ],
+   "why_now": "솔직히 해마다 돌아오는 절기 주제이고 급상승 근거는 없다. 다만 3주 앞으로 다가와 안내 글이 미리 올라오는 시기다. 지난해(애동지) 기사와 섞여 애동지인지 헷갈리는 글도 보인다.",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "12/22 동짓날에 맞춘 '동지 지나 복이 차오르는 띠' 표 + 올해가 중동지라는 한 줄 설명(어르신 말투)"
+  },
+  {
+   "topic": "2027 정미년 운세를 오행·대운으로 풀어 주는 글이 운세 사이트·블로그에 쌓이는 중",
+   "market": "kr",
+   "where": "운세 사이트·블로그",
+   "evidence": [
+    {
+     "title": "2027년 정미년 운세 총정리 오행별 성패 흐름과 대운 전환 신호",
+     "url": "https://moooshin.com/articles/2027-jeongmi-overall-five-elements-daewoon-guide",
+     "date": "2026-11-16"
+    }
+   ],
+   "why_now": "연말 신년운세 시즌이라 해마다 이맘때 늘어나는 상시 주제다. 급상승 근거는 아니다. 트렌드 레이더에서는 관상·말년(노후) 주제가 강하다(관상 1.31·떡상).",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'정미년, 말년 운이 피는 출생연도' 표: 레이더의 말년·노후 강세에 신년 시리즈를 겹친다(실존 인물 관상은 쓰지 않음)"
+  },
+  {
+   "topic": "기특한 동물 CCTV 사연(할머니 휴대전화를 500m 물어 온 생후 3개월 강아지 등)이 화제 기사로 퍼짐",
+   "market": "kr",
+   "where": "온라인 기사(인사이트·아시아경제), 현지 SNS 영상",
+   "evidence": [
+    {
+     "title": "밭에 두고 온 할머니 휴대전화, 500m 달려 흠집 없이 물어온 생후 3개월 강아지",
+     "url": "https://insight.co.kr/news/583829",
+     "date": "2026-11-28"
+    },
+    {
+     "title": "물에 빠진 두 살 아이 향해 '풍덩'…망설임 없이 몸 던진 반려견",
+     "url": "https://view.asiae.co.kr/article/2026112615472934573",
+     "date": "2026-11-26"
+    }
+   ],
+   "why_now": "11/26~28에 반려견 미담 기사가 연달아 나왔다. 이런 기사는 상시 인기 장르다.",
+   "fit": [
+    "nt_story"
+   ],
+   "idea": "얼굴 없는 3D로 '강아지 시점 500m 질주' 45초 실화. 출처가 기사 하나뿐이라 영어권 출처를 더 찾은 뒤에만 쓴다(아이가 물에 빠진 사연은 아동 위험 장면이라 제외)"
+  }
+ ],
+ "candidates": [
+  {
+   "line": "insta_worker",
+   "title_idea": "입사 42년 만에 처음 이름이 불린 심해 신입",
+   "facts": [
+    {
+     "fact": "1984년에 다른 심해어(beardfish, Polymixia japonica)가 삼킨 물고기 한 마리가 위 속 내용물 표본으로 남아 있다가 신종으로 기재됐다.",
+     "source_url": "https://news.mongabay.com/short-article/2026/11/a-tiny-deep-sea-fish-eaten-42-years-ago-has-now-been-named-a-new-species/"
+    },
+    {
+     "fact": "이 표본은 도쿄의 박물관 소장품으로 42년 동안 보관돼 있다가 박물관 직원과 자원봉사자가 살펴보면서 신종으로 밝혀졌다.",
+     "source_url": "https://news.mongabay.com/short-article/2026/11/a-tiny-deep-sea-fish-eaten-42-years-ago-has-now-been-named-a-new-species/"
+    },
+    {
+     "fact": "새 이름은 Epigonus masamunei(심해 동갈돔류)이고, 주둥이부터 꼬리 시작 부분까지 약 8cm이며 심해어답게 눈이 크다.",
+     "source_url": "https://news.mongabay.com/short-article/2026/11/a-tiny-deep-sea-fish-eaten-42-years-ago-has-now-been-named-a-new-species/"
+    },
+    {
+     "fact": "오가사와라 제도 주변의 바위 해저는 심해어를 채집하기 어렵고, 이전 조사에서는 Epigonus 속이 한 번도 기록되지 않았다.",
+     "source_url": "https://news.mongabay.com/short-article/2026/11/a-tiny-deep-sea-fish-eaten-42-years-ago-has-now-been-named-a-new-species/"
+    }
+   ],
+   "careful": "'잡아먹혔다'는 장면은 귀엽게 처리하고 잔혹 묘사는 하지 않는다. 표본은 한 개체뿐이라 생태를 단정하지 않는다."
+  },
+  {
+   "line": "insta_worker",
+   "title_idea": "심해 직원의 저전력 모드: 천천히 헤엄치고 조금 먹는 유리 살프",
+   "facts": [
+    {
+     "fact": "Vitreosalpa gemini는 심해에서만 사는 것으로 알려진 첫 살프이고, 수심 280~2,200m에서 관찰됐다.",
+     "source_url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html"
+    },
+    {
+     "fact": "이 살프는 천천히 헤엄치고, 얕은 바다 친척보다 먹이 섭취율과 대사율이 낮으며, 유기물 부스러기와 원생생물을 먹는다.",
+     "source_url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html"
+    },
+    {
+     "fact": "연구진은 20여 년 전 몬터레이만 심해에서 처음 이 낯선 살프를 봤고, MBARI의 원격 무인잠수정으로 연구했다.",
+     "source_url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html"
+    },
+    {
+     "fact": "현재 과학자들이 인정하는 살프는 50종이다.",
+     "source_url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html"
+    }
+   ],
+   "careful": "'게으르다'는 사람 비유는 농담 선에서만 쓴다. 대사율이 낮다는 건 얕은 바다 친척과 비교한 말이다."
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "남의 목구멍 속에 산다고? 성게 식도의 하숙생 조개",
+   "facts": [
+    {
+     "fact": "새로 발견된 조개 Vaticinaria gulicola는 심해 성게 Carnarechinus clypeatus의 식도 안에서 산다.",
+     "source_url": "https://phys.org/news/2026-11-deep-sea-clam-throat-urchin.html"
+    },
+    {
+     "fact": "이 조개는 호주 남부 앞바다 심해저(abyssal) 깊이에서 발견됐고 2026년 ZooKeys에 실렸다.",
+     "source_url": "https://phys.org/news/2026-11-deep-sea-clam-throat-urchin.html"
+    },
+    {
+     "fact": "연구자는 이 새 종과 숙주 성게에 대해 아직 아는 것이 매우 적다고 말했다.",
+     "source_url": "https://phys.org/news/2026-11-deep-sea-clam-throat-urchin.html"
+    }
+   ],
+   "careful": "기사에는 '공생'이라고 나오지만 득실 관계는 확인되지 않았다. '성게를 해친다/돕는다'고 단정하지 않는다."
+  },
+  {
+   "line": "insta_sci",
+   "title_idea": "밤하늘에 위성 100만 기가 뜨면 망원경 사진 속은 어떻게 될까",
+   "facts": [
+    {
+     "fact": "미국 FCC가 11월 25일(현지시간) 스페이스X의 위성 100만 기 규모 궤도 AI 데이터센터 '스타마인드'의 배치와 운용을 승인했다.",
+     "source_url": "https://www.solnews.co.kr/news/articleView.html?idxno=85270"
+    },
+    {
+     "fact": "ESO에 따르면 지난 7월 기준 지구 궤도에서 가동 중인 위성은 1만 4,000여 기이고, 계획이 끝나면 약 70배 많은 위성이 배치된다.",
+     "source_url": "https://www.solnews.co.kr/news/articleView.html?idxno=85270"
+    },
+    {
+     "fact": "ESO 연구진 분석으로는 100만 기가 배치되면 초거대망원경(VLT) 사진 한 장에 위성 궤적 수십 개가 나타날 수 있고, 밤이 시작되고 2시간 뒤 관측 시야의 최대 28%가 영향을 받는다.",
+     "source_url": "https://www.solnews.co.kr/news/articleView.html?idxno=85270"
+    },
+    {
+     "fact": "위성은 고도 약 500~1,000km 저궤도에 배치될 것으로 알려졌고, 최종 배치 시한은 2040년 11월 25일이다.",
+     "source_url": "https://www.solnews.co.kr/news/articleView.html?idxno=85270"
+    }
+   ],
+   "careful": "28%는 위성이 맨눈으로 보기 어려운 밝기라는 가정에서 나온 추정치다. 기업·인물 평가나 찬반 구도는 넣지 않는다."
+  },
+  {
+   "line": "nt_story",
+   "title_idea": "What if a million satellites filled the night sky?",
+   "facts": [
+    {
+     "fact": "스페이스X는 2033년 11월 25일까지 첫 위성을 발사하고, 2035년까지 10만 기, 2038년까지 50만 기, 2040년까지 100만 기를 배치해야 한다.",
+     "source_url": "https://www.solnews.co.kr/news/articleView.html?idxno=85270"
+    },
+    {
+     "fact": "분석에 따르면 일반인도 밤에 위성 수백 기에서 많게는 수천 기까지 맨눈으로 볼 수 있다.",
+     "source_url": "https://www.solnews.co.kr/news/articleView.html?idxno=85270"
+    },
+    {
+     "fact": "ESO 연구진은 관측 피해를 줄이는 위성 수 상한으로 10만 기(7등급보다 어둡게 유지하는 조건)를 제시했다.",
+     "source_url": "https://www.solnews.co.kr/news/articleView.html?idxno=85270"
+    },
+    {
+     "fact": "ESO에 따르면 전 세계에서 배치가 제안된 위성은 모두 170만 기를 넘는다.",
+     "source_url": "https://www.solnews.co.kr/news/articleView.html?idxno=85270"
+    }
+   ],
+   "careful": "what-if 장면은 추정이라고 밝힌다. 출처가 한국어 기사 하나뿐이라 영어 대본 전에 ESO·AAS 원문 성명으로 다시 확인할 것. 정치 진영 이야기는 넣지 않는다."
+  }
+ ],
+ "note": "한국 쪽 검색 15번 뒤 검색 한도가 끝나 영어 쪽 검색은 1번(심해 신종)만 했고, 그 뒤는 fetch로 사실을 확인했다. 그래서 영어권 viral true story·what-if 흐름은 오늘 확인하지 못했다. 소재 수확은 심해 신종(worker·danger 재고 보충)과 위성 100만 기(sci·nt_story)가 가장 크다. 왕별이 쪽 웹 근거는 절기·신년 같은 상시 주제뿐이라, 내일은 영어 검색과 운세 화제 검색을 먼저 한다."
+}

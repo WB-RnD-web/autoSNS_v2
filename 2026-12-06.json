@@ -1,0 +1,306 @@
+{
+ "date": "2026-12-06",
+ "hot": [
+  {
+   "topic": "쌍둥이자리 유성우가 12/14 밤 11시(KST)에 가장 많이 떨어짐. 시간당 최대 약 150개(ZHR)로 예보",
+   "market": "kr",
+   "where": "기사(지역지·통신사)·과학관 관측 행사 공지",
+   "evidence": [
+    {
+     "title": "쌍둥이자리 유성우 14일 밤 극대…ZHR 약 150개",
+     "url": "https://www.jejutwn.com/news/article.html?no=465035",
+     "date": "2026-11-30"
+    },
+    {
+     "title": "국립광주과학관, 쌍둥이자리 유성우 특별 관측행사…14일 150명 모집",
+     "url": "https://www.newspim.com/news/view/20261202000602",
+     "date": "2026-12-02"
+    },
+    {
+     "title": "시간당 최대 120개 별똥별 쏟아진다… 쌍둥이자리 유성우 관측 골든타임",
+     "url": "https://www.gukjenews.com/news/articleView.html?idxno=3766325",
+     "date": "2026-11-29"
+    }
+   ],
+   "why_now": "올해 가장 큰 유성우가 8일 뒤(12/14 밤~15일 새벽)에 옴. 달빛 방해가 적어 보기 좋다는 기사가 이어지는 중",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "별똥별 한 알을 열어 보면 소행성 3200 파에톤이 흘린 부스러기 — '하늘의 쓰레기가 타는 장면' 20초"
+  },
+  {
+   "topic": "2026 동지는 12월 22일(화). 중동지라 '팥죽 먹는 해'라는 정리 글이 퍼지는 중",
+   "market": "kr",
+   "where": "생활 기사·정보 블로그(시니어가 많이 찾는 절기 정보)",
+   "evidence": [
+    {
+     "title": "2026 동지는 언제? 12월 22일 동지 팥죽 먹는 이유와 애동지·중동지 차이",
+     "url": "https://www.wegive.co.kr/wezine/detail/2357",
+     "date": "2026-12-02"
+    },
+    {
+     "title": "[위키꿀팁] 2026 동지 12월 22일, '팥죽'을 얕은 용기에 식혀 냉장하세요",
+     "url": "https://www.wikitree.co.kr/articles/1178730",
+     "date": "2026-11-30"
+    }
+   ],
+   "why_now": "해마다 돌아오는 절기(계절성 상시 주제). 동지까지 약 2주가 남아 날짜·애동지 여부를 묻는 글이 지금 몰리는 때",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'동지에 팥죽 한 그릇 나누면 좋은 띠' 12띠 표 + 중동지·애동지 풀이 한 줄(어르신 말투)"
+  },
+  {
+   "topic": "2027 정미년(붉은 양) 띠·나이표, 입춘 전 1월생 띠, 날삼재 정리 글이 쏟아지는 중",
+   "market": "kr",
+   "where": "운세 블로그·지역 카페·사주 칼럼",
+   "evidence": [
+    {
+     "title": "2027 출생연도별 운세｜정미년 띠별 나이와 재물운·직장운 참고 방법",
+     "url": "https://www.make2t.kr/2026/12/2027-birth-year-zodiac-horoscope.html",
+     "date": "2026-12-03"
+    },
+    {
+     "title": "2027년 띠별 나이표, 입춘 전 1월생은 무슨 띠일까",
+     "url": "https://cafe.daangn.com/saju-gung-geumh/posts/2027%EB%85%84-%EB%9D%A0%EB%B3%84-%EB%82%98%EC%9D%B4%ED%91%9C-%EC%9E%85%EC%B6%98-%EC%A0%84-1%EC%9B%94%EC%83%9D%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0%EC%9D%BC%EA%B9%8C-A6aEXovj",
+     "date": "2026-11-30"
+    },
+    {
+     "title": "2027년 정미년 운세 총정리 오행별 성패 흐름과 대운 전환 신호",
+     "url": "https://moooshin.com/articles/2027-jeongmi-overall-five-elements-daewoon-guide",
+     "date": "2026-11-16"
+    }
+   ],
+   "why_now": "연말 신년운세 시즌(매년 이맘때 오는 계절성 흐름). 레이더 표에서도 '출생연도·나이'는 식는 중(0.45)이라 표 꼴보다 '입춘 기준' 같은 새 각도가 필요함",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'1월에 태어나셨다면 띠가 다를 수 있습니다' — 입춘(2/4) 기준 띠 확인 표"
+  },
+  {
+   "topic": "미국 콜로설, 유전자 편집으로 '다이어울프' 새끼 두 마리 공개 기사",
+   "market": "kr",
+   "where": "국내 과학 기사('강아지인 줄 알았는데' 제목)",
+   "evidence": [
+    {
+     "title": "\"너무 귀여워\" 강아지 인줄 알았는데…1만 년 전 사라진 '이 동물' 복원",
+     "url": "https://view.asiae.co.kr/article/2026120315221540174",
+     "date": "2026-12-03"
+    }
+   ],
+   "why_now": "12/2(현지) 타임지 보도를 받아 국내 기사가 나옴. 다만 기사 안에서도 멸종 시기가 '1만2000여년 전'과 '약 1만년 전'으로 엇갈리고, 실제로는 회색늑대 세포를 편집한 '닮은 동물'임",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "'멸종 동물 부활?' → 속을 열어 보면 회색늑대 유전자 14개를 20번 고친 것 — 단정하지 않는 해설 카드"
+  },
+  {
+   "topic": "심해 망간단괴 돌멩이 하나에 동물 245마리가 살고 있었다(태평양 CCZ)",
+   "market": "us",
+   "where": "과학 뉴스(ScienceDaily·대학 보도자료)",
+   "evidence": [
+    {
+     "title": "Hidden ecosystem: Scientists discover 245 animals living inside a single deep-sea rock",
+     "url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm",
+     "date": "2026-11-16"
+    }
+   ],
+   "why_now": "11/16 공개 뒤 12/5에도 갱신되며 과학 뉴스 상단에 머무는 중. 심해 채굴 논쟁과 맞물려 있음",
+   "fit": [
+    "insta_worker",
+    "insta_sci"
+   ],
+   "idea": "심해 직장인: '보증금 0원 원룸에 245명 입주' — 블롭피시가 부러워하는 돌멩이 셰어하우스"
+  },
+  {
+   "topic": "고릴라 자매가 '살아 있는 사다리'를 만들어 전기 울타리 위 나뭇가지를 땀",
+   "market": "us",
+   "where": "과학 뉴스(ScienceDaily)·CCTV 영상(유튜브)",
+   "evidence": [
+    {
+     "title": "Two gorillas form an ingenious \"living ladder\" to outsmart an electric fence",
+     "url": "https://www.sciencedaily.com/releases/2026/11/261130075010.htm",
+     "date": "2026-12-03"
+    }
+   ],
+   "why_now": "12/3 보도. 학술지 Primates 논문과 CCTV 영상이 같이 나와 퍼지기 쉬운 꼴",
+   "fit": [
+    "insta_danger"
+   ],
+   "idea": "'고릴라들이 울타리 탈출을 모의했다' → 진짜 이유: 높은 데 있는 나뭇잎이 먹고 싶어서 언니 등을 밟음"
+  },
+  {
+   "topic": "2026 바다 발견 연말 결산: 도시만 한 심해 산호초, 동아프리카 신종 940종",
+   "market": "us",
+   "where": "보전단체 블로그·해외 기사(연말 결산)",
+   "evidence": [
+    {
+     "title": "What We Learned About the Ocean in 2026",
+     "url": "https://oceanconservancy.org/blog/2026/12/04/what-we-learned-about-ocean-2026",
+     "date": "2026-12-04"
+    },
+    {
+     "title": "Meet the fish called Wakanda, one of 940 new species discovered in East Africa",
+     "url": "https://mg.co.za/the-green-guardian/2026-12-05-meet-the-fish-called-wakanda-one-of-940-new-species-discovered-in-east-africa/",
+     "date": "2026-12-05"
+    }
+   ],
+   "why_now": "12월 첫 주에 연말 결산 글이 나오기 시작함. 해마다 이맘때 오는 계절성 흐름",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "'올해 새로 이름 붙은 심해 생물' 골라보기 — 수심 1,000m 산호초부터 단면으로"
+  },
+  {
+   "topic": "30년 동안 소행성인 줄 알았던 1998 SH2가 알고 보니 혜성이었다",
+   "market": "us",
+   "where": "천문 잡지(Astronomy)·과학 뉴스",
+   "evidence": [
+    {
+     "title": "Astronomers catch a comet masquerading as an asteroid",
+     "url": "https://www.astronomy.com/science/astronomers-catch-a-comet-masquerading-as-an-asteroid/",
+     "date": "2026-12-04"
+    }
+   ],
+   "why_now": "12/4 기사. 논문(Nature Astronomy)은 7/10에 나온 것이라 '오늘 터진 뉴스'라기보다 다시 소개되는 흐름임",
+   "fit": [
+    "nt_story",
+    "insta_sci"
+   ],
+   "idea": "얼굴 없는 3D 실화: 레이더를 쐈는데 그 자리에 아무것도 없었다 → 혜성의 숨은 '가스 엔진' 공개(45~60초)"
+  }
+ ],
+ "candidates": [
+  {
+   "line": "insta_worker",
+   "title_idea": "심해 원룸 셰어하우스: 돌멩이 하나에 245명이 산다",
+   "facts": [
+    {
+     "fact": "연구팀은 태평양 클라리온-클리퍼턴 해역의 망간단괴 244개에서 동물 4,139마리를 찾아냈다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm"
+    },
+    {
+     "fact": "단괴 하나에 평균 17마리가 살았고, 가장 붐빈 단괴 하나에는 245마리가 있었다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm"
+    },
+    {
+     "fact": "단괴 속 틈은 1mm보다 작은 동물이 들어가 살 만큼 크다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm"
+    },
+    {
+     "fact": "망간단괴는 수심 4,000~6,000m에 있고, 100만 년에 몇 mm밖에 자라지 않는다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm"
+    }
+   ],
+   "careful": "블롭피시는 이 연구에 나오지 않음(캐릭터 연출이라고만 쓸 것). 심해 채굴 위협은 '그럴 수 있다(could)'로 쓰고 단정하지 말 것"
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "전기 울타리를 넘은 고릴라 자매 — 위험한 진짜 이유",
+   "facts": [
+    {
+     "fact": "이스라엘 라마트간 사파리의 이복자매 고릴라 아멜리아와 리샤가 '살아 있는 사다리'를 만들어 높은 나뭇가지를 땄다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261130075010.htm"
+    },
+    {
+     "fact": "리샤가 바위 위에서 네 발로 버티고, 아멜리아가 그 등에 올라서서 땅에서 약 4.5m 높이의 가지를 꺾었다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261130075010.htm"
+    },
+    {
+     "fact": "나무 줄기에는 전기 울타리가 둘려 있어서 고릴라가 직접 타고 올라갈 수 없었다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261130075010.htm"
+    },
+    {
+     "fact": "이 행동은 2021·2024·2025년에 세 번 기록됐고, 두 고릴라는 따로 훈련받은 적이 없다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261130075010.htm"
+    }
+   ],
+   "careful": "'탈출 시도'는 무서운 제목 연출일 뿐 실제로는 먹이를 먹으려던 것. 이미 쓴 gorilla-food-humming과 주제는 다름(고릴라 연속 편성은 피하기)"
+  },
+  {
+   "line": "insta_sci",
+   "title_idea": "별똥별 한 알을 열어 보면: 소행성이 흘린 부스러기",
+   "facts": [
+    {
+     "fact": "쌍둥이자리 유성우는 2026년 12월 14일 오후 11시(한국시간)에 가장 많이 떨어진다.",
+     "source_url": "https://www.jejutwn.com/news/article.html?no=465035"
+    },
+    {
+     "fact": "국제유성기구는 ZHR을 150으로 예측했지만, 이건 이상적인 조건에서 나오는 값이라 모든 관측자에게 보장되는 숫자는 아니다.",
+     "source_url": "https://www.jejutwn.com/news/article.html?no=465035"
+    },
+    {
+     "fact": "쌍둥이자리 유성우는 소행성 3200 파에톤이 남긴 잔해를 지구가 지나가면서 생긴다.",
+     "source_url": "https://www.jejutwn.com/news/article.html?no=465035"
+    },
+    {
+     "fact": "한국천문연구원이 꼽은 관측 최적기는 12월 14일 밤부터 15일 새벽까지다.",
+     "source_url": "https://www.jejutwn.com/news/article.html?no=465035"
+    }
+   ],
+   "careful": "'시간당 150개 보장'처럼 쓰지 말 것. 공개일은 12/14 전(12/7~12/13)으로 잡을 것"
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "동지 팥죽 한 그릇 나누면 좋은 띠 | 12월 22일 중동지 · 45~96년생",
+   "facts": [
+    {
+     "fact": "2026년 동지는 12월 22일 화요일이고, 절기 시각은 새벽 5시 50분이며 음력으로는 11월 14일이다.",
+     "source_url": "https://www.wegive.co.kr/wezine/detail/2357"
+    },
+    {
+     "fact": "음력 11월 중순(11~20일)에 드는 동지를 중동지라 하는데, 2026년 동지가 여기에 해당해 팥죽을 먹는 해다.",
+     "source_url": "https://www.wegive.co.kr/wezine/detail/2357"
+    },
+    {
+     "fact": "2025년 동지는 애동지여서 팥죽 대신 팥떡을 먹는 집이 많았다.",
+     "source_url": "https://www.wegive.co.kr/wezine/detail/2357"
+    }
+   ],
+   "careful": "팥죽의 건강 효능은 단정하지 말 것. 풍습은 '예부터 전해지기를' 말투로. 띠 풀이는 일진 등 명리 근거로 쓰고 겁주기 금지"
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "1월에 태어나셨다면 띠가 다를 수 있습니다 | 입춘 기준 띠 확인표",
+   "facts": [
+    {
+     "fact": "2027년은 정미년이고, 2027년 입춘은 2월 4일 오전 10시 46분(한국 시각)이다.",
+     "source_url": "https://cafe.daangn.com/saju-gung-geumh/posts/2027%EB%85%84-%EB%9D%A0%EB%B3%84-%EB%82%98%EC%9D%B4%ED%91%9C-%EC%9E%85%EC%B6%98-%EC%A0%84-1%EC%9B%94%EC%83%9D%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0%EC%9D%BC%EA%B9%8C-A6aEXovj"
+    },
+    {
+     "fact": "사주에서는 새해가 양력 1월 1일이나 설날이 아니라 입춘부터 시작돼서, 1월생은 출생연도보다 한 해 앞의 띠로 읽힌다.",
+     "source_url": "https://cafe.daangn.com/saju-gung-geumh/posts/2027%EB%85%84-%EB%9D%A0%EB%B3%84-%EB%82%98%EC%9D%B4%ED%91%9C-%EC%9E%85%EC%B6%98-%EC%A0%84-1%EC%9B%94%EC%83%9D%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0%EC%9D%BC%EA%B9%8C-A6aEXovj"
+    },
+    {
+     "fact": "2027년 정미년은 돼지·토끼·양띠가 삼재가 끝나는 날삼재에 해당한다.",
+     "source_url": "https://www.make2t.kr/2026/12/2027-birth-year-zodiac-horoscope.html"
+    }
+   ],
+   "careful": "입춘 시각은 커뮤니티 글에서 가져온 것이라 공개 전에 한국천문연구원 달력으로 다시 확인할 것. 일상의 띠 기준(설날)과 명리 기준이 다르다는 걸 밝히고, 삼재로 겁주지 말 것. 신년운세 시리즈와 같은 꼴이 연달아 나오지 않게"
+  },
+  {
+   "line": "nt_story",
+   "title_idea": "The Asteroid That Was Secretly a Comet",
+   "facts": [
+    {
+     "fact": "근지구 천체 1998 SH2는 30년 가까이 폭 약 380m(1,250피트)짜리 평범한 소행성으로 여겨졌다.",
+     "source_url": "https://www.astronomy.com/science/astronomers-catch-a-comet-masquerading-as-an-asteroid/"
+    },
+    {
+     "fact": "2025년 8월 지구 가까이 지날 때 레이더를 쐈더니, 예측한 자리에 아무것도 없었다.",
+     "source_url": "https://www.astronomy.com/science/astronomers-catch-a-comet-masquerading-as-an-asteroid/"
+    },
+    {
+     "fact": "대형 망원경으로 추가 관측하자 희미한 코마와 꼬리가 보였고, 이 결과는 7월 10일 Nature Astronomy에 실렸다.",
+     "source_url": "https://www.astronomy.com/science/astronomers-catch-a-comet-masquerading-as-an-asteroid/"
+    },
+    {
+     "fact": "1998 SH2는 움직임만 보고 혜성이라고 예측한 뒤 표적 관측으로 확인된 첫 천체다.",
+     "source_url": "https://www.astronomy.com/science/astronomers-catch-a-comet-masquerading-as-an-asteroid/"
+    }
+   ],
+   "careful": "지구 충돌 위험을 부풀리지 말 것(기사는 장기 충돌 위험 계산이 나아질 수 있다는 정도로만 씀). 논문은 7월에 나온 것이라 '방금 발견'이라고 쓰지 말 것"
+  }
+ ],
+ "note": "한국 쪽은 12월 절기·천문(동지, 쌍둥이자리 유성우)과 2027 띠·입춘 정리 글이 뚜렷했지만, 릴스·쇼츠 '유행' 검색에서는 패션(겨울 반바지) 말고 우리 시청층과 맞는 근거를 못 찾았다. 영어 쪽은 심해 망간단괴, 고릴라 사다리, 연말 바다 결산이 바닥난 인스타 줄기(worker·danger·sci)를 채우기에 알맞았다. 웹 도구 한도에 걸려 동지(wegive)·입춘(당근 카페) 사실은 검색 결과 본문으로만 확인했고, 정치인 운세(떡상)는 정책상 뺐다."
+}

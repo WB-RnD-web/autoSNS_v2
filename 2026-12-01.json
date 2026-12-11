@@ -1,0 +1,302 @@
+{
+ "date": "2026-12-01",
+ "hot": [
+  {
+   "topic": "2026년 동지(12월 22일)와 팥죽 이야기가 3주 전부터 기사로 나오기 시작함",
+   "market": "kr",
+   "where": "기사(생활·절기 정보), 블로그",
+   "evidence": [
+    {
+     "title": "[위키꿀팁] 2026 동지 12월 22일, '팥죽'을 얕은 용기에 식혀 냉장하세요",
+     "url": "https://www.wikitree.co.kr/articles/1178730",
+     "date": "2026-11-29"
+    },
+    {
+     "title": "2026년 동지 날짜 12월 22일｜중동지 팥죽 먹는 이유·새알심 풍습",
+     "url": "https://www.make2t.kr/2026/11/2026-winter-solstice-dongji-red-bean-porridge.html",
+     "date": "2026-11-08"
+    }
+   ],
+   "why_now": "12월에 들어서면서 '동지가 언제인지'와 '팥죽을 먹는 이유'를 묻는 절기 기사가 다시 올라온다. 해마다 돌아오는 절기 화제이고 12/22까지 3주 남았다.",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'동짓날 띠별 덕담 표'. 12월 22일 날짜와 시각을 표 머리에 적고, 띠별로 어르신 말투의 짧은 한마디를 단다."
+  },
+  {
+   "topic": "2027 정미년 신년운세 글이 늘고 있음(오행별·띠별 총정리, 입춘 기준 설명)",
+   "market": "kr",
+   "where": "운세 사이트 칼럼, 검색 상위",
+   "evidence": [
+    {
+     "title": "2027년 정미년 운세 총정리 오행별 성패 흐름과 대운 전환 신호",
+     "url": "https://moooshin.com/articles/2027-jeongmi-overall-five-elements-daewoon-guide",
+     "date": "2026-11-16"
+    }
+   ],
+   "why_now": "연말마다 오는 신년운세 시즌이다. 우리 레이더의 '연·월 운세'는 0.68로 평소 수준이어서 떡상이라고 보기는 어렵다. 그래도 정미년이 언제부터 시작되는지(입춘)를 설명하는 글이 나오고 있다.",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'정미년은 언제부터? 입춘 전후 띠별 표'. 1월까지는 병오년, 2월 입춘부터 정미년이라는 흐름을 한 장에 보여 준다."
+  },
+  {
+   "topic": "말년운·노후 운세(말년에 돈 걱정 없는 띠·출생연도)",
+   "market": "kr",
+   "where": "유튜브(운세 채널), 다음 콘텐츠",
+   "evidence": [
+    {
+     "title": "\"돈 많아도 말년에 무너집니다..\" 역술가가 말한 노후가 힘든 사람의 공통점 1위",
+     "url": "https://v.daum.net/v/9n46nXJ6eU",
+     "date": "2026-09-27"
+    },
+    {
+     "title": "나이 들수록 돈이 쌓이는 타고난 출생년도! #말년운 #재물운",
+     "url": "https://www.youtube.com/watch?v=5luLNirnNME",
+     "date": "2026-10-12"
+    }
+   ],
+   "why_now": "솔직히 웹 근거는 30일이 넘은 상시 인기 주제다. 지금 뜬다는 근거는 우리 레이더뿐이다(말년·노후 배수 1.78, 지난주 1.11, 대박 비율 40%).",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'말년에 마음 편한 띠 표'. 돈을 보장하는 말은 빼고 명리 근거로 '지킬 것'을 중심에 둔다."
+  },
+  {
+   "topic": "쌍둥이자리 유성우 12월 14일 밤 극대, 달빛이 없어 관측 조건이 좋음",
+   "market": "kr",
+   "where": "기사(과학·지역지), 천문 앱 뉴스",
+   "evidence": [
+    {
+     "title": "[비건뉴스] 쌍둥이자리 유성우 12월 14일 오후 11시 극대",
+     "url": "https://www.vegannews.co.kr/news/article.html?no=413385",
+     "date": "2026-11-30"
+    },
+    {
+     "title": "[제주교통복지신문] 쌍둥이자리 유성우 14일 밤 극대…ZHR 약 150개",
+     "url": "https://www.jejutwn.com/news/article.html?no=465035",
+     "date": "2026-11-29"
+    },
+    {
+     "title": "2026년도 주목할 천문현상(한국천문연구원)",
+     "url": "https://www.kasi.re.kr/kor/publication/post/newsMaterial/32192",
+     "date": ""
+    }
+   ],
+   "why_now": "이번 주에 예고 기사가 잇따라 나왔다. 12/14 극대가 2주 뒤이고 달빛이 없어 조건이 좋다.",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "'별똥별은 사실 모래알이 타는 것'. 우주 먼지가 대기에 들어와 타는 모습을 단면으로 20초 안에 보여 준다(12/12~14에 올림)."
+  },
+  {
+   "topic": "인기 릴스는 '완성품'보다 '만드는 과정'을 보여 주고, 동물 군무 릴스가 최고 조회",
+   "market": "kr",
+   "where": "인스타 릴스(인급동 분석 글)",
+   "evidence": [
+    {
+     "title": "떡 디저트, 수능 노래… 인기 릴스 240개로 읽는 트렌드 [2026년 10월 인급동 데이터]",
+     "url": "https://gogumafarm.kr/%EB%96%A1-%EB%94%94%EC%A0%80%ED%8A%B8-%EC%88%98%EB%8A%A5-%EB%85%B8%EB%9E%98-%EC%9D%B8%EA%B8%B0-%EB%A6%B4%EC%8A%A4-240%EA%B0%9C%EB%A1%9C-%EC%9D%BD%EB%8A%94-%ED%8A%B8%EB%A0%8C%EB%93%9C-2026/",
+     "date": "2026-11-19"
+    }
+   ],
+   "why_now": "11월 중순에 나온 10월 인기 릴스 분석이다. 떡 릴스 대부분이 만드는 과정을 보여 줬고, 골든리트리버 군무 릴스가 3,743만 회를 기록했다. 10월 데이터라는 점은 감안해야 한다.",
+   "fit": [
+    "insta_teardown",
+    "insta_danger"
+   ],
+   "idea": "뜯어보기를 '열면 무슨 일이 일어나는지 과정 순서대로' 보여 주는 구성으로 만든다(예: 핫팩을 뜯는 순간부터 따뜻해지기까지)."
+  },
+  {
+   "topic": "이번 주 심해 신종·새 발견 뉴스가 몰림(심해 연체동물 속 '드래곤볼' 세포 기관, 40년 동안 다른 종으로 오인된 인도 가시상어, 심해에서만 사는 첫 살파)",
+   "market": "us",
+   "where": "과학 뉴스(ScienceDaily·Mongabay·Phys.org)",
+   "evidence": [
+    {
+     "title": "Scientists discover a microscopic \"dragon ball\" inside a mysterious deep-sea creature",
+     "url": "https://www.sciencedaily.com/releases/2026/11/261128014301.htm",
+     "date": "2026-11-29"
+    },
+    {
+     "title": "New-to-science deep-sea shark species found in Indian Ocean",
+     "url": "https://news.mongabay.com/short-article/2026/11/new-to-science-deep-sea-shark-species-found-in-indian-ocean/",
+     "date": "2026-11-30"
+    },
+    {
+     "title": "Underwater robots reveal first salp species known to live exclusively in deep sea",
+     "url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html",
+     "date": "2026-11-24"
+    }
+   ],
+   "why_now": "11월 마지막 주에 심해 신종과 새 구조 발표가 연달아 나왔다. 과학 뉴스 사이트의 신종·심해 섹션 위쪽에 올라 있다.",
+   "fit": [
+    "insta_sci",
+    "insta_worker",
+    "nt_story"
+   ],
+   "idea": "sci는 '몸속에 세균 호텔을 지은 심해 벌레', worker는 '저전력 모드로 사는 심해 살파 사원'으로 만든다."
+  },
+  {
+   "topic": "붉은어깨검은새는 방울뱀을 한 번도 본 적 없어도 알아보고 공격하지 않음(새 연구)",
+   "market": "us",
+   "where": "과학 뉴스, 뉴스 요약 사이트",
+   "evidence": [
+    {
+     "title": "Blackbirds may recognize venomous snakes without ever encountering them",
+     "url": "https://www.sciencedaily.com/releases/2026/11/261126063328.htm",
+     "date": "2026-11-29"
+    },
+    {
+     "title": "Blackbirds can identify venomous snakes without prior exposure, study finds",
+     "url": "https://www.newsminimalist.com/articles/blackbirds-can-identify-venomous-snakes-without-prior-exposure-study-finds-93a2e2c8",
+     "date": "2026-11-29"
+    }
+   ],
+   "why_now": "며칠 전 발표된 연구라 여러 뉴스 요약 사이트에 퍼졌다.",
+   "fit": [
+    "insta_danger"
+   ],
+   "idea": "'이 새가 방울뱀만은 절대 안 때리는 진짜 이유'. 무서운 제목을 걸고, 답은 '배운 적 없는데 이미 알고 있다'로 연다."
+  },
+  {
+   "topic": "Geminids peak Dec 13–14 under a thin crescent moon",
+   "market": "us",
+   "where": "astronomy news sites (EarthSky, viewing guides)",
+   "evidence": [
+    {
+     "title": "Geminid meteor shower peaks December 13-14",
+     "url": "https://earthsky.org/astronomy-essentials/everything-you-need-to-know-geminid-meteor-shower/",
+     "date": "2026-11-28"
+    },
+    {
+     "title": "Geminids 2026 Under a Thin Moon: When and How to Watch the Year's Best",
+     "url": "https://cosmicherald.com/article/geminids-2026-thin-moon-viewing-guide-december-2026",
+     "date": "2026-12-01"
+    }
+   ],
+   "why_now": "2주 뒤가 극대이고 달이 약 18%만 밝아 조건이 좋다. 이번 주에 관측 가이드가 쏟아지고 있다.",
+   "fit": [
+    "nt_story",
+    "insta_sci"
+   ],
+   "idea": "Nine Tails what-if 'What if you stood where a Geminid burns up?'. 얼굴 없는 3D로 45~60초."
+  }
+ ],
+ "candidates": [
+  {
+   "line": "insta_sci",
+   "title_idea": "몸속에 '드래곤볼'을 품은 심해 벌레: 산소 거의 없는 진흙 속에서 사는 법",
+   "facts": [
+    {
+     "fact": "홍콩과기대(HKUST) 연구팀이 남중국해의 심해 연체동물 Chaetoderma shenloong(신룡 글리스텐웜) 세포 안에서 이전에 알려지지 않은 세포 기관을 발견했다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261128014301.htm"
+    },
+    {
+     "fact": "이 공 모양 구조는 지름이 약 10~15마이크로미터이고 20겹이 넘는 막으로 싸여 있으며, 하나에 황산화 세균이 수백~수천 마리 들어간다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261128014301.htm"
+    },
+    {
+     "fact": "연구팀은 이 구조를 라틴어로 '드라코스페라(dracosphera, 드래곤볼)'라고 이름 붙였고, 숙주 세포 하나에 평균 1,600마리가 넘는 공생 세균이 산다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261128014301.htm"
+    },
+    {
+     "fact": "이 동물은 산소가 거의 없고 황화수소가 많은 해저 퇴적물 속 수십 센티미터 깊이에 묻혀 살며, 길이는 150mm(약 6인치)를 넘기도 한다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261128014301.htm"
+    }
+   ],
+   "careful": "막이 산소를 조절한다는 설명은 연구팀도 '가설'이라고 했으니 단정하지 않는다. 생김새는 벌레 같아도 연체동물이라고 정확히 적는다."
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "이 새가 방울뱀만은 절대 안 때리는 진짜 이유",
+   "facts": [
+    {
+     "fact": "붉은어깨검은새는 이전에 마주친 경험이 없어도 위험한 뱀과 비교적 해롭지 않은 뱀을 구별할 수 있을지 모른다는 연구가 나왔다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261126063328.htm"
+    },
+    {
+     "fact": "오리건주립대 연구팀 실험에서 이 새들은 독 없는 고퍼뱀 모형은 자주 공격했지만 방울뱀 모형은 거의 직접 때리지 않았고, 연구는 학술지 Behavioral Ecology에 실렸다.",
+     "source_url": "https://www.newsminimalist.com/articles/blackbirds-can-identify-venomous-snakes-without-prior-exposure-study-finds-93a2e2c8"
+    }
+   ],
+   "careful": "기사도 'may(~일 수 있다)'라고 썼으니 '본능으로 안다'고 단정하지 않는다. 실물 뱀이 아니라 모형 실험이었다는 점을 밝힌다."
+  },
+  {
+   "line": "insta_worker",
+   "title_idea": "심해 직장인의 생존법: 저전력 모드로 출근하는 유리 살파 사원",
+   "facts": [
+    {
+     "fact": "Vitreosalpa gemini는 심해에서만 사는 것으로 알려진 첫 살파이며, 수심 280~2,200미터에서 관찰됐다.",
+     "source_url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html"
+    },
+    {
+     "fact": "이 살파는 천천히 헤엄치고, 얕은 바다 친척들보다 먹이 섭취율과 대사율이 낮으며, 유기물 부스러기와 원생동물을 먹는다.",
+     "source_url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html"
+    },
+    {
+     "fact": "연구자들은 20여 년 전 몬터레이만 깊은 바다에서 처음 보는 살파를 관찰했고, 현재 과학자들이 인정하는 살파는 50종이다.",
+     "source_url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html"
+    }
+   ],
+   "careful": "페이지를 직접 열지는 못했고 검색 결과 본문으로 확인했다. 올리기 전에 원문을 다시 확인할 것."
+  },
+  {
+   "line": "insta_teardown",
+   "title_idea": "핫팩을 반으로 갈라 보면: 흔들면 왜 뜨거워질까",
+   "facts": [
+    {
+     "fact": "핫팩의 원리는 철(Fe)이 산화하면서 열을 내는 반응이고, 주성분은 철 가루·활성탄·소금·수분이다.",
+     "source_url": "https://www.posri.re.kr/kor/bbs/bbs_view.do?mmcd=2402221501000305230&cate=2402141610210051297&sortby=&bbstype=&researchCode=&s_hash=&s_ato=&sd=&ed=&col=&sw=&page=&num=1146"
+    },
+    {
+     "fact": "포장을 뜯고 주무르거나 흔들면 철 가루가 산소와 만나 빨리 산화하고, 몇 분 안에 온도가 30℃에서 60℃까지 올라간다.",
+     "source_url": "https://www.posri.re.kr/kor/bbs/bbs_view.do?mmcd=2402221501000305230&cate=2402141610210051297&sortby=&bbstype=&researchCode=&s_hash=&s_ato=&sd=&ed=&col=&sw=&page=&num=1146"
+    },
+    {
+     "fact": "철가루가 공기 중 산소와 반응해 산화철로 바뀌면 질량이 늘어난다.",
+     "source_url": "https://sciencelove.com/2753"
+    }
+   ],
+   "careful": "출처는 오래된 해설 글이고, 겨울철에 늘 통하는 소재다(지금 뜨는 화제는 아님). 저온화상 같은 건강 경고는 이 출처에 없으니 넣으려면 따로 출처를 찾는다."
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "동짓날 띠별 덕담 표 | 12월 22일 · 45~96년생 전부",
+   "facts": [
+    {
+     "fact": "한국천문연구원 달력자료에 따르면 2026년 동지는 12월 22일 오전 5시 50분(한국 시각)이다.",
+     "source_url": "https://www.wikitree.co.kr/articles/1178730"
+    },
+    {
+     "fact": "크리스마스이브인 12월 24일에는 2026년 중 가장 큰 보름달을 볼 수 있다고 한국천문연구원이 발표했다.",
+     "source_url": "https://www.kasi.re.kr/kor/publication/post/newsMaterial/32192"
+    }
+   ],
+   "careful": "팥죽 효능 같은 건강 단정, 겁주기, 등급 말투는 넣지 않는다. 팥죽 보관 요령도 이 표의 주제가 아니니 뺀다."
+  },
+  {
+   "line": "nt_story",
+   "title_idea": "The 10-foot shark fishermen caught for 40 years — and nobody knew what it was",
+   "facts": [
+    {
+     "fact": "과학자들이 인도 남서부 앞바다 수심 350~450미터에 사는 심해 상어를 신종 '인도 가시상어(Echinorhinus roinee)'로 공식 기재했다.",
+     "source_url": "https://news.mongabay.com/short-article/2026/11/new-to-science-deep-sea-shark-species-found-in-indian-ocean/"
+    },
+    {
+     "fact": "이 상어는 40년 넘게 상업 어선에 혼획됐지만, 비슷하게 생긴 멸종위기종 대서양 가시상어(Echinorhinus brucus)로 잘못 알려져 왔다.",
+     "source_url": "https://news.mongabay.com/short-article/2026/11/new-to-science-deep-sea-shark-species-found-in-indian-ocean/"
+    },
+    {
+     "fact": "몸길이는 최대 3m(약 10ft)까지 자라고 몸이 가시 같은 피부 구조로 덮여 있으며, 대서양 친척보다 눈과 배지느러미가 더 크다.",
+     "source_url": "https://news.mongabay.com/short-article/2026/11/new-to-science-deep-sea-shark-species-found-in-indian-ocean/"
+    },
+    {
+     "fact": "이 상어는 주로 간에서 짜내는 스쿠알렌 오일(화장품·의약품 원료) 수요 때문에 잡혀 왔다.",
+     "source_url": "https://news.mongabay.com/short-article/2026/11/new-to-science-deep-sea-shark-species-found-in-indian-ocean/"
+    }
+   ],
+   "careful": "상어를 괴물로 과장하지 않는다. 요점은 '바다에 새로 생긴 상어가 아니라 우리가 이제야 알아봤다'는 것. 실존 연구자 발언을 지어내지 않는다."
+  }
+ ],
+ "note": "한국 쪽은 절기(동지 12/22)·유성우(12/14)·신년운세 시즌처럼 날짜가 정해진 화제가 중심이고, 말년운은 웹 근거가 30일을 넘어 상시 인기로 표시했다. 영어 쪽은 11월 마지막 주에 심해 신종 뉴스가 몰려서 바닥나 가는 insta_sci·insta_worker·nt_story 재고를 채우기 좋은 날이다."
+}
