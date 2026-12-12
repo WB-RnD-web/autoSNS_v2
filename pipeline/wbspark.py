@@ -29,7 +29,7 @@ API:
   (4~7초 클립 왕복 1.5~2.5초 실측). diarize 는 첫 요청만 약 30초 — 대조는 off 로.
 
 환경변수:
-  WBSPARK_BASE   기본 https://wangbyul.com/wbSpark
+  WBSPARK_BASE   게이트웨이 주소 — GitHub 시크릿(12/12부터 · 공개 레포라 코드·로그에 주소를 두지 않는다). 없으면 Spark 없이 간다(edge 목소리·검정 배경)
   WBSPARK_TOKEN  (선택) 있으면 Authorization: Bearer 로 전송
   WBSPARK_MODEL  (선택) 있으면 model 필드로 전송해 라우팅을 고정. 기본은 미전송.
 
@@ -40,7 +40,8 @@ import os
 import sys
 import time
 
-DEFAULT_BASE = "https://wangbyul.com/wbSpark"
+DEFAULT_BASE = ""          # ★12/12: 주소를 코드에 두지 않는다(공개 레포) — WBSPARK_BASE 시크릿으로만
+_WARNED = []
 
 
 def _requests():
@@ -52,7 +53,11 @@ def _requests():
 
 
 def _base() -> str:
-    return (os.environ.get("WBSPARK_BASE") or DEFAULT_BASE).rstrip("/")
+    b = (os.environ.get("WBSPARK_BASE") or DEFAULT_BASE).strip().rstrip("/")
+    if not b and not _WARNED:
+        _WARNED.append(1)
+        sys.stderr.write("[warn] WBSPARK_BASE 없음(GitHub 시크릿) — Spark 없이 간다(목소리 edge · 그림 없음)\n")
+    return b
 
 
 def _headers() -> dict:

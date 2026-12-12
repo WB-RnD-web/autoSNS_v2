@@ -40,7 +40,7 @@ import time
 import urllib.error
 import urllib.request
 
-DEFAULT_BASE = "https://wangbyul.com/wbSpark"
+DEFAULT_BASE = ""          # ★12/12: 주소는 WBSPARK_BASE 환경변수나 --base 로만(공개 레포)
 
 # 접미사가 붙지 않은 순수 그림 프롬프트. 프로브(wbspark-probe.yml — 2026-10-24 삭제) 테스트 A 와 같은 문장이라
 # 거기서 확인된 "이건 z-image 로 간다" 를 기준선으로 그대로 쓸 수 있다.
@@ -197,7 +197,7 @@ def main() -> int:
         description="wbSpark 라우팅 점검 — 'no text' 접미사가 모델을 바꾸는지 확인",
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default=os.environ.get("WBSPARK_BASE", DEFAULT_BASE),
-                    help=f"게이트웨이 주소 (기본 {DEFAULT_BASE})")
+                    help="게이트웨이 주소 (기본: 환경변수 WBSPARK_BASE)")
     ap.add_argument("--prompt", default=BASE_PROMPT, help="기준 그림 프롬프트")
     ap.add_argument("--suffix", default=suffix, help=f"검사할 접미사 (기본: {origin})")
     ap.add_argument("--timeout", type=int, default=300, help="건당 대기 상한 초 (기본 300)")
@@ -207,7 +207,10 @@ def main() -> int:
                     help="서버를 부르지 않고 무엇을 보낼지만 출력")
     args = ap.parse_args()
 
-    base = args.base.rstrip("/")
+    base = (args.base or "").rstrip("/")
+    if not base and not args.dry_run:          # dry-run 은 서버를 부르지 않으니 주소가 없어도 된다
+        raise SystemExit("WBSPARK_BASE 환경변수나 --base 로 게이트웨이 주소를 주세요.")
+    base = base or "(WBSPARK_BASE 없음)"
     plain_p = args.prompt
     suffixed_p = args.prompt + args.suffix
 

@@ -8,8 +8,7 @@
   - 스타일(아트 톤) = 프리셋에서  : 장르/주제에 맞게 선택(항상 다크 아님)
   - 제목 텍스트는 굽지 않음        : 후에 또렷한 폰트로 오버레이(안 깨짐)
 
-  wangbyul.com 은 내부 IP(10.10.100.1)로 풀려 사내망에서만 호출됨 → 이 랩은 로컬 실행 전용.
-  프로덕션(CI) 연결은 별도(게이트웨이 공개화 or 사내 러너 or 로컬 사전생성) 결정 필요.
+  게이트웨이 주소는 환경변수 WBSPARK_BASE 로 준다(공개 레포라 주소를 적지 않는다 · 12/12).
 
 .EXAMPLE
   # 장르만 주면 어울리는 스타일 자동 선택
@@ -34,7 +33,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$b = "https://wangbyul.com/wbSpark"
+$b = $env:WBSPARK_BASE
+if (-not $b) { throw "WBSPARK_BASE 환경변수에 게이트웨이 주소를 넣고 다시 실행하세요." }
 
 # ── 스타일 프리셋(아트 아이스테틱). 톤은 여기서, 내용은 Hook 에서. ──
 $PRESETS = @{

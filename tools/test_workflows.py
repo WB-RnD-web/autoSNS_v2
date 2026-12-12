@@ -207,6 +207,20 @@ for n, t in flows.items():
                 _miss.append(f"{n}: {f}")
 ck("uses: …@main 의 워크플로 · python/bash 로 부르는 파일이 전부 있다", not _miss, str(_miss))
 
+print("\n── 6. 집 장비(Spark) 주소는 시크릿으로만(공개 레포 · 12/12) ──")
+_sp = {n: [ln.split(" #")[0] for ln in t.splitlines() if "WBSPARK_BASE:" in ln] for n, t in flows.items()}
+_sp = {n: v for n, v in _sp.items() if v}
+ck("WBSPARK_BASE 를 쓰는 워크플로(쇼츠·라디오·깊이 보기)는 시크릿에서 받는다 · 주소 기본값을 적지 않는다(로그에 찍힌다)",
+   sorted(_sp) == ["fortune-lf27-run.yml", "shorts.yml", "wb-radio.yml"]
+   and all("secrets.WBSPARK_BASE" in ln and "http" not in ln and "'" not in ln for v in _sp.values() for ln in v), str(_sp))
+sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+import wbspark  # noqa: E402
+_os_env = os.environ.pop("WBSPARK_BASE", None)
+ck("코드에도 주소 기본값이 없다(wbspark.DEFAULT_BASE 빈칸 · 시크릿이 없으면 Spark 없이 간다)",
+   wbspark.DEFAULT_BASE == "" and wbspark._base() == "")
+if _os_env is not None:
+    os.environ["WBSPARK_BASE"] = _os_env
+
 print()
 if FAIL:
     print(f"❌ 실패 {FAIL}건")

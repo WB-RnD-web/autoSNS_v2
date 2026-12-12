@@ -39,7 +39,7 @@ jobs:
     env:
       TZ: Asia/Seoul
       PYTHONUTF8: "1"
-      WBSPARK_BASE: ${{ vars.WBSPARK_BASE || 'https://wangbyul.com/wbSpark' }}
+      WBSPARK_BASE: ${{ secrets.WBSPARK_BASE || vars.WBSPARK_BASE }}   # 집 장비 주소 — 시크릿(로그에 *** 로 가려진다 · 12/12)
       WBSPARK_TOKEN: ${{ secrets.WBSPARK_TOKEN }}
       RADIO_MODEL: ${{ vars.RADIO_MODEL || 'claude-opus-5-5' }}
       RADIO_VOICE: ${{ vars.RADIO_VOICE || 'F2' }}
