@@ -116,6 +116,21 @@ ck("60일: 표가 1~3위 셋·1위 점수(88~97)를 읽는다 · 셋 다 그날 
 _sb = FC.make_storyboard(dt.date(2026, 10, 31))
 ck("10/31 무인일(호랑이의 날): 1~3위 = 돼지(육합)·말·개(인오술 삼합)", sorted(FC.top_from_storyboard(_sb)[0]) == sorted(["돼지", "말", "개"]))
 ck("같은 날짜면 늘 같은 스토리보드", FC.make_storyboard(dt.date(2026, 11, 5)) == FC.make_storyboard(dt.date(2026, 11, 5)))
+import pulli_card as _P  # noqa: E402
+_ok_last, _ok_top = True, True
+for _k in range(40):
+    _d = dt.date(2026, 12, 14) + dt.timedelta(days=_k)
+    if FC.mode_of(_d) != "daily":
+        continue
+    _rows = FC.build_rows(FC.make_storyboard(_d))
+    _g = _P.ganzhi(_d)
+    _rels = {r["animal"]: _P.relation(_g["branch"], FC.ANIMALS.index(r["animal"]))[0] for r in _rows}
+    _ok_last &= _rels[_rows[-1]["animal"]] == "충"                  # 그날 일진과 충인 띠는 맨 아래(풀이형과 같다)
+    _ok_top &= _rels[_rows[0]["animal"]] == "육합"                   # 1위는 육합(풀이형 점수 순서)
+ck("12/12: 4~12위도 일진 근거 — 충인 띠는 12위 · 1위는 육합(같은 날 10:40 풀이형과 엇갈리지 않게)", _ok_last and _ok_top)
+_d = dt.date(2026, 12, 13)
+ck("12/12: 12/13 토끼띠(닭날과 충) — 아침 표도 12위(예전엔 7위 '반가운 연락')",
+   FC.build_rows({**FC.make_storyboard(_d)})[-1]["animal"] == "토끼")
 ck("화·토는 여전히 신년 시리즈가 자리를 가져간다(newyear_series.use_slot)",
    _NS.use_slot(FC.make_storyboard(dt.date(2026, 11, 3))) and not _NS.use_slot(FC.make_storyboard(dt.date(2026, 11, 4))))
 ck("파일 이름 = output/news/<날짜>_fortune_storyboard.json(shorts.yml 경로·ledger 키 그대로)",
