@@ -88,6 +88,35 @@ over = {k: round(0.3 + v + M.PAD + 3.0, 1) for k, v in lens.items() if not 15.0 
 ck("어림 영상 길이 15~21초(사용자 '15~20초 정도' · 목소리는 어림이라 1초 여유)", not over, over)
 ck("15초 상한을 20초로(늘리는 몫만 멈춘다)", M.TOTAL_CAP == 20.0)
 
+print("── 짧게 읽기(12/13~ · 12/12 사용자 고름: 1~3위만, 15초 안)")
+ck("12/13 부터 짧게 · 12/12 까지는 예전대로", R.is_short(D(2026, 12, 13)) and not R.is_short(D(2026, 12, 12)))
+d13 = D(2026, 12, 13)
+T13 = tables(d13)
+cs = R.narration(T13["fortune"]["scenes"][0], short=True)
+ck("12띠 표: 1~3위만 · 끝은 '내 띠는 표에서 찾아보세요' · 댓글 부탁 없음",
+   [int(x) for x in re.findall(r"(\d+)위 [가-힣]+띠", cs)] == [1, 2, 3] and cs.endswith(R.CARD_END_SHORT) and "댓글" not in cs, cs)
+ck("어림 길이 공식 = 실측(12/9 06:00 25초 · 12/8 12:00 나이 표 19초)에 맞춘 값",
+   abs(R.total_est(R.narration(tables(D(2026, 12, 9))["fortune"]["scenes"][0])) - 25) <= 2.5
+   and abs(R.total_est(R.narration(age_card.storyboard(D(2026, 12, 8), "fortune_theme")["scenes"][0])) - 19) <= 2.5)
+age13 = R.narration(age_card.storyboard(D(2026, 12, 14), "fortune_theme")["scenes"][0], short=True)
+ck("나이 표: 예는 60·70년생 둘", re.findall(r"(\d+)년생은 \d+세", age13) == ["60", "70"], age13)
+long_, none_ = {}, []
+for k in range(60):
+    dd = D(2026, 12, 13) + dt.timedelta(days=k)
+    for nm, sb in tables(dd).items():
+        sc = sb["scenes"][0]
+        nn = R.narration(sc, short=True)
+        if nn is None:
+            none_.append(nm)
+            nn = sc["narration"]                                  # 원래 내레이션으로 나간다
+        long_[nm] = max(long_.get(nm, 0), R.total_est(nn))
+ck("60일 표마다 어림 영상 길이 16초 안(목표 15.5 · 원래 내레이션으로 돌아간 칸 포함)", all(v <= 16.0 for v in long_.values()), long_)
+ck("12띠·띠 테마·성씨 표는 늘 1위부터 읽는다(원래 내레이션으로 돌아가는 건 겹복 문장이 긴 태어난 달 표 정도)",
+   not {"fortune", "surname"} & set(none_), sorted(set(none_)))
+sb13 = dict(T13["fortune"], date="2026-12-13")
+ck("for_storyboard: 12/13 표는 짧게 읽기", R.for_storyboard(sb13, now=dt.datetime(2026, 12, 12, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=9))))
+   == R.narration(T13["fortune"]["scenes"][0], short=True))
+
 print("── 붙는 곳")
 k9 = dt.timezone(dt.timedelta(hours=9))
 now = dt.datetime(2026, 12, 8, 20, 0, tzinfo=k9)

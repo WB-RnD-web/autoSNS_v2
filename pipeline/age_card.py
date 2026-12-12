@@ -7,6 +7,9 @@
 우리 방식(★나이를 해시로 지어내지 않는다 — 정책: 템플릿만 바꾼 대량 생산처럼 보이면 수익화 불가 · 10/9 정책 조사):
   내 태어난 해 천간에게 다가오는 해(2027~)의 천간이 무엇인지(십신), 또는 지지가 합인지로 '그 기운이 처음 드는 해'를 찾아
   그해 만 나이를 적는다. 테마마다 기준이 달라 표가 실제로 다르고, 근거는 설명란에 해마다 다 적는다.
+  ★12/12 고침: 천간만 보면 십신이 '나이 끝자리'로만 정해져(갑→갑이 늘 10년 뒤) 63~82년생 스무 칸이 전부 64세가 됐다
+  (12/12 비평 · 어르신 눈에 '엉터리'). 그해 지지 속 본기(지장간 본기 · 인=갑, 유=신 …)의 십신도 같이 본다 — 지지의 십신을 보는
+  명리 방식 그대로라 지어낸 값이 아니다. 삼합도 나이로만 정해져서 겹경사는 육합 해도 함께 본다.
   해는 입춘으로 바뀐다(birth_basis) — 양력 1월~2월 3일생은 앞 해 칸으로 보시라고 화면에 적는다.
 
     python pipeline/age_card.py show [--date …]
@@ -44,7 +47,7 @@ THEMES = [
      "hook": "a small traditional Korean wooden chest on a low table, warm lamp light, rice in a brass bowl, calm mood, no people"},
     {"id": "children", "l2": "자식 덕 보는 나이", "god": "식신", "word": "베풀고 돌려받는 기운(식신)",
      "hook": "cozy Korean living room at golden hour, family photos on a wooden shelf, warm tea on a low table, soft bokeh, no faces"},
-    {"id": "doublejoy", "l2": "겹경사 생기는 나이", "rel": ("삼합",), "word": "내 띠와 삼합인 해",
+    {"id": "doublejoy", "l2": "겹경사 생기는 나이", "rel": ("삼합", "육합"), "word": "내 띠와 삼합·육합인 해",
      "hook": "a sunny Korean countryside village in autumn, golden rice fields and a quiet hanok roof, warm mood, no people"},
     {"id": "honor", "l2": "체면이 서는 나이", "god": "정관", "word": "자리와 명예 기운(정관)",
      "hook": "an old pine tree on a quiet Korean mountain at dawn, soft mist, serene dignified mood, no people"},
@@ -55,6 +58,7 @@ THEMES = [
     {"id": "fresh", "l2": "새 일이 트이는 나이", "god": "편인", "word": "새로 배우고 시작하는 기운(편인)",
      "hook": "morning sunlight through a Korean hanok paper door, an open book on a low desk, calm fresh mood, no people"},
 ]
+BRANCH_MAIN = (9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8)   # 지지 본기 천간: 자계 축기 인갑 묘을 진무 사병 오정 미기 신경 유신 술무 해임
 EPOCH = dt.date(2026, 10, 11)       # 첫 편(띠 테마 쉬는 날) — 쉬는 날마다 테마 하나씩 돈다(20일에 한 바퀴)
 
 
@@ -70,10 +74,15 @@ def ganji(y: int) -> str:
     return STEMS[stem_of(y)] + "자축인묘진사오미신유술해"[branch_of(y)]
 
 
+def gods(born: int, year: int) -> tuple[str, str]:
+    """내 천간에게 (그해 천간의 십신, 그해 지지 본기의 십신)."""
+    return ten_god(stem_of(born), stem_of(year)), ten_god(stem_of(born), BRANCH_MAIN[branch_of(year)])
+
+
 def fits(th: dict, born: int, year: int) -> bool:
     rel, _ = relation(branch_of(born), branch_of(year))
     if "god" in th:
-        return ten_god(stem_of(born), stem_of(year)) == th["god"] and rel not in BAD_REL
+        return th["god"] in gods(born, year) and rel not in BAD_REL
     return rel in th["rel"]
 
 
@@ -106,10 +115,13 @@ def title(d: dt.date, th: dict) -> str:
 
 def description(d: dt.date, th: dict) -> str:
     rs = rows(th)
+    if "god" in th:
+        how = (f"이렇게 정했어요: 태어난 해의 기운에게 다가오는 해({FROM_YEAR}년부터)의 천간이나 지지에 {th['word']}이 "
+               "처음 드는 해를 찾아, 그해의 만 나이를 적었어요. 내 띠와 정면으로 부딪히는 해(충)는 건너뛰었어요.")
+    else:
+        how = f"이렇게 정했어요: 다가오는 해({FROM_YEAR}년부터) 가운데 처음 오는 {th['word']}를 찾아, 그해의 만 나이를 적었어요."
     lines = [f"출생연도로 보는 {th['l2']} — {YEARS[0] % 100}년생부터 {YEARS[-1] % 100}년생까지 한 장에 모았어요. "
-             "내 태어난 해를 찾아보세요 🙏", "",
-             f"이렇게 정했어요: 태어난 해의 기운에게 다가오는 해({FROM_YEAR}년부터)가 {th['word']}이 처음 드는 해를 찾아, "
-             "그해의 만 나이를 적었어요." + (" 내 띠와 정면으로 부딪히는 해(충)는 건너뛰었어요." if "god" in th else ""), ""]
+             "내 태어난 해를 찾아보세요 🙏", "", how, ""]
     lines += [f"· {r['born']}년생({r['ganji']}생 {r['animal']}띠) → {r['year']}년({r['year_ganji']}년) {r['age']}세" for r in rs]
     lines += ["", birth_basis.year_note(YEARS[0], YEARS[-1]), "",
               "※ 전통 명리의 십신·띠 관계를 재미로 정리한 풀이입니다.", "",

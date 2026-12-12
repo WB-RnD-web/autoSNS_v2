@@ -74,34 +74,41 @@ CAT_BASE = {"인성": 0.5, "비겁": 0.3, "식상": 0.2, "재성": 0.2, "관성"
 # hook = 배경 키비주얼(사람·글자 없음)
 THEMES = [
     {"id": "money", "card": "돈 들어오는 띠", "yt": "오늘 돈 들어오는 띠 순위", "cat": "재성", "w": 0.8, "bonus": 3.0,
+     "plain": "재물 기운이 내 띠로 들어오는 날을 봤어요",
      "why": "재물 기운 = 내 띠가 다스리는 오행(재성)",
      "hook": "warm golden morning light on a traditional Korean wooden table with a silk coin pouch and "
              "persimmons, soft bokeh, cozy and lucky mood, no people, no text"},
     {"id": "helper", "card": "귀인 만나는 띠", "yt": "오늘 귀인 만나는 띠 순위", "cat": "인성", "w": 1.3, "bonus": 2.0,
+     "plain": "오늘과 손잡는 띠, 나를 돕는 기운을 봤어요",
      "why": "귀인 = 일진과 합이 되는 띠 + 나를 돕는 오행(인성)",
      "hook": "a Korean hanok courtyard in warm autumn afternoon light, a wooden gate slightly open, fallen ginkgo "
              "leaves on stone steps, welcoming calm mood, no people"},
     {"id": "work", "card": "일 잘 풀리는 띠", "yt": "오늘 일 잘 풀리는 띠 순위", "cat": "관성", "w": 0.8, "bonus": 3.0,
+     "plain": "맡은 일을 다잡는 기운이 드는 날을 봤어요",
      "why": "일 = 나를 다잡는 오행(관성)이 들어오는 날",
      "hook": "neat Korean study desk with a brush, ink stone and an open notebook in soft morning light, "
              "calm focused mood, no people, no text"},
     {"id": "children", "card": "자식 덕 보는 띠", "yt": "오늘 자식 덕 보는 띠 순위", "cat": "식상", "w": 0.8, "bonus": 3.0,
+     "plain": "내 기운이 자식·손주로 이어지는 날을 봤어요",
      "why": "자식·손주 = 내 띠가 낳는 오행(식상)",
      "hook": "cozy Korean living room at golden hour, framed family photos on a wooden shelf, warm tea on a "
              "low table, soft bokeh, no faces, no text"},
     {"id": "body", "card": "몸이 가벼운 띠", "yt": "오늘 몸이 가벼운 띠 순위", "cat": "비겁", "w": 1.2, "bonus": 2.0,
+     "plain": "내 띠와 같은 기운이 드는 날을 봤어요",
      "why": "힘 = 내 띠와 같은 오행(비겁) · 충이 없는 날",
      "hook": "a quiet Korean mountain walking trail in early autumn morning, soft sunlight through trees, "
              "fresh and light mood, no people, no text"},
     {"id": "home", "card": "집안이 편한 띠", "yt": "오늘 집안이 편한 띠 순위", "cat": "인성", "w": 1.6, "bonus": 1.0,
+     "plain": "오늘과 손잡는 띠인지, 부딪히는 띠인지를 크게 봤어요",
      "why": "집안 = 일진과 합·충(관계)을 가장 크게 본다",
      "hook": "warm Korean home kitchen in the evening with a pot of stew and rice bowls on the table, soft "
              "lamp light, peaceful family mood, no people, no text"},
 ]
 
 # 칸 한 줄(9자 이내) — 관계가 있으면 관계, 없으면 십신
-LINE_REL = {"육합": "{d}날과 육합", "삼합": "{g} 삼합", "같은 띠": "같은 띠의 날", "충": "{d}날과 충",
-            "원진": "원진·말 아끼기", "형": "형·천천히", "해": "해·한 박자 쉬기", "파": "파·다시 확인"}
+# ★12/12: 충·원진·육합·삼합만 쉬운 조언과 짝지어 쓴다(02 규칙). 형·해·파와 '사유축' 같은 삼합 이름은 화면에 안 쓴다(12/12 비평).
+LINE_REL = {"육합": "육합·손발 척척", "삼합": "삼합·힘 합치기", "같은 띠": "같은 띠의 날", "충": "충·큰일은 천천히",
+            "원진": "원진·말 아끼기", "형": "서두르지 않기", "해": "한 박자 쉬기", "파": "약속 다시 확인"}
 LINE_CAT = {"인성": "도움 받는 날", "비겁": "기운이 같은 날", "식상": "베푸는 날", "재성": "재물 기운 날",
             "관성": "맡은 일 꼼꼼히"}
 # 풀이(화면·내레이션) — {d} = 일진 띠(조사 붙음)
@@ -109,6 +116,11 @@ SAY_REL = {"육합": "{dw} 육합, 손발이 맞는 짝이에요", "삼합": "{g
            "같은 띠": "오늘과 같은 띠, 기운이 겹치는 날이에요", "충": "{dw} 정면으로 부딪히는 충, 큰 결정은 내일로 미루세요",
            "원진": "{dw} 원진, 말 한마디를 아끼세요", "형": "{dw} 형, 서두르지 않는 게 좋아요",
            "해": "{dw} 해, 한 박자 쉬어 가세요", "파": "{dw} 파, 약속은 다시 확인하세요"}
+# 화면·목소리용(쉬운 말) — 형·해·파·삼합 이름 없이. 설명란은 위 SAY_REL(근거 그대로)
+SAY_REL_PLAIN = {"육합": "{dw} 육합, 손발이 맞는 짝이에요", "삼합": "{dw} 삼합, 한 팀이 되는 날이에요",
+                 "같은 띠": "오늘과 같은 띠, 기운이 겹치는 날이에요", "충": "{dw} 충, 큰 결정은 내일로 미루세요",
+                 "원진": "{dw} 원진, 말 한마디를 아끼세요", "형": "서두르지 않는 게 좋아요",
+                 "해": "한 박자 쉬어 가세요", "파": "약속은 다시 확인하세요"}
 CAT_WORD = {"인성": "돕는 기운", "비겁": "같은 기운", "식상": "자식·베풂 기운", "재성": "재물 기운", "관성": "일 기운"}
 SAY_CAT = {"인성": "나를 돕는 기운이 들어오는 날이에요", "비겁": "같은 기운이라 힘이 나는 날이에요",
            "식상": "내 기운이 밖으로 나가요, 베풀수록 좋은 날이에요", "재성": "내 띠가 다스리는 기운, 재물 기운이에요",
@@ -220,12 +232,12 @@ def build_rows(d: dt.date, th: dict | None = None) -> list[dict]:
     return rows
 
 
-def reason(r: dict, g: dict, th: dict | None = None) -> str:
-    """한 띠의 이유. 테마 십신이 겹치면 '…에 재물 기운까지' 를 붙인다."""
+def reason(r: dict, g: dict, th: dict | None = None, plain: bool = False) -> str:
+    """한 띠의 이유. 테마 십신이 겹치면 '…에 재물 기운까지' 를 붙인다. plain = 화면·목소리용 쉬운 말."""
     dw = josa(g["animal"], "과", "와")
     if not r["rel"]:
         return SAY_CAT[r["cat"]]
-    base = SAY_REL[r["rel"]].format(dw=dw, g=r["group"])
+    base = (SAY_REL_PLAIN if plain else SAY_REL)[r["rel"]].format(dw=dw, g=r["group"])
     if th and r["cat"] == th["cat"] and REL[r["rel"]][0] > 0:
         base = base.split(",")[0] + f"에 {CAT_WORD[r['cat']]}까지 겹쳤어요"
     return base
@@ -239,19 +251,22 @@ def cat_note(rows: list[dict], g: dict, th: dict) -> tuple[str, str]:
     if not cs:
         return (f"<b>{word}</b> · 오늘은 직접 닿는 띠가 없어 합·충으로 갈렸어요",
                 f"{word}이 직접 닿는 띠는 없어서, 오늘은 합과 충으로 순위가 갈렸어요")
-    shown = " · ".join(f"{r['animal']}띠 {r['rank']}위" + (f"({r['rel']})" if REL[r["rel"]][0] < 0 else "") for r in cs)
+    # ★12/12: '쥐띠 6위(파)'처럼 돕는다면서 어려운 말을 붙이면 자기모순으로 읽힌다(12/12 비평) — 화면엔 순위만, 이유는 쉬운 말로
+    shown = " · ".join(f"{r['animal']}띠 {r['rank']}위" for r in cs)
     names = "·".join(r["animal"] for r in cs)
     say = f"{josa(word, '은', '는')} {names}띠에 들어와요"
     neg = [r for r in cs if REL[r["rel"]][0] < 0]
     if neg:
         r = max(neg, key=lambda x: x["rank"])
         say = (f"{josa(word, '은', '는')} {names}띠에 들어오는데, {r['animal']}띠는 "
-               f"{josa(g['animal'], '과', '와')} {r['rel']}이라 {r['rank']}위예요")
+               f"오늘 {g['animal']}날과 부딪혀서 {r['rank']}위예요")
     return f"<b>{word}</b> · {shown}", say
 
 
 def short(r: dict, g: dict) -> str:
-    """내레이션용 짧은 이유: '호랑이와 육합' · '재물 기운'."""
+    """내레이션용 짧은 이유: '호랑이와 육합' · '재물 기운'. 형·해·파는 쉬운 말로('호랑이날과 엇갈림')."""
+    if r["rel"] in ("형", "해", "파"):
+        return f"{g['animal']}날과 엇갈림"
     return f"{josa(g['animal'], '과', '와')} {r['rel']}" if r["rel"] else CAT_WORD[r["cat"]]
 
 
@@ -261,16 +276,17 @@ def explain(d: dt.date) -> dict:
     rows = build_rows(d, th)
     a, z = rows[0], rows[-1]
     note, note_say = cat_note(rows, g, th)
-    items = [f"오늘은 <b>{g['name']}일</b>({g['hanja']}日) — {EL_WORD[g['el']]} 기운의 {g['animal']}날",
-             f"<b>1위 {a['animal']}띠</b> · {reason(a, g, th)}",
+    # ★12/12: 한자(辛酉日)·'일진'·형해파·오행 이름은 화면·목소리에서 뺀다(12/12 비평 — 02 규칙 '명리 용어는 설명란에만')
+    items = [f"오늘은 <b>{g['animal']}날</b> — {EL_WORD[g['el']]} 기운의 날",
+             f"<b>1위 {a['animal']}띠</b> · {reason(a, g, th, plain=True)}",
              note,
-             f"<b>12위 {z['animal']}띠</b> · {reason(z, g, th)}"]
+             f"<b>12위 {z['animal']}띠</b> · {reason(z, g, th, plain=True)}"]
     # ★짧게(12초 안팎) — 12띠 이유를 다 읽으면 40초가 넘는다. 전부는 화면·설명란에 있다.
+    # ★12/12: '내 띠 풀이는 설명란에 있어요'는 뺐다 — 피드 시청자(97%)는 설명란을 거의 안 연다(12/12 비평)
     zs = short(z, g)
-    say = (f"왜 이런 순위일까요? 오늘은 {g['name']}일, {g['animal']}날이에요. "
-           f"1위 {a['animal']}띠는 {short(a, g)}, 12위 {z['animal']}띠는 {josa(zs, '이에요', '예요')}. "
-           f"내 띠 풀이는 설명란에 있어요.")
-    return {"items": items, "narration": say, "why": th["why"]}
+    say = (f"왜 이런 순위일까요? 오늘은 {g['animal']}날이에요. "
+           f"1위 {a['animal']}띠는 {short(a, g)}, 12위 {z['animal']}띠는 {josa(zs, '이에요', '예요')}.")
+    return {"items": items, "narration": say, "why": th["why"], "verdict": th["plain"]}
 
 
 def title(d: dt.date, th: dict | None = None) -> str:
@@ -313,8 +329,8 @@ def pulli_storyboard(d: dt.date) -> dict:
     th, g = theme_for(d), ganzhi(d)
     rows = build_rows(d, th)
     ex = explain(d)
-    pill = f"{d.month}월 {d.day}일 {WEEKDAY[d.weekday()]}요일 · {g['name']}일"
-    say1 = (f"{d.month}월 {d.day}일 {g['name']}일, {th['card']} 순위입니다. "
+    pill = f"{d.month}월 {d.day}일 {WEEKDAY[d.weekday()]}요일 · {g['animal']}날"
+    say1 = (f"{d.month}월 {d.day}일 {g['animal']}날, {th['card']} 순위입니다. "
             f"1위 {rows[0]['animal']}띠, 2위 {rows[1]['animal']}띠, 3위 {rows[2]['animal']}띠.")
     t = title(d, th)
     card_rows = [{k: r[k] for k in ("rank", "animal", "years", "score", "line")} for r in rows]
@@ -325,8 +341,8 @@ def pulli_storyboard(d: dt.date) -> dict:
         "scenes": [
             {"type": "card", "pill": pill, "title": th["card"], "rows": card_rows, "basis": birth_basis.SCREEN_DDI,
              "brand": BRAND, "narration": say1},
-            {"type": "news", "layout": "bullets", "pill": f"{g['name']}일 풀이", "title": ["왜 이 순위일까?"],
-             "items": ex["items"], "verdict": ex["why"], "foot": "전통 일진 풀이 · 재미로 보는 운세예요",
+            {"type": "news", "layout": "bullets", "pill": f"{g['animal']}날 풀이", "title": ["왜 이 순위일까?"],
+             "items": ex["items"], "verdict": ex["verdict"], "foot": "오늘 날과 띠의 관계로 본 풀이 · 재미로 보는 운세예요",
              "brand": BRAND, "narration": ex["narration"]},
         ],
         "platforms": {"youtube": {"title": f"{t} #shorts", "description": description(d)}},

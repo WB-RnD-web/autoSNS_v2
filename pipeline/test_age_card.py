@@ -46,11 +46,21 @@ for th in A.THEMES:
     ok &= all(A.fits(th, r["born"], r["year"]) and not any(A.fits(th, r["born"], y) for y in range(A.FROM_YEAR, r["year"]))
               for r in rs)                                   # 그 기운이 '처음' 드는 해
     if "god" in th:
-        ok &= all(ten_god(A.stem_of(r["born"]), A.stem_of(r["year"])) == th["god"]
+        ok &= all(th["god"] in (ten_god(A.stem_of(r["born"]), A.stem_of(r["year"])),
+                                ten_god(A.stem_of(r["born"]), A.BRANCH_MAIN[A.branch_of(r["year"])]))
                   and relation(A.branch_of(r["born"]), A.branch_of(r["year"]))[0] != "충" for r in rs)
     else:
         ok &= all(relation(A.branch_of(r["born"]), A.branch_of(r["year"]))[0] in th["rel"] for r in rs)
     ck(f"{th['id']}: 36칸 · 해마다 규칙대로 · 처음 드는 해", ok)
+import itertools  # noqa: E402
+for th in A.THEMES:
+    ages = [r["age"] for r in A.rows(th)]
+    run = max(len(list(g)) for _, g in itertools.groupby(ages))
+    ck(f"{th['id']}: 같은 나이 도배 없음(값 10개 이상 · 같은 값 연달아 5칸 이하 · 12/12 '64세 스무 칸' 사고)",
+       len(set(ages)) >= 10 and run <= 5, (len(set(ages)), run))
+ck("손 계산: 1963 계묘생 큰돈(편재 = 정) → 2027 정미년 64세 · 1967 정미생(편재 = 신) → 2029 기유년(유 본기 신) 62세",
+   {r["born"]: r["age"] for r in A.rows(next(t for t in A.THEMES if t["id"] == "bigmoney"))}.get(1963) == 64
+   and {r["born"]: (r["year"], r["age"]) for r in A.rows(next(t for t in A.THEMES if t["id"] == "bigmoney"))}.get(1967) == (2029, 62))
 ck("손 계산: 1960 경자생 큰돈(편재 = 갑) → 2034 갑인년 74세",
    next(r for r in A.rows(next(t for t in A.THEMES if t["id"] == "bigmoney")) if r["born"] == 1960)["age"] == 74)
 ck("손 계산: 1960 경자생 노후 편안(자축 육합) → 2033 계축년 73세",

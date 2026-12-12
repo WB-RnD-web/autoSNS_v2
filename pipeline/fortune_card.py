@@ -10,8 +10,8 @@
   FORTUNE_CARD=ab 면 예전처럼 CARD_START 부터 짝수 날 = 표, 홀수 날 = 기존 형식. FORTUNE_CARD=0 이면 끈다.
   루틴 판단이 아니라 스토리보드 날짜로 정한다.
   ★2026-10-27부터 화·토(12/8부터 화·금·토) 06:13 은 '2027 신년운세 시리즈'(newyear_series.py)가 먼저 쓴다(run_pipeline 순서).
-데이터: 루틴 스토리보드에는 1~3위만 있다 → 그대로 쓰고, 4~12위·점수·한 줄은 날짜 해시로 정한다
-  (같은 날짜면 늘 같은 표). 재미로 보는 운세라는 고지는 설명란에 넣는다.
+데이터: 루틴 스토리보드에는 1~3위만 있다 → 그대로 쓰고, 4~12위는 그날 일진과의 합·충(풀이형 표와 같은 계산 · 12/12부터),
+  점수 간격·한 줄은 날짜 해시로 정한다(같은 날짜면 늘 같은 표). 재미로 보는 운세라는 고지는 설명란에 넣는다.
 
   ★2026-10-31부터 스토리보드도 코드가 쓴다(make — 1~3위 = 일진과 육합·삼합). 루틴은 실행 스위치만.
 
@@ -122,13 +122,36 @@ def scope_of(sb: dict) -> str:
     return "오늘"
 
 
+def base_day(sb: dict, d: dt.date) -> dt.date:
+    """순위의 기준 날 — 오늘은 그날, 이번 주는 그 주 월요일, 이번 달은 1일(make_storyboard 의 top3 와 같은 날)."""
+    scope = scope_of(sb)
+    return d - dt.timedelta(days=d.weekday()) if scope == "이번 주" else (d.replace(day=1) if scope == "이번 달" else d)
+
+
+def day_order(d: dt.date, animals: list[str]) -> list[str]:
+    """4~12위 — 풀이형 표(pulli_card)와 같은 계산: 그날 일진의 띠와 합·충 + 들어오는 기운(테마 가산점 없이).
+    ★12/12 고침: 예전엔 날짜 해시로 섞어서, 같은 날 10:40 풀이형이 '닭날과 충 · 12위'라 한 토끼띠가 아침엔 7위 '반가운 연락'이었다
+    (12/12 비평 — 두 편을 다 보는 단골은 '엉터리'로 느낀다). 이제 충인 띠는 아침에도 맨 아래다."""
+    import pulli_card as P
+    g = P.ganzhi(d)
+
+    def key(a: str):
+        b = ANIMALS.index(a)
+        rel, _ = P.relation(g["branch"], b)
+        return (-(P.REL[rel][0] + P.CAT_BASE[P.sipsin(g["el"], b)]), P.REL[rel][1], (b - g["branch"]) % 12)
+    return sorted(animals, key=key)
+
+
 def build_rows(sb: dict, key=None) -> list[dict]:
     """key: 해시 씨앗(기본 = 스토리보드 날짜). 주간 롱폼(weekly_fortune)은 '2026-W41' 같은 주 번호를 준다
     — 같은 방식으로 뽑되 월요일 하루 표와 똑같아지지 않게."""
     d = sb_date(sb) or dt.date.today()
     k = d if key is None else key
     top, s1 = top_from_storyboard(sb)
-    rest = sorted((a for a in ANIMALS if a not in top), key=lambda a: _h(k, "order", a))
+    if key is None or isinstance(key, dt.date):      # 날짜 씨앗 = 매일 표(주간 롱폼은 '2026-W41' 같은 글자 씨앗 → 아래 해시)
+        rest = day_order(base_day(sb, key or d), [a for a in ANIMALS if a not in top])
+    else:
+        rest = sorted((a for a in ANIMALS if a not in top), key=lambda a: _h(k, "order", a))
     order = top + rest
     score = max(80, min(99, s1 or 90 + _h(k, "s1") % 8))
     rows, used = [], {"top": set(), "mid": set(), "low": set()}
@@ -180,7 +203,8 @@ def meta(sb: dict) -> dict:
 # 왜: 운세 루틴이 매일 18KB 프롬프트로 7장면 대본·번역을 썼지만, 영상은 위 build_spec(1~3위 띠·1위 점수만 읽는다)·
 #   newyear_series(화·토)가 만들고 대본 본문은 버려졌다 — 루틴이 구독 주간 한도만 썼다. 이제 다른 표처럼 코드가 쓰고
 #   루틴은 실행 스위치만 한다(theme_card make 와 같은 꼴).
-# 1~3위: 그날 일진의 띠와 육합 1 + 삼합 2(풀이형 표·등급표와 같은 계산 → 같은 날 표끼리 말이 엇갈리지 않는다), 순서·점수는 날짜 해시.
+# 1~3위: 그날 일진의 띠와 육합 1 + 삼합 2(풀이형 표·등급표와 같은 계산 → 같은 날 표끼리 말이 엇갈리지 않는다).
+# 순서는 12/12부터 풀이형과 같은 점수(육합 먼저 · day_order), 점수는 날짜 해시.
 # 주간(월요일)·월간(1일)은 예전 루틴처럼 notes 의 MODE 로만 드러난다(scope_of) — 기준 날은 그 주 월요일·그달 1일의 일진.
 ANIMAL_EN = ["rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"]
 BG_SHOTS = [   # 키비주얼·커버 배경(cover_short.build_bg) — 날마다 구도를 바꾼다(같은 구도 연달아 금지 · 예전 루틴 규칙)
@@ -207,7 +231,8 @@ def top3(d: dt.date) -> list[tuple[str, str]]:
     b = g["branch"]
     mates = [(x, "육합") for p in P.YUKHAP if b in p for x in p if x != b]
     mates += [(x, f"{nm} 삼합") for grp, nm in P.SAMHAP if b in grp for x in grp if x != b]
-    mates.sort(key=lambda m: _h(d, "top", m[0]))
+    order = day_order(d, [ANIMALS[x] for x, _ in mates])     # ★12/12: 해시 대신 풀이형과 같은 순서(육합이 1위) — 같은 날 1위가 엇갈리지 않게
+    mates.sort(key=lambda m: order.index(ANIMALS[m[0]]))
     day = f"{g['name']}({g['hanja']})일 {g['animal']}의 날"
     return [(ANIMALS[x], f"{day}과 {rel}") for x, rel in mates[:3]]
 

@@ -85,7 +85,8 @@ print("── 화면(HTML)")
 sizes = {k: M.intro_sizes(v) for k, v in st.items()}
 ck("큰 글자 90px 이상 · 짧은 1위(띠·달·성씨)는 150px 이상 · 머리말 56px 이상(어르신 눈높이)",
    all(b >= 90 and h >= 56 for b, h in sizes.values())
-   and all(sizes[k][0] >= 150 for k in ("fortune", "pulli", "name:pm", "name:surname")), sizes)
+   and all(sizes[k][0] >= (150 if len(st[k]["big"]) <= 4 else 120) for k in ("fortune", "pulli", "name:pm", "name:surname")), sizes)
+# ↑ 12/12: 아침 표 1위가 해시 대신 육합 띠가 되면서 12/9 1위가 '원숭이띠!'(5자)가 됐다 — 5자(호랑이·원숭이)는 120px 이상
 ck("긴 글은 도장을 위로 올리고 두 줄까지(띠별로 드리는 / 한마디)", M.intro_layout(st["bless"])[3]
    and len(M.intro_layout(st["bless"])[0]) == 2 and not M.intro_layout(st["fortune"])[3])
 sc = dict(theme_card.storyboard(d)["scenes"][0], start=0.0, clip=9.0)
