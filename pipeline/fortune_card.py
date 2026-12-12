@@ -148,8 +148,8 @@ def build_rows(sb: dict, key=None) -> list[dict]:
     d = sb_date(sb) or dt.date.today()
     k = d if key is None else key
     top, s1 = top_from_storyboard(sb)
-    if key is None:
-        rest = day_order(base_day(sb, d), [a for a in ANIMALS if a not in top])
+    if key is None or isinstance(key, dt.date):      # 날짜 씨앗 = 매일 표(주간 롱폼은 '2026-W41' 같은 글자 씨앗 → 아래 해시)
+        rest = day_order(base_day(sb, key or d), [a for a in ANIMALS if a not in top])
     else:
         rest = sorted((a for a in ANIMALS if a not in top), key=lambda a: _h(k, "order", a))
     order = top + rest
