@@ -54,7 +54,7 @@ jobs:
     timeout-minutes: 170
     env:
       TZ: Asia/Seoul
-      WBSPARK_BASE: ${{ vars.WBSPARK_BASE || 'https://wangbyul.com/wbSpark' }}
+      WBSPARK_BASE: ${{ secrets.WBSPARK_BASE || vars.WBSPARK_BASE }}   # 집 장비 주소 — 시크릿(로그에 *** 로 가려진다 · 12/12)
       WBSPARK_TOKEN: ${{ secrets.WBSPARK_TOKEN }}
       LF27_VOICE: ${{ vars.LF27_VOICE || 'F2' }}
       LF27_TEMPO: ${{ vars.LF27_TEMPO || '0.92' }}

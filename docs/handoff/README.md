@@ -42,7 +42,7 @@
 - 구독자는 어르신이 대부분이다. 55세 이상이 약 72%이고, 휴대폰으로 본다. 자세한 건 `knowledge/01`에 있다.
 - 대본은 대부분 코드가 만든다(`pipeline/*_card.py`, 날짜로 정해진다).
   - Claude API가 쓰는 것: 라디오 밤 편 대본, 롱폼 대본, 채우기, 분석.
-- 목소리, 그림, 영상은 **Spark(집 장비) 게이트웨이**가 만든다. 워크플로 env는 `WBSPARK_BASE`다.
+- 목소리, 그림, 영상은 **Spark(집 장비) 게이트웨이**가 만든다. 주소는 시크릿 `WBSPARK_BASE`(12/12부터 · 예전엔 워크플로 기본값으로 적혀 있어 공개 로그에 찍혔다). 시크릿이 비면 Spark 없이 간다(edge 목소리·검정 배경 · 라디오는 실패).
   - Spark가 꺼지면 표 쇼츠는 edge-tts 목소리와 검정 배경으로라도 나간다.
   - 라디오 밤 편은 Spark 목소리가 있어야 해서, Spark가 꺼진 날은 실패한다.
 
@@ -142,7 +142,7 @@
 | `PULSE_MODEL`, `SCOUT_MODEL` 등 | — | 분석 모델 |
 | `PRESENTER`(0), `SOCIAL_CROSSPOST_TOPICS`(none), `INSTA_PUBLISH`(1), `INSTA_THREADS`(1), `MEOW_SLOTS`, `TALES_PUBLISH` | 지금 값 | 접은 것들의 흔적. 함부로 바꾸지 않는다 |
 
-시크릿(이름만): `ANTHROPIC_API_KEY`, `GH_PAT`, `YT_CLIENT_SECRET_JSON`, `YT_TOKEN_JSON`(왕별이), `YT_TOKEN_JSON_NOVEL`, `YT_TOKEN_JSON_FORCESSL`, `YT_TOKEN_JSON_GUMIHO`, `YT_TOKEN_JSON_MEOW`, `SHORTS_BGM_KEY`, `IG_*`, `THREADS_*`, `CLOUDINARY_*`, `NVIDIA_API_KEY`, `FREESOUND_API_KEY`, `ASMR_PLAYLIST`
+시크릿(이름만): `ANTHROPIC_API_KEY`, `GH_PAT`, `YT_CLIENT_SECRET_JSON`, `YT_TOKEN_JSON`(왕별이), `YT_TOKEN_JSON_NOVEL`, `YT_TOKEN_JSON_FORCESSL`, `YT_TOKEN_JSON_GUMIHO`, `YT_TOKEN_JSON_MEOW`, `SHORTS_BGM_KEY`, `IG_*`, `THREADS_*`, `CLOUDINARY_*`, `NVIDIA_API_KEY`, `FREESOUND_API_KEY`, `ASMR_PLAYLIST`, `WBSPARK_BASE`(Spark 게이트웨이 주소 · 12/12부터 시크릿 — 공개 레포라 워크플로·코드·로그에 주소를 두지 않는다)
 - `GH_PAT`: routine/* push와 인스타 토큰 갱신에 쓴다. `GITHUB_TOKEN`으로 push하면 다음 워크플로가 안 깨어난다.
 - `SHORTS_BGM_KEY`: 배경음 `*.enc`를 푸는 열쇠다. 열쇠 파일 원본은 사용자 PC에만 있다.
 
@@ -226,6 +226,7 @@ python tools/runway.py                                    # 재고
 | 12/6 정리(사용자 PC) | 시험용 실행 기록 14건 · 옛 브랜치 66개(채우기 17 · 시험 3 · 머지된 작업 46) 지움 → 브랜치는 `main`·`routine/*`·`data/*`·세션 브랜치만 |
 | 12/6 PR ⑦ | 안 쓰는 워크플로 13개 지움(인스타·고양이·구미호·옛 맥박 루틴·주간 롱폼·미아 복구) · 판정 PR 봇 첫 시험(dry: `nt-relaunch-3d` 접기 · 0.08달러 · 9분) |
 | 12/6 PR ② | 끝인사 끄기 A/B(12/16~12/29) 날짜표 · 맥박이 실험 기간(start~end)만 세고 조회 비율(med48_ratio)도 냄 · 밤 라디오 빗소리 직전 구독 한마디 |
+| 12/12 PR ② | Spark 주소를 시크릿 `WBSPARK_BASE`로(워크플로 3개의 주소 기본값 · 코드 기본값 · 썸네일 랩의 내부 IP 줄 지움). 옛 커밋 기록에는 남아 있다(강제 push 금지라 못 지움) |
 | 12/12 PR | 표 쇼츠 품질 고침(비평가 3명 토론 뒤 사용자가 고름 · 07-12절): ① 읽어 주기는 살리되 12/13부터 1~3위만 + "내 띠는 표에서 찾아보세요"(어림 13~15초 · `readout.SHORT_FROM`) — 12/8~12/12 읽어 주기는 실제 24~28초 · 첫 48시간 조회 약 0.4배 ② 나이 표 "64세 스무 칸" 고침(그해 지지 본기의 십신도 봄 · `age_card.gods`) ③ 06시 표 4~12위·1~3위 순서를 해시 대신 풀이형과 같은 일진 계산으로(같은 날 10:40과 충인 띠가 엇갈리지 않게) ④ 풀이형 화면·목소리에서 형·해·파·인성·한자 날짜·삼합 이름·"설명란에 있어요" 뺌 |
 | 12/7 PR | 표 읽어 주기(`pipeline/readout.py` · 12/8~): 표 이름 한 줄 → 표를 위에서부터 읽기, 15~20초(사용자 "여유 있게 15~20초 정도 · 말하기") · `TOTAL_CAP` 20 · `intro-stamp` 판정은 자동으로 끄지 않고 보고만(읽어 주기가 같은 주에 들어옴) |
 | 12/6 PR ⑪ | 표 쇼츠 길이 '15초 안이면 된다, 여유 있게'(사용자 · 10초로 줄이는 안 대신): 도장이 덮은 1.25초만큼 표를 더 보여 주고 '내일 1위' 끝인사는 빠르게 읽지 않고 글자를 0.6초 더 둔다(2.5~3.2초) · 늘리는 몫은 끝인사까지 15초에서 멈춤(`motion_short.TOTAL_CAP`·`table_min_total`) · 쇼츠 길이 유효 조회수 결과(07-11절 · PR #221) |
