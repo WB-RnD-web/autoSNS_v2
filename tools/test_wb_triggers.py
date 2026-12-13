@@ -159,6 +159,21 @@ ck("…대기 줄이 안 빠지면 하루치 채우기는 멈추고 다음 깨�
    "CU_STOP=1" in _po and "다른 실행이 먼저 넣었다" in _po)
 ck("…기다리는 만큼 시간 넉넉히(60분+)", int(re.search(r"timeout-minutes: (\d+)", wf).group(1)) >= 60)
 
+# ── ★12/13 표 줄이기: 풀이형·말년 지혜는 12/16 공개분부터 만들지 않는다 ──
+_calls = []
+_orig_run = T._run
+T._run = lambda args: (_calls.append(args), "x")[1]
+try:
+    _r16 = [T.make(w, "2026-12-16") for w in ("pulli", "wisdom")]
+    _r20 = T.make("pulli", "2027-01-20")
+finally:
+    T._run = _orig_run
+ck("★12/13 표 줄이기: 풀이형·말년 지혜는 12/16부터 파일 없음(스크립트를 아예 안 부른다)",
+   all(r["FILE"] == "" for r in _r16 + [_r20]) and not _calls)
+ck("…12/15까지는 그대로(배경음 A/B 기간) · 06:00·12:00·내 것 찾기는 멈춤 목록에 없다",
+   all(T.STOP_FROM[w] == T.dt.date(2026, 12, 16) for w in ("pulli", "wisdom"))
+   and not {"fortune", "theme", "name_year", "name_am", "name_surname", "name_pm"} & set(T.STOP_FROM))
+
 # ── lf27-api.yml ──
 lw = read(".github/workflows/lf27-api.yml")
 ck("롱폼: 옛 루틴 시각(월·수·토 01:07 UTC)", '"7 1 * * 1,3,6"' in lw)

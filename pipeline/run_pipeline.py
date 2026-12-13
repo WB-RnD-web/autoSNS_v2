@@ -35,6 +35,7 @@ import newyear_card
 import newyear_series
 import name_card
 import wisdom_card
+import upload_gate
 import news_card
 import ledger as ledgermod
 import ai_news
@@ -539,6 +540,27 @@ def ai_precheck(sb_path, sb, args, led, res) -> bool:
     return True
 
 
+def gate_check(sb: dict, spec: dict, video: str | None) -> list[str]:
+    """기계 검사(upload_gate) — 걸린 것 목록(비면 통과). 표 쇼츠가 아니면 []. 검사가 깨지면 경고만 하고 []."""
+    try:
+        if not upload_gate.applies(sb, spec):
+            return []
+        found = upload_gate.problems(sb, spec)
+        try:
+            sec = motion_short.probe_dur(video) if video else None
+        except Exception:  # noqa: BLE001 — 길이를 못 재면 길이만 건너뛴다
+            sec = None
+        lp = upload_gate.length_problem(sb, spec, sec)
+        if lp:
+            found.append(lp)
+        print("   🔎 기계 검사: " + ("통과" if not found else f"{len(found)}개 걸림")
+              + (f" · {sec:.1f}초" if sec else ""))
+        return found
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning title=기계 검사 건너뜀(검사 오류 — 막지 않는다)::{type(e).__name__}: {str(e)[:200]}")
+        return []
+
+
 def process(sb_path, args, led):
     res = {"storyboard": os.path.basename(sb_path), "video": None,
            "uploaded": None, "social": None, "skipped": False, "error": None}
@@ -638,6 +660,17 @@ def process(sb_path, args, led):
     except Exception as e:  # noqa: BLE001
         res["error"] = f"render: {e}"
         return res
+    # ★2026-12-13 기계 검사(upload_gate.py) — 표 쇼츠는 올리기 전에 금지어·숫자·말 맞음(목소리↔표·날짜·같은 날 06:00 표)·
+    #   길이를 본다. 걸리면 안 올리고 이 편은 실패(빨간 X · 이유는 ::error). --no-upload 면 알리기만 한다.
+    #   검사 자체가 깨지면 막지 않는다(경고만) — 검사 버그로 업로드가 멈추면 안 된다.
+    gate = gate_check(sb, spec, res["video"])
+    if gate:
+        res["gate"] = gate
+        if not args.no_upload:
+            print(f"::error title=기계 검사에 걸려 안 올림::{' / '.join(gate)[:900]}")
+            res["error"] = "gate: " + " / ".join(gate)
+            return res
+        print(f"::warning title=기계 검사(업로드 안 하는 실행이라 알리기만)::{' / '.join(gate)[:900]}")
     if is_ai:
         try:
             sec = motion_short.probe_dur(res["video"])

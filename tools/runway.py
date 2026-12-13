@@ -87,9 +87,16 @@ def wangbyul(today: dt.date) -> list[dict]:
              "open", refill="없음 — 날짜 순환(theme_card · age_card)"),
         _row(ch, "wb_name", f"'내 것 찾기' 표(name_card · 하루 한 칸 {len(nm.ROTATION)}일 순환)", "open",
              refill="없음 — 날짜 순환"),
-        _row(ch, "wb_pulli", f"10:40 풀이형 표(pulli_card · 일진 · 테마 {len(pu.THEMES)}개 순환)", "open",
-             refill="없음 — 날짜 순환", note=f"덕담표(blessing_card)는 {pu.BLESS_TO:%m/%d} 로 끝"),
     ]
+    stop = _mod("wb_trigger").STOP_FROM                    # ★12/13 표 줄이기 — 멈춘 칸(그날부터 '꺼짐' · 바닥 경고 없음)
+    p_stop = stop.get("pulli")
+    p_off = bool(p_stop and p_stop <= today)
+    out.append(_row(ch, "wb_pulli", f"10:40 풀이형 표(pulli_card · 일진 · 테마 {len(pu.THEMES)}개 순환)",
+                    "off" if p_off else "open",
+                    ended=f"{p_stop:%m/%d}부터 멈춤(12/13 표 줄이기 · 자리는 새 꼴 시험에)" if p_off else "",
+                    refill="없음 — 날짜 순환(되살리기: tools/wb_trigger.py STOP_FROM 에서 지움)",
+                    note=(f"{p_stop:%m/%d}부터 멈춤(12/13 표 줄이기) · " if p_stop and not p_off else "")
+                    + f"덕담표(blessing_card)는 {pu.BLESS_TO:%m/%d} 로 끝"))
     g_last = gh.last_day()
     out.append(_row(ch, "wb_gunghap", f"띠 궁합표(화·금 18:13 · {len(gh.THEMES)}편 시리즈)",
                     "off" if GUNGHAP_STOPPED else "catalog", g_last,
@@ -112,9 +119,14 @@ def wangbyul(today: dt.date) -> list[dict]:
                     refill="pipeline/longform_2027_more.json 에 이어 가는 편(E17~ · from · 월·수·금) → catalog --write",
                     note="이어 가는 편이 없으면 끝난 뒤 왕별이 롱폼 0편(주간 롱폼은 11/02 부터 꺼짐)"))
     wi = _mod("wisdom_card")
+    w_stop = stop.get("wisdom")
+    w_off = bool(w_stop and w_stop <= today)
     out.append(_row(ch, "wb_wisdom", f"17:40 말년 지혜 표 2주 시험(wisdom_card · {len(wi.TRIAL)}편 + 특별한 날 "
                     f"{len(wi.EPISODES) - len(wi.TRIAL)}편 · 운세 표에 더해)",
-                    "trial", wi.last_day(), _count(today, wi.last_day(), wi.is_post_day), judge=wi.JUDGE,
+                    "off" if w_off else "trial", wi.last_day(), _count(today, wi.last_day(), wi.is_post_day),
+                    judge=None if w_off else wi.JUDGE,
+                    ended=f"{w_stop:%m/%d}부터 멈춤(12/13 표 줄이기)" if w_off else "",
+                    note=f"{w_stop:%m/%d}부터 멈춤(12/13 표 줄이기)" if w_stop and not w_off else "",
                     refill="pipeline/wisdom_card.py EPISODES 끝에 date 를 단 편 — 판정(pulse_experiments 'wisdom-trial')이 '계속'일 때만"))
     w_last = wf.last_day()
     out.append(_row(ch, "wb_weekly_lf", "주간 띠별 운세 롱폼(일 08:00)", "end" if w_last else "open", w_last,

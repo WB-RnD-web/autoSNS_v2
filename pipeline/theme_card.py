@@ -141,9 +141,34 @@ def kst_today() -> dt.date:
     return dt.datetime.now(KST).date()
 
 
+def morning_order(d: dt.date) -> list[str]:
+    """그날 06:00 표(fortune_card)의 1위→12위 띠. 월요일 '이번 주'·1일 '이번 달'도 그 표 그대로."""
+    import fortune_card
+    return [r["animal"] for r in fortune_card.build_rows({"date": d.isoformat(), "topic": "fortune", "scenes": []})]
+
+
+def agree(order: list[str], d: dt.date) -> list[str]:
+    """★2026-12-13 같은 날 06:00 표와 엇갈리지 않게 고친 순서.
+    12/17 '집안이 편한 띠' 1위가 그날 06:00 표 12위(부딪히는 띠)였다 — 30일 중 12일이 이렇게 엇갈렸다(기계 검사가 찾음).
+    규칙: 06:00 표 끝 3띠(10~12위)는 테마 1~3위(좋은 말)에 두지 않고, 06:00 표 1~3위는 테마 9~12위(조심 말)에 두지 않는다.
+    걸린 띠만 가운데(4~8위)의 가장 앞 띠와 바꾼다 — 나머지 순서는 그대로(테마마다 다른 표)."""
+    m = morning_order(d)
+    good, bad = set(m[:3]), set(m[-3:])
+    o = list(order)
+    for i in range(3):
+        if o[i] in bad:
+            j = next(j for j in range(3, 8) if o[j] not in bad)
+            o[i], o[j] = o[j], o[i]
+    for i in range(8, 12):
+        if o[i] in good:
+            j = next(j for j in range(3, 8) if o[j] not in good)
+            o[i], o[j] = o[j], o[i]
+    return o
+
+
 def build_rows(d: dt.date, th: dict) -> list[dict]:
     k = f"{d.isoformat()}|{th['id']}"
-    order = sorted(ANIMALS, key=lambda a: _h(k, "order", a))
+    order = agree(sorted(ANIMALS, key=lambda a: _h(k, "order", a)), d)
     score = 90 + _h(k, "s1") % 9                  # 1위 90~98점
     rows, i = [], 0
     for tier, n in TIERS:
