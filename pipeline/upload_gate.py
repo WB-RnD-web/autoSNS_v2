@@ -14,6 +14,7 @@
      나이 표는 나이가 그럴듯하게(40~110세 · 이미 지난 나이 X · 같은 나이 도배 X).
   ③ 말 맞음 — 목소리가 읽는 'N위 ○○'가 표와 같게 · 화면 날짜·도장 날짜가 그 편 날짜와 같게 ·
      같은 날 06:00 표와 테마 표가 엇갈리지 않게(06:00 끝 3띠는 테마 1~3위 X · 06:00 1~3위는 테마 9~12위 X).
+     (12/13 말투) 말로 읽는 순위('일등은 소띠예요' · '김씨 분들 좋겠어요')도 표와 같게 · 목소리에 AI 말투(번역투 · 기호) X.
   ④ 길이 — MIN_SEC 미만(목소리가 빠졌다)이나 MAX_SEC 초과(사용자 '15~20초' — 넘으면 늘어진다).
 
 막는 법: run_pipeline.process 가 렌더 뒤·업로드 전에 부른다. 걸리면 ::error 로 이유를 남기고 그 편은 실패(빨간 X).
@@ -40,6 +41,13 @@ EXTRA_BANNED = (
 GRADE_RE = re.compile(r"(?<![가-힣A-Za-z])[SABCDF]{1,3}\s?급|에스급|씨급")          # 영어 등급
 HANJA_DAY_RE = re.compile(r"[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥][日月年]")   # 한자 날짜(辛酉日)
 SKIP_KEYS = ("prompt", "image", "bg", "path", "file", "url", "color", "font", "accent", "hook", "seed", "voice")
+
+# 목소리 AI 말투(12/13 사용자 "AI 말투… 전부 탈락" · 07 14절 공부) — 번역투 · AI 상투어 · 글에만 쓰는 기호.
+#   talk.py 대본과 표 내레이션에 이게 들어가면 막는다(우리가 만든 말이라 걸리면 코드를 고친다).
+VOICE_AI = ("에 대해", "에 대한", "를 통해", "을 통해", "에 있어", "되어지", "되어져", "결론적으로", "요약하면",
+            "주목할 만", "시사하는", "—", "→", "·", "*")
+ORD = {"일": 1, "이": 2, "삼": 3}
+_ORD_RE = re.compile(r"(일|이|삼)등")
 
 # ── ④ 길이 ────────────────────────────────────────────────
 MIN_SEC = 8.0
@@ -185,6 +193,56 @@ def voice_problems(sc: dict) -> list[str]:
         for lab, age in re.findall(r"(\d{2}년생)은 (\d+세)", n):
             if by.get(lab) != age:
                 out.append(f"목소리 '{lab}은 {age}' ≠ 표 '{lab} {by.get(lab)}'")
+    return out + spoken_problems(sc) + [f"목소리 AI 말투 '{w}'" for w in VOICE_AI if w in n]
+
+
+def _spoken_ranks(sc: dict, clause: str) -> list[int]:
+    """말 한 토막에 나온 표 칸의 순위들 — 띠('소띠') · 해 끝자리('52년생') · 음력 끝자리('17일') · 성씨 · 달."""
+    if sc.get("type") == "card":
+        return [r.get("rank") for r in sc.get("rows") or [] if r.get("animal") and f"{r['animal']}띠" in clause]
+    cells = [c for c in sc.get("cells") or [] if _rank(c.get("small"))]
+    bigs = [str(c.get("big") or "") for c in cells]
+    out = []
+    if bigs and all(b.endswith("년생") for b in bigs):
+        by = {re.sub(r"\D", "", b)[-1:]: _rank(c.get("small")) for b, c in zip(bigs, cells)}
+        out += [by.get(x) for x in re.findall(r"(?<!\d)\d(\d)년생", clause)]
+    elif cells and all(str(c.get("note") or "").startswith("끝자리") for c in cells):
+        by = {}
+        for c in cells:
+            m = re.match(r"끝자리 (\d)", str(c.get("note") or ""))
+            if m:
+                by[m.group(1)] = _rank(c.get("small"))
+        out += [by.get(x[-1]) for x in re.findall(r"(?<!\d)(\d{1,2})일", clause)]
+    else:
+        for b, c in zip(bigs, cells):
+            if b and re.search(rf"(?<![가-힣0-9]){re.escape(b)}", clause):
+                out.append(_rank(c.get("small")))
+    return [r for r in out if r is not None] + [0 for r in out if r is None]
+
+
+def spoken_problems(sc: dict) -> list[str]:
+    """말로 읽는 순위(12/14~ talk.py — '일등은 소띠', '김씨 분들 좋겠어요')가 표와 맞나.
+    '일등·이등·삼등'이 붙은 토막은 그 순위여야 하고, 순위 말이 없는 토막에 나온 칸은 1~3위여야 한다
+    (12띠 운세는 조언을 붙이는 12위 띠도 된다). 'N위 ○○' 토막은 위의 숫자 검사가 본다."""
+    t, n = sc.get("type"), str(sc.get("narration") or "")
+    if t == "card":
+        ranks = [r.get("rank") for r in sc.get("rows") or [] if r.get("rank")]
+        free = {1, 2, 3} | ({max(ranks)} if ranks else set())
+    elif t == "grid" and any(_rank(c.get("small")) for c in sc.get("cells") or []):
+        free = {1, 2, 3}
+    else:
+        return []
+    out = []
+    for sent in re.split(r"[.!?]", n):
+        for clause in sent.split(","):
+            if re.search(r"\d+위", clause):
+                continue
+            m = _ORD_RE.search(clause)
+            for r in _spoken_ranks(sc, clause):
+                if m and r != ORD[m.group(1)]:
+                    out.append(f"목소리 '{clause.strip()}' — 표에선 {r or '없는'}위")
+                elif not m and r not in free:
+                    out.append(f"목소리 '{clause.strip()}' — 표에선 {r or '없는'}위(1~3위만 말한다)")
     return out
 
 
