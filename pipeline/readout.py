@@ -173,6 +173,11 @@ def for_storyboard(sb: dict, spec: dict | None = None, now: dt.datetime | None =
     d = outro.day_for(sb, now)
     if d is None or not is_on(d):
         return None
+    import talk  # 12/14~ 친근하고 나긋한 말투(talk.py) — 대본이 길이 안에 안 들면 아래 '짧게 읽기'
+    if talk.is_on(d):
+        r = talk.speak({"topic": topic, "slot": sb.get("slot") or spec.get("slot")}, scenes[0], d)
+        if r:
+            return r[0]
     return narration(scenes[0], is_short(d))
 
 

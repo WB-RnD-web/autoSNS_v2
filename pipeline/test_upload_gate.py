@@ -40,8 +40,10 @@ for i in range(60):
             blocked.append((d.isoformat(), k, ps[:2]))
 ck("12/14~2/11 표 전부(06:00·12:00 테마/나이·내 것 찾기 다섯 칸·풀이형 12/15까지) 통과", not blocked, blocked[:4])
 sp = G.day_specs(D(2026, 12, 17))
-ck("미리 보기에 읽어 주기·도장·끝인사가 붙은 꼴로 본다(실제 렌더 직전과 같게)",
-   sp["fortune"].get("_intro") and sp["fortune"].get("_outro") and "1위 " in sp["fortune"]["scenes"][0]["narration"])
+_fc0 = sorted(sp["fortune"]["scenes"][0]["rows"], key=lambda r: r["rank"])[0]["animal"]
+ck("미리 보기에 읽어 주기·도장·끝인사가 붙은 꼴로 본다(실제 렌더 직전과 같게 · 12/14~ 말투 대본)",
+   sp["fortune"].get("_intro") and sp["fortune"].get("_outro") and f"{_fc0}띠" in sp["fortune"]["scenes"][0]["narration"]
+   and "순위입니다" not in sp["fortune"]["scenes"][0]["narration"], sp["fortune"]["scenes"][0]["narration"])
 ck("풀이형은 12/16부터 미리 보기에서 빠진다(표 줄이기)", "pulli" in G.day_specs(D(2026, 12, 15))
    and "pulli" not in G.day_specs(D(2026, 12, 16)))
 
@@ -77,12 +79,15 @@ ck("점수가 아래로 갈수록 올라감", any("점수" in p for p in broken(
 ck("칸 순위 빠짐(성씨 표)", any("빠짐없이" in p for p in broken(grid, lambda s: s["scenes"][0]["cells"][0].update(small="99위"))))
 
 print("── ③ 말 맞음")
+# (12/14~ 목소리는 talk.py 말투 — 'N위 ○○' 꼴은 짧게 읽기로 돌아갈 때만 나온다. 그 꼴을 직접 넣어 본다)
 ck("목소리 '1위 ○○띠' ≠ 표", any("목소리" in p for p in broken(fc, lambda s: s["scenes"][0].update(
-    narration=s["scenes"][0]["narration"].replace(f"1위 {s['scenes'][0]['rows'][0]['animal']}띠",
-                                                  f"1위 {s['scenes'][0]['rows'][11]['animal']}띠")))))
+    narration=f"오늘 띠별 운세예요. 1위 {sorted(s['scenes'][0]['rows'], key=lambda r: r['rank'])[11]['animal']}띠."))))
 ck("목소리 '1위 ○씨' ≠ 표(내 것 찾기)", any("목소리" in p for p in broken(grid, lambda s: s["scenes"][0].update(
-    narration=s["scenes"][0]["narration"].replace("1위 ", "1위 " + [c["big"] for c in s["scenes"][0]["cells"]
-                                                                    if c["small"] == "2위"][0] + ", 0위 ", 1)))))
+    narration="성씨 순위예요. 1위 " + [c["big"] for c in s["scenes"][0]["cells"] if c["small"] == "2위"][0] + "."))))
+ck("목소리 '일등은 ○○띠'(말투) ≠ 표", any("표에선" in p for p in broken(fc, lambda s: s["scenes"][0].update(
+    narration=f"오늘 일등은 {sorted(s['scenes'][0]['rows'], key=lambda r: r['rank'])[6]['animal']}띠예요."))))
+ck("목소리 AI 말투(번역투)", any("AI 말투" in p for p in broken(fc, lambda s: s["scenes"][0].update(
+    narration="오늘 운세에 대해 알려 드려요."))))
 ck("목소리 '60년생은 ○세' ≠ 표", any("목소리" in p for p in broken(age, lambda s: s["scenes"][0].update(narration="60년생은 101세예요."))))
 ck("화면 날짜 ≠ 이 편 날짜", any("화면 날짜" in p for p in broken(fc, lambda s: s["scenes"][0].update(pill="12월 18일 금요일"))))
 ck("도장 날짜 ≠ 이 편 날짜(늦게 돈 실행)", any("도장 날짜" in p for p in broken(fc, lambda s: s["_intro"].update(date="2026-12-18"))))
