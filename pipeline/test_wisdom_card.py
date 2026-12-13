@@ -171,7 +171,7 @@ e = exs.get("wisdom-trial")
 ck("실험 달력: wisdom-trial 11/17~12/02 · 판정 = wisdom_card.JUDGE · (내가 정함) · 0.5배 미만이면 접는다 · 운세 표와 비교",
    e and e["start"] == "2026-11-17" and e["judge"] == W.JUDGE.isoformat() and e["formats"][0] == "wisdom"
    and "daily" in e["formats"] and "(내가 정함)" in e["criterion"] and "0.5배 미만" in e["criterion"] and e["owner"] == "pulse"
-   and e["status"] == "scheduled", e)
+   and (e["status"] == "scheduled" or (e["status"] == "stopped" and "표 줄이기" in e.get("stopped", ""))), e)  # 12/13 표 줄이기로 닫음
 
 print("── make·path(트리거가 치는 명령 그대로)")
 import wb_trigger as T  # noqa: E402

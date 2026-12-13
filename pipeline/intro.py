@@ -116,7 +116,9 @@ def for_storyboard(sb: dict, spec: dict | None = None, now: dt.datetime | None =
     d = outro.day_for(sb, now)
     if d is None or not is_on(d):
         return None
-    return stamp(spec or sb, d)
+    # ★2026-12-13 도장 날짜 줄 = 표 날짜(스토리보드). 켤지는 그대로 day_for 로 정한다. 늦게 돈 실행(자정 넘김)에서 도장만
+    #   오늘 날짜라 한 화면에 날짜가 둘이었다(기계 검사 upload_gate 가 찾음).
+    return stamp(spec or sb, outro.sb_date(sb) or d)
 
 
 def with_prefix(narration: str) -> str:
