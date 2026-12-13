@@ -46,6 +46,14 @@ ck("끝없음: 매일 운세·띠 테마·내 것 찾기·풀이형·골라보�
    all(by[k]["limit"] == "open" and by[k]["last"] is None and by[k]["days_left"] is None
        for k in ("wb_daily", "wb_theme", "wb_name", "wb_pulli", "insta_pick")))
 
+_cut = {r["id"]: r for r in RW.collect(dt.date(2026, 12, 16))}
+ck("★12/13 표 줄이기: 12/16부터 풀이형·말년 지혜는 '꺼짐'(멈춤 이유 · 바닥 경고 없음) · 그 전날은 그대로 + 멈춤 예고",
+   all(_cut[k]["limit"] == "off" and "멈춤" in _cut[k]["ended"] and _cut[k]["days_left"] is None
+       for k in ("wb_pulli", "wb_wisdom"))
+   and all(_cut[k]["limit"] == "open" for k in ("wb_daily", "wb_theme", "wb_name"))
+   and {r["id"]: r for r in RW.collect(dt.date(2026, 12, 15))}["wb_pulli"]["limit"] == "open"
+   and "멈춤" in {r["id"]: r for r in RW.collect(dt.date(2026, 12, 15))}["wb_pulli"]["note"])
+
 print("── 각 모듈 편성 함수와 같은 날짜(다시 계산하지 않는다) ──")
 import gunghap_card as G  # noqa: E402
 import longform_2027 as L  # noqa: E402

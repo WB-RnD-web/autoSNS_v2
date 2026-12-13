@@ -158,7 +158,9 @@ check("10/7 끈 루틴(정치·국장·미장·AI·ASMR·수면 소리·드라�
                                    "asmr", "korea_sounds", "drama", "insta")))
 check("지금 도는 운세·구미호는 끈 목록에 없다",
       not any(t in M.RETIRED for t in ("fortune", "fortune_name", "fortune_theme", "fortune_tier", "fortune_gunghap",
-                                       "fortune_newyear", "fortune_pulli", "wisdom", "tales", "tales_rules")))
+                                       "fortune_newyear", "tales", "tales_rules")))
+check("★12/13 표 줄이기: 풀이형·말년 지혜는 끈 목록에 있다(12/16부터 안 만든다 — 리듬이 남아 '누락'으로 뜨지 않게)",
+      all(t in M.RETIRED and "표 줄이기" in M.RETIRED[t] for t in ("fortune_pulli", "wisdom")))
 check("11/18 거짓 경보 정리: 인스타 골라보기(11/06 끔)·맥박 루틴(11/13 pulse-api 로)은 끈 목록에 있다",
       "insta_pick" in M.RETIRED and "pulse" in M.RETIRED)
 _oc = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows",

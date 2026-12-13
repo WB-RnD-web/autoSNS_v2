@@ -52,6 +52,13 @@ SPECS = {
 # 공개 시각(KST) — 예전 cron 시각 그대로. wb-triggers.yml 의 cron 은 이보다 LEAD_H 시간 먼저다(테스트가 맞춰 본다).
 SLOT_KST = {"fortune": "06:00", "name_year": "07:40", "name_am": "09:40", "pulli": "10:40", "theme": "12:00",
             "name_surname": "13:40", "name_pm": "15:40", "wisdom": "17:40"}
+# ★2026-12-13 표 줄이기(사용자 "둘 다 해. 표 줄이기랑 기계 검사부터") — 이 날(공개일)부터 이 칸은 만들지 않는다.
+#   풀이형(10:40): 11/16~12/11 첫 48시간 중앙값 1,863 — 매일 나가는 칸 중 가장 낮고, 가장 길고(24초), 명리 말·같은 날 순위 어긋남이 나온 칸.
+#   말년 지혜(17:40, 특별한 날만): 1,242 — 가장 낮다. 시험(wisdom-trial)은 판정 없이 남아 있었다.
+#   12/16 부터인 까닭: 배경음 A/B(shorts-bgm)가 12/15 까지 날짜로 켜고 끈다 — 그 안에서 편수를 바꾸지 않는다.
+#   되살리기: 여기서 지우면 다음 깨우기부터 다시 만든다. 빈 10:40 자리는 '새 꼴' 시험(세 번 멈추며 만들기)에 쓴다.
+STOP_FROM = {"pulli": dt.date(2026, 12, 16), "wisdom": dt.date(2026, 12, 16)}
+
 LEAD_H = 12              # 11/16~11/18 실측 지연 최대 약 10시간 — 그보다 넉넉히
 CATCHUP_H = 24           # ★12/3 깨어날 때마다 앞으로 이만큼 안에 공개될 편을 전부 만든다(각 편이 하루에 한 번씩 들어간다)
 
@@ -128,6 +135,9 @@ def _run(args: list[str]) -> str:
 def make(which: str, day: str, publish_at: dt.datetime | None = None) -> dict:
     """스토리보드를 만들고 {BRANCH, FILE, MSG, WHO} — 그날 차례가 아니면 FILE=''. publish_at 이 있으면 파일에 적는다."""
     branch, who, script, base_slot, msg = SPECS[which]
+    if which in STOP_FROM and dt.date.fromisoformat(day) >= STOP_FROM[which]:
+        print(f"{which} {day}: {STOP_FROM[which]:%m/%d}부터 멈춘 칸(표 줄이기) — 만들지 않는다")
+        return {"BRANCH": branch, "FILE": "", "MSG": "", "WHO": who}
     slot = None
     extra: list[str] = []
     if base_slot:
