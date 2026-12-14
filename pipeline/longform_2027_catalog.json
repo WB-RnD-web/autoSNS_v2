@@ -11013,8 +11013,8 @@
     "조심할 달에 잡힌 여행은 미뤄야 하나요?",
     "부부 띠가 달라 좋은 달이 다르면 어떻게 고를까요?"
    ],
-   "next": null,
-   "next_title": null,
+   "next": "E29",
+   "next_title": "2027년 말띠 재물과 일 깊이 보기 | 손발 맞는 짝과 함께 · 반안살 기운 살리는 법 · 출생연도별 풀이",
    "from": "2026-12-08",
    "publish_kst": "2027-01-04 20:00",
    "chapters": [
@@ -11676,6 +11676,4806 @@
        "good_line": "체면이 서는 해",
        "caution": "체면 지출",
        "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "2000년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E29",
+   "publish": "2027-01-06",
+   "weekday": "수",
+   "kind": "single",
+   "group": "인오술",
+   "animals": [
+    "말"
+   ],
+   "sinsal": "반안살",
+   "samjae": "",
+   "title": "2027년 말띠 재물과 일 깊이 보기 | 손발 맞는 짝과 함께 · 반안살 기운 살리는 법 · 출생연도별 풀이",
+   "search": "2027년 말띠 재물과 일 깊이 보기",
+   "thumb": {
+    "big": "2027 말띠",
+    "sub": "재물과 일",
+    "pill": "여름 달력 챙기기"
+   },
+   "angle": "E06(말띠 총운 고루)·E03(반안살 묶음 총론)·E18(내년 삼재 준비)과 달리 '재물과 일'만 깊게 본다. 정미년과 육합(손발이 맞는 짝)이라 혼자보다 함께하는 일과 사람 사이에서 돈이 도는 결로 푼다. 미(未) 흙은 내가 베푸는 기운(재물을 낳음)이라 솜씨와 일로 버는 해이고, 정(丁) 불은 나와 같은 기운이라 함께 나눌 몫을 미리 정해 두는 셈법을 다룬다. 재물 좋은 달은 7·8·9월로 여름부터 초가을에 몰려 있고, 아낄 달은 12·5·6월이다. 반안살은 일터와 집안에서 자리를 다지는 쪽으로 잇는다. '반드시 들어온다' 같은 말이나 투자 이야기 없이 살림과 일만 다룬다.",
+   "qa_seeds": [
+    "말띠는 올해 마음 맞는 사람과 동업을 해도 괜찮을까요?",
+    "재물운이 좋다는데 큰돈 쓸 일은 언제로 잡으면 좋을까요?",
+    "연말에는 왜 지갑을 닫으라고 하나요?",
+    "은퇴했는데 일을 다시 시작해도 될까요?"
+   ],
+   "next": "E30",
+   "next_title": "2027년 닭띠 맡은 일 깊이 보기 | 일 나누고 쉬어 가는 법 · 월살 잘 넘기는 법 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-06 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "money",
+     "title": "육합의 해, 말띠 재물이 도는 결"
+    },
+    {
+     "id": "c02",
+     "layout": "card",
+     "topic": "work",
+     "title": "손발 맞는 짝과 함께하는 일"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "share",
+     "title": "나와 같은 기운이 겹칠 때 — 나눌 몫 미리 정하기"
+    },
+    {
+     "id": "c04",
+     "layout": "table",
+     "table": "months1",
+     "title": "좋은 달·조심할 달"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "calendar",
+     "title": "재물 달력 — 여름부터 초가을, 그리고 아낄 달"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "sinsal",
+     "title": "반안살 기운 살리는 법 — 일터와 집안의 자리 다지기"
+    },
+    {
+     "id": "c07",
+     "layout": "table",
+     "table": "people12",
+     "title": "함께 일하면 힘이 되는 띠·말 아낄 띠"
+    },
+    {
+     "id": "c08",
+     "layout": "years",
+     "animal": "말",
+     "title": "출생연도별 풀이 ① 30·42·54·66년생 — 살림과 자녀 돕기",
+     "years": [
+      1930,
+      1942,
+      1954,
+      1966
+     ]
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "말",
+     "title": "출생연도별 풀이 ② 78·90·02년생 — 일과 함께 버는 길",
+     "years": [
+      1978,
+      1990,
+      2002
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c11",
+     "layout": "lucky",
+     "title": "지갑·일터에 쓰는 행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "말": {
+     "animal": "말",
+     "branch": "오",
+     "element": "불",
+     "group": "인오술",
+     "group_animals": [
+      "호랑이",
+      "말",
+      "개"
+     ],
+     "sinsal_2027": "반안살",
+     "sinsal_plain": "말 안장에 오르는 해",
+     "sinsal_advice": "자리를 다지고 명예를 챙기기 좋은 때 — 기운 살리는 해",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2016,
+       2017,
+       2018
+      ],
+      "next": [
+       2028,
+       2029,
+       2030
+      ]
+     },
+     "relations_with_2027": [
+      "육합"
+     ],
+     "relation_main": "육합",
+     "relation_plain": [
+      "손발이 맞는 짝(육합)"
+     ],
+     "stem_ding_is": "비겁",
+     "branch_mi_is": "식상",
+     "energy_plain": [
+      "정(丁) 불 → 나와 같은 기운",
+      "미(未) 흙 → 내가 베푸는 기운(재물을 낳음)"
+     ],
+     "tier_total": "대길",
+     "tier_total_line": "정미년과 육합",
+     "tier_money": "길",
+     "tier_money_line": "정미년과 육합",
+     "months_good": [
+      7,
+      2,
+      10
+     ],
+     "months_good_why": [
+      "7월 육합",
+      "2월 삼합",
+      "10월 삼합"
+     ],
+     "months_caution": [
+      12,
+      1
+     ],
+     "months_caution_why": [
+      "12월 충",
+      "1월 원진"
+     ],
+     "months_money_good": [
+      7,
+      8,
+      9
+     ],
+     "months_money_caution": [
+      12,
+      5,
+      6
+     ],
+     "months_body_good": [
+      2,
+      3,
+      5
+     ],
+     "months_body_caution": [
+      12,
+      11,
+      1
+     ],
+     "months_trip_good": [
+      8,
+      1,
+      4
+     ],
+     "health": {
+      "part": "심장·열",
+      "why": "불 기운이 겹침",
+      "habit": "더울 땐 쉬기",
+      "line": "합·같이 걷기"
+     },
+     "lucky": {
+      "colors": "노랑·황토",
+      "numbers": "5·10",
+      "direction": "가운데",
+      "tip": "집 가운데 정리",
+      "element": "흙",
+      "why": "흙이 열을 덜어요"
+     },
+     "years": [
+      {
+       "year": 1930,
+       "yy": "30",
+       "age_2027": 97,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1942,
+       "yy": "42",
+       "age_2027": 85,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1954,
+       "yy": "54",
+       "age_2027": 73,
+       "hwangap": false,
+       "stem_god": "상관",
+       "good": "재주·말솜씨",
+       "good_line": "솜씨 보일 해",
+       "caution": "말실수",
+       "caution_line": "한 번 더 생각",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1966,
+       "yy": "66",
+       "age_2027": 61,
+       "hwangap": false,
+       "stem_god": "겁재",
+       "good": "형제·동료",
+       "good_line": "함께하면 좋은 해",
+       "caution": "돈거래",
+       "caution_line": "같이 쓰는 돈 정리",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1978,
+       "yy": "78",
+       "age_2027": 49,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1990,
+       "yy": "90",
+       "age_2027": 37,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2002,
+       "yy": "02",
+       "age_2027": 25,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "2000년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E30",
+   "publish": "2027-01-08",
+   "weekday": "금",
+   "kind": "single",
+   "group": "사유축",
+   "animals": [
+    "닭"
+   ],
+   "sinsal": "월살",
+   "samjae": "",
+   "title": "2027년 닭띠 맡은 일 깊이 보기 | 일 나누고 쉬어 가는 법 · 월살 잘 넘기는 법 · 출생연도별 풀이",
+   "search": "2027년 닭띠 맡은 일 깊이 보기",
+   "thumb": {
+    "big": "2027 닭띠",
+    "sub": "맡은 일 많은 해",
+    "pill": "혼자 다 안 하기"
+   },
+   "angle": "E16(닭띠 총운 고루)·E04(월살 묶음 총론)·E20(재물 달력)과 달리 '맡은 일'만 본다. 정(丁) 불은 나를 다잡는 기운이라 맡을 일이 늘어나는 해다. 집안일, 모임 총무, 손주 돌봄, 일터 책임이 그 예다. 미(未) 흙은 나를 돕는 기운이라 도와줄 사람을 찾고 일을 나누는 법으로 푼다. 일 맡기 좋은 달은 4·1·5월, 맡은 일을 줄여 갈 달은 3·2월이다. 몸은 3·6·2월에 쉬어 가고 목을 따뜻하게 한다. 월살은 서두르지 말고 일을 미리 나눠 두며 준비로 속을 채우는 쪽으로 잇는다.",
+   "qa_seeds": [
+    "모임 총무를 맡아 달라는데 올해 맡아도 될까요?",
+    "손주를 봐 달라는 부탁, 어떻게 나누면 좋을까요?",
+    "은퇴했는데 오히려 일이 더 많아진 것 같아요, 왜 그럴까요?",
+    "닭띠가 일을 줄여야 할 달은 언제인가요?"
+   ],
+   "next": "E31",
+   "next_title": "2027년 호랑이띠 건강 깊이 보기 | 눈 쉬고 일찍 자는 습관 · 반안살 기운 살리는 법 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-08 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "work",
+     "title": "맡을 일이 느는 해 — 닭띠가 바빠지는 까닭"
+    },
+    {
+     "id": "c02",
+     "layout": "card",
+     "topic": "help",
+     "title": "돕는 기운 — 손 내밀 사람 찾기"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "share",
+     "title": "혼자 다 하지 않기 — 일 나누는 법"
+    },
+    {
+     "id": "c04",
+     "layout": "table",
+     "table": "months1",
+     "title": "일 맡기 좋은 달·줄여 갈 달"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "rest",
+     "title": "바쁜 해에 쉬어 가는 법 — 목은 따뜻하게"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "sinsal",
+     "title": "월살 잘 넘기는 법 — 미리 준비해 두기"
+    },
+    {
+     "id": "c07",
+     "layout": "table",
+     "table": "people12",
+     "title": "일 함께 하기 좋은 띠·말 아낄 띠"
+    },
+    {
+     "id": "c08",
+     "layout": "years",
+     "animal": "닭",
+     "title": "출생연도별 풀이 ① 33·45·57·69년생 — 집안과 모임의 일",
+     "years": [
+      1933,
+      1945,
+      1957,
+      1969
+     ]
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "닭",
+     "title": "출생연도별 풀이 ② 81·93·05년생 — 일터와 공부의 책임",
+     "years": [
+      1981,
+      1993,
+      2005
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c11",
+     "layout": "lucky",
+     "title": "행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "닭": {
+     "animal": "닭",
+     "branch": "유",
+     "element": "쇠",
+     "group": "사유축",
+     "group_animals": [
+      "뱀",
+      "닭",
+      "소"
+     ],
+     "sinsal_2027": "월살",
+     "sinsal_plain": "달빛이 마른 듯 쉬어 가는 해",
+     "sinsal_advice": "서두르지 말고 준비·저축으로 속을 채우기",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2019,
+       2020,
+       2021
+      ],
+      "next": [
+       2031,
+       2032,
+       2033
+      ]
+     },
+     "relations_with_2027": [],
+     "relation_main": "",
+     "relation_plain": [],
+     "stem_ding_is": "관성",
+     "branch_mi_is": "인성",
+     "energy_plain": [
+      "정(丁) 불 → 나를 다잡는 기운(맡을 일이 늚)",
+      "미(未) 흙 → 나를 돕는 기운"
+     ],
+     "tier_total": "보통",
+     "tier_total_line": "맡은 일 많은 해",
+     "tier_money": "보통",
+     "tier_money_line": "꾸준히 모으는 해",
+     "months_good": [
+      4,
+      1,
+      5
+     ],
+     "months_good_why": [
+      "4월 육합",
+      "1월 삼합",
+      "5월 삼합"
+     ],
+     "months_caution": [
+      3,
+      2
+     ],
+     "months_caution_why": [
+      "3월 충",
+      "2월 원진"
+     ],
+     "months_money_good": [
+      4,
+      11,
+      12
+     ],
+     "months_money_caution": [
+      3,
+      8,
+      9
+     ],
+     "months_body_good": [
+      4,
+      1,
+      7
+     ],
+     "months_body_caution": [
+      3,
+      6,
+      2
+     ],
+     "months_trip_good": [
+      11,
+      12
+     ],
+     "health": {
+      "part": "목·기관지",
+      "why": "불이 쇠를 누름",
+      "habit": "목 따뜻하게",
+      "line": "환절기 목 감싸기"
+     },
+     "lucky": {
+      "colors": "검정·남색",
+      "numbers": "1·6",
+      "direction": "북쪽",
+      "tip": "북쪽 창 환기",
+      "element": "물",
+      "why": "물이 불을 식혀요"
+     },
+     "years": [
+      {
+       "year": 1933,
+       "yy": "33",
+       "age_2027": 94,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1945,
+       "yy": "45",
+       "age_2027": 82,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1957,
+       "yy": "57",
+       "age_2027": 70,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1969,
+       "yy": "69",
+       "age_2027": 58,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1981,
+       "yy": "81",
+       "age_2027": 46,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1993,
+       "yy": "93",
+       "age_2027": 34,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2005,
+       "yy": "05",
+       "age_2027": 22,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "2000년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E31",
+   "publish": "2027-01-11",
+   "weekday": "월",
+   "kind": "single",
+   "group": "인오술",
+   "animals": [
+    "호랑이"
+   ],
+   "sinsal": "반안살",
+   "samjae": "",
+   "title": "2027년 호랑이띠 건강 깊이 보기 | 눈 쉬고 일찍 자는 습관 · 반안살 기운 살리는 법 · 출생연도별 풀이",
+   "search": "2027년 호랑이띠 건강 깊이 보기",
+   "thumb": {
+    "big": "2027 호랑이띠",
+    "sub": "건강",
+    "pill": "눈 자주 쉬기"
+   },
+   "angle": "E12(호랑이띠 총운 고루)·E03(반안살 묶음)과 다르게 몸만 깊게 본다. E18(내년 삼재 준비)에서는 몸 이야기가 한 장뿐이었다. 정(丁) 불은 내가 베푸는 기운이라 나무인 호랑이의 기운이 빠지기 쉽고, 그래서 눈과 피로를 챙기는 해다. 눈 자주 쉬기와 일찍 자기를 하루 습관으로 푼다. 몸 편한 달은 11·12·2월, 쉬어 갈 달은 8·9·5월이다. '베풀수록 좋은 해'라 남을 챙기다 지치지 않도록 힘을 나눠 쓰는 법을 담고, 반안살 자리 지키기는 쉼으로 잇는다. 의료 말은 쓰지 않고 생활 습관과 검진 권유까지만 다룬다.",
+   "qa_seeds": [
+    "책이나 텔레비전을 오래 보면 눈이 피곤한데 어떻게 쉬면 좋을까요?",
+    "호랑이띠가 걷기를 시작하기 좋은 달은 언제인가요?",
+    "잠이 일찍 오지 않는데 일찍 자는 습관은 어떻게 들일까요?",
+    "여름에 몸이 처지면 어떻게 지내면 좋을까요?"
+   ],
+   "next": "E32",
+   "next_title": "2027년 용띠 가족과 도움 운 | 받은 도움 고맙게 갚는 법 · 천살 겸손하게 넘기는 법 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-11 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "health",
+     "title": "베풀수록 기운이 빠지는 해 — 호랑이띠 몸 읽기"
+    },
+    {
+     "id": "c02",
+     "layout": "card",
+     "topic": "eyes",
+     "title": "눈 자주 쉬는 하루 습관"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "sleep",
+     "title": "일찍 자기 — 피로를 덜어 내는 잠"
+    },
+    {
+     "id": "c04",
+     "layout": "table",
+     "table": "months1",
+     "title": "좋은 달·조심할 달"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "calendar",
+     "title": "몸 달력 — 움직일 달과 쉬어 갈 달"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "give",
+     "title": "베풀되 지치지 않게 — 힘 나눠 쓰기"
+    },
+    {
+     "id": "c07",
+     "layout": "card",
+     "topic": "sinsal",
+     "title": "반안살 기운 살리는 법 — 쉼으로 자리 지키기"
+    },
+    {
+     "id": "c08",
+     "layout": "years",
+     "animal": "호랑이",
+     "title": "출생연도별 풀이 ① 38·50·62년생 — 눈과 잠 챙기기",
+     "years": [
+      1938,
+      1950,
+      1962
+     ]
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "호랑이",
+     "title": "출생연도별 풀이 ② 74·86·98년생 — 화면 앞의 눈 쉬기",
+     "years": [
+      1974,
+      1986,
+      1998
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c11",
+     "layout": "lucky",
+     "title": "행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "호랑이": {
+     "animal": "호랑이",
+     "branch": "인",
+     "element": "나무",
+     "group": "인오술",
+     "group_animals": [
+      "호랑이",
+      "말",
+      "개"
+     ],
+     "sinsal_2027": "반안살",
+     "sinsal_plain": "말 안장에 오르는 해",
+     "sinsal_advice": "자리를 다지고 명예를 챙기기 좋은 때 — 기운 살리는 해",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2016,
+       2017,
+       2018
+      ],
+      "next": [
+       2028,
+       2029,
+       2030
+      ]
+     },
+     "relations_with_2027": [],
+     "relation_main": "",
+     "relation_plain": [],
+     "stem_ding_is": "식상",
+     "branch_mi_is": "재성",
+     "energy_plain": [
+      "정(丁) 불 → 내가 베푸는 기운(재물을 낳음)",
+      "미(未) 흙 → 재물 기운"
+     ],
+     "tier_total": "보통",
+     "tier_total_line": "베풀수록 좋은 해",
+     "tier_money": "길",
+     "tier_money_line": "재물 기운 드는 해",
+     "months_good": [
+      11,
+      6,
+      10
+     ],
+     "months_good_why": [
+      "11월 육합",
+      "6월 삼합",
+      "10월 삼합"
+     ],
+     "months_caution": [
+      8,
+      9,
+      5
+     ],
+     "months_caution_why": [
+      "8월 충",
+      "9월 원진",
+      "5월 형"
+     ],
+     "months_money_good": [
+      10,
+      1,
+      4
+     ],
+     "months_money_caution": [
+      8,
+      2,
+      3
+     ],
+     "months_body_good": [
+      11,
+      12,
+      2
+     ],
+     "months_body_caution": [
+      8,
+      9,
+      5
+     ],
+     "months_trip_good": [
+      6
+     ],
+     "health": {
+      "part": "눈·피로",
+      "why": "불로 기운이 빠짐",
+      "habit": "일찍 자기",
+      "line": "눈 자주 쉬기"
+     },
+     "lucky": {
+      "colors": "검정·남색",
+      "numbers": "1·6",
+      "direction": "북쪽",
+      "tip": "북쪽 창 환기",
+      "element": "물",
+      "why": "물이 채워 줘요"
+     },
+     "years": [
+      {
+       "year": 1938,
+       "yy": "38",
+       "age_2027": 89,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1950,
+       "yy": "50",
+       "age_2027": 77,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1962,
+       "yy": "62",
+       "age_2027": 65,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1974,
+       "yy": "74",
+       "age_2027": 53,
+       "hwangap": false,
+       "stem_god": "상관",
+       "good": "재주·말솜씨",
+       "good_line": "솜씨 보일 해",
+       "caution": "말실수",
+       "caution_line": "한 번 더 생각",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1986,
+       "yy": "86",
+       "age_2027": 41,
+       "hwangap": false,
+       "stem_god": "겁재",
+       "good": "형제·동료",
+       "good_line": "함께하면 좋은 해",
+       "caution": "돈거래",
+       "caution_line": "같이 쓰는 돈 정리",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1998,
+       "yy": "98",
+       "age_2027": 29,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "1990년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E32",
+   "publish": "2027-01-13",
+   "weekday": "수",
+   "kind": "single",
+   "group": "신자진",
+   "animals": [
+    "용"
+   ],
+   "sinsal": "천살",
+   "samjae": "",
+   "title": "2027년 용띠 가족과 도움 운 | 받은 도움 고맙게 갚는 법 · 천살 겸손하게 넘기는 법 · 출생연도별 풀이",
+   "search": "2027년 용띠 가족과 도움 운",
+   "thumb": {
+    "big": "2027 용띠",
+    "sub": "가족과 도움 운",
+    "pill": "고마움은 바로 말하기"
+   },
+   "angle": "E13(용띠 총운 고루)·E01(천살 묶음)·E28(나들이 달력)과 달리 '가족과 도움'만 본다. 정(丁) 불이 나를 돕는 기운이라 부모님, 배우자, 자녀, 윗사람에게서 손길을 받는 해로 푼다. 미(未) 흙은 나와 같은 기운이라 곁에 있는 사람과 어깨를 나란히 하는 해로 본다. 받은 도움은 고마움을 바로 전하고 작게라도 갚는 법을 담는다. 가족 모임 좋은 달은 9·8·12월이고, 10·11월은 조용히 보낸다. 천살은 집안 어른과 윗사람 앞에서 몸을 낮추는 법으로 잇는다. 가족 밥상은 천천히 먹고 배는 조금 덜 차게 하는 습관과 함께 다룬다.",
+   "qa_seeds": [
+    "자식에게 도움 받는 게 미안한데 어떻게 하면 좋을까요?",
+    "용띠 부부가 올해 함께 챙길 것이 있을까요?",
+    "가족 모임은 언제 하면 좋을까요?",
+    "천살이 든 해에 집안 어른 모시는 일은 어떻게 하면 좋을까요?"
+   ],
+   "next": "E33",
+   "next_title": "2027년 돼지띠·토끼띠·양띠 나들이 달력 | 한 팀처럼 함께 걷는 길 · 날삼재 잘 마무리하는 법 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-13 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "help",
+     "title": "돕는 기운이 드는 해 — 용띠가 받는 손길"
+    },
+    {
+     "id": "c02",
+     "layout": "card",
+     "topic": "family",
+     "title": "가족이 힘이 되는 해 — 부모님·배우자"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "children",
+     "title": "자녀·손주와 주고받는 마음"
+    },
+    {
+     "id": "c04",
+     "layout": "table",
+     "table": "people12",
+     "title": "가족 안에서 힘이 되는 띠·말 아낄 띠"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "thanks",
+     "title": "받은 도움 갚는 법 — 고마움 바로 전하기"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "sinsal",
+     "title": "천살 겸손하게 넘기는 법 — 윗사람 앞에서 몸 낮추기"
+    },
+    {
+     "id": "c07",
+     "layout": "table",
+     "table": "months1",
+     "title": "가족 모임 좋은 달·조용히 보낼 달"
+    },
+    {
+     "id": "c08",
+     "layout": "card",
+     "topic": "meal",
+     "title": "가족 밥상 — 천천히 먹고 배는 덜 차게"
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "용",
+     "title": "출생연도별 풀이 ① 40·52·64년생 — 자식에게 편히 기대는 법",
+     "years": [
+      1940,
+      1952,
+      1964
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "years",
+     "animal": "용",
+     "title": "출생연도별 풀이 ② 76·88·00년생 — 부모님께 받는 도움",
+     "years": [
+      1976,
+      1988,
+      2000
+     ]
+    },
+    {
+     "id": "c11",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c12",
+     "layout": "lucky",
+     "title": "행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "용": {
+     "animal": "용",
+     "branch": "진",
+     "element": "흙",
+     "group": "신자진",
+     "group_animals": [
+      "원숭이",
+      "쥐",
+      "용"
+     ],
+     "sinsal_2027": "천살",
+     "sinsal_plain": "하늘의 기운이 드는 해",
+     "sinsal_advice": "몸을 낮추고 겸손하게, 큰 욕심보다 마음 다스리기",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2022,
+       2023,
+       2024
+      ],
+      "next": [
+       2034,
+       2035,
+       2036
+      ]
+     },
+     "relations_with_2027": [],
+     "relation_main": "",
+     "relation_plain": [],
+     "stem_ding_is": "인성",
+     "branch_mi_is": "비겁",
+     "energy_plain": [
+      "정(丁) 불 → 나를 돕는 기운",
+      "미(未) 흙 → 나와 같은 기운"
+     ],
+     "tier_total": "길",
+     "tier_total_line": "돕는 기운의 해",
+     "tier_money": "보통",
+     "tier_money_line": "씀씀이 챙길 해",
+     "months_good": [
+      9,
+      8,
+      12
+     ],
+     "months_good_why": [
+      "9월 육합",
+      "8월 삼합",
+      "12월 삼합"
+     ],
+     "months_caution": [
+      10,
+      11
+     ],
+     "months_caution_why": [
+      "10월 충",
+      "11월 원진"
+     ],
+     "months_money_good": [
+      9,
+      12,
+      8
+     ],
+     "months_money_caution": [
+      10,
+      1,
+      4
+     ],
+     "months_body_good": [
+      5,
+      6,
+      1
+     ],
+     "months_body_caution": [
+      10,
+      2,
+      3
+     ],
+     "months_trip_good": [
+      2,
+      8,
+      9
+     ],
+     "health": {
+      "part": "위장·소화",
+      "why": "흙 기운이 겹침",
+      "habit": "천천히 먹기",
+      "line": "배는 조금 덜 차게"
+     },
+     "lucky": {
+      "colors": "초록·연두",
+      "numbers": "3·8",
+      "direction": "동쪽",
+      "tip": "동쪽 창 열기",
+      "element": "나무",
+      "why": "나무가 흙을 풀어요"
+     },
+     "years": [
+      {
+       "year": 1940,
+       "yy": "40",
+       "age_2027": 87,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1952,
+       "yy": "52",
+       "age_2027": 75,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1964,
+       "yy": "64",
+       "age_2027": 63,
+       "hwangap": false,
+       "stem_god": "상관",
+       "good": "재주·말솜씨",
+       "good_line": "솜씨 보일 해",
+       "caution": "말실수",
+       "caution_line": "한 번 더 생각",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1976,
+       "yy": "76",
+       "age_2027": 51,
+       "hwangap": false,
+       "stem_god": "겁재",
+       "good": "형제·동료",
+       "good_line": "함께하면 좋은 해",
+       "caution": "돈거래",
+       "caution_line": "같이 쓰는 돈 정리",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1988,
+       "yy": "88",
+       "age_2027": 39,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 2000,
+       "yy": "00",
+       "age_2027": 27,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "2000년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E33",
+   "publish": "2027-01-15",
+   "weekday": "금",
+   "kind": "group",
+   "group": "해묘미",
+   "animals": [
+    "돼지",
+    "토끼",
+    "양"
+   ],
+   "sinsal": "화개살",
+   "samjae": "",
+   "title": "2027년 돼지띠·토끼띠·양띠 나들이 달력 | 한 팀처럼 함께 걷는 길 · 날삼재 잘 마무리하는 법 · 출생연도별 풀이",
+   "search": "2027년 돼지띠·토끼띠·양띠 나들이 달력",
+   "thumb": {
+    "big": "돼지·토끼·양",
+    "sub": "나들이 달력",
+    "pill": "모여 걷기"
+   },
+   "angle": "E02(날삼재 묶음 총론)·E24(마무리 달력)·E08·E10·E05(띠 단독)·E17·E21·E27과 달리 나들이와 모여 걷기만 본다. E28은 신자진 세 띠의 나들이였고, 여기서는 해묘미 삼합의 '한 팀' 기운을 살려 동무·가족과 함께 걷는 길로 푼다. 여행 좋은 달은 띠마다 다르다. 돼지는 2·3월로 이른 봄, 토끼는 5·6월로 늦봄과 초여름, 양은 5·8·9월이다. 조심할 달(돼지 4·5월, 토끼 8·9·12월, 양 1·10·12월)에는 가까운 곳으로 간다. 날삼재는 지난 세 해 고마운 사람과 곳을 다시 찾는 나들이로 마무리하고, 화개살은 조용한 숲길을 걷는 쪽으로 풀며, 양띠는 천천히 걷기를 더한다.",
+   "qa_seeds": [
+    "날삼재인데 멀리 여행 가도 괜찮을까요?",
+    "친구들과 단체 나들이는 언제 가면 좋을까요?",
+    "양띠인데 올해 환갑 여행은 언제 가면 좋을까요?",
+    "무릎이 약한데 나들이는 어떻게 다니면 좋을까요?"
+   ],
+   "next": "E34",
+   "next_title": "2027년 쥐띠 건강 깊이 보기 | 허리 펴고 물 자주 마시는 습관 · 천살 마음 편히 넘기는 법 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-15 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "trip",
+     "title": "한 팀의 해 — 세 띠가 함께 걸으면 좋은 까닭"
+    },
+    {
+     "id": "c02",
+     "layout": "table",
+     "table": "months3",
+     "title": "좋은 달·조심할 달 — 세 띠 한눈에"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "pig",
+     "title": "돼지띠 나들이 — 이른 봄 길"
+    },
+    {
+     "id": "c04",
+     "layout": "card",
+     "topic": "rabbit",
+     "title": "토끼띠 나들이 — 늦봄·초여름 길"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "sheep",
+     "title": "양띠 나들이 — 늦봄과 늦여름·초가을 길"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "walk",
+     "title": "모여 걷기 — 동무와 함께 걷는 법"
+    },
+    {
+     "id": "c07",
+     "layout": "card",
+     "topic": "finish",
+     "title": "날삼재 잘 마무리하는 나들이 — 고마운 곳 다시 찾기"
+    },
+    {
+     "id": "c08",
+     "layout": "years",
+     "animal": "돼지",
+     "title": "돼지띠 출생연도별 — 함께 걷기 좋은 길",
+     "years": [
+      1935,
+      1947,
+      1959,
+      1971,
+      1983,
+      1995,
+      2007
+     ]
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "토끼",
+     "title": "토끼띠 출생연도별 — 함께 걷기 좋은 길",
+     "years": [
+      1939,
+      1951,
+      1963,
+      1975,
+      1987,
+      1999
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "years",
+     "animal": "양",
+     "title": "양띠 출생연도별 — 함께 걷기 좋은 길",
+     "years": [
+      1931,
+      1943,
+      1955,
+      1967,
+      1979,
+      1991,
+      2003
+     ]
+    },
+    {
+     "id": "c11",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c12",
+     "layout": "lucky",
+     "title": "행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "돼지": {
+     "animal": "돼지",
+     "branch": "해",
+     "element": "물",
+     "group": "해묘미",
+     "group_animals": [
+      "돼지",
+      "토끼",
+      "양"
+     ],
+     "sinsal_2027": "화개살",
+     "sinsal_plain": "빛나는 덮개, 마음이 깊어지는 해",
+     "sinsal_advice": "배움·정리·신앙에 좋은 때 — 혼자 끙끙대지 않기",
+     "samjae_2027": "날삼재",
+     "samjae_plain": "삼재가 나가는 마지막 해",
+     "samjae_years": {
+      "now": [
+       2025,
+       2026,
+       2027
+      ],
+      "next": [
+       2037,
+       2038,
+       2039
+      ]
+     },
+     "relations_with_2027": [
+      "삼합"
+     ],
+     "relation_main": "삼합",
+     "relation_plain": [
+      "한 팀(해묘미 삼합)"
+     ],
+     "stem_ding_is": "재성",
+     "branch_mi_is": "관성",
+     "energy_plain": [
+      "정(丁) 불 → 재물 기운",
+      "미(未) 흙 → 나를 다잡는 기운(맡을 일이 늚)"
+     ],
+     "tier_total": "대길",
+     "tier_total_line": "해묘미 삼합",
+     "tier_money": "대길",
+     "tier_money_line": "재물 기운·삼합",
+     "months_good": [
+      2,
+      3,
+      7
+     ],
+     "months_good_why": [
+      "2월 육합",
+      "3월 삼합",
+      "7월 삼합"
+     ],
+     "months_caution": [
+      5,
+      4
+     ],
+     "months_caution_why": [
+      "5월 충",
+      "4월 원진"
+     ],
+     "months_money_good": [
+      2,
+      6,
+      3
+     ],
+     "months_money_caution": [
+      5,
+      11,
+      12
+     ],
+     "months_body_good": [
+      8,
+      9,
+      2
+     ],
+     "months_body_caution": [
+      4,
+      5,
+      1
+     ],
+     "months_trip_good": [
+      2,
+      3
+     ],
+     "health": {
+      "part": "허리·콩팥",
+      "why": "흙이 물을 누름",
+      "habit": "물 자주 마시기",
+      "line": "삼합·모여 걷기"
+     },
+     "lucky": {
+      "colors": "흰색·은색",
+      "numbers": "4·9",
+      "direction": "서쪽",
+      "tip": "서쪽으로 산책",
+      "element": "쇠",
+      "why": "쇠가 이어 줘요"
+     },
+     "years": [
+      {
+       "year": 1935,
+       "yy": "35",
+       "age_2027": 92,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1947,
+       "yy": "47",
+       "age_2027": 80,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1959,
+       "yy": "59",
+       "age_2027": 68,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1971,
+       "yy": "71",
+       "age_2027": 56,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1983,
+       "yy": "83",
+       "age_2027": 44,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1995,
+       "yy": "95",
+       "age_2027": 32,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2007,
+       "yy": "07",
+       "age_2027": 20,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "2000년대"
+      }
+     ]
+    },
+    "토끼": {
+     "animal": "토끼",
+     "branch": "묘",
+     "element": "나무",
+     "group": "해묘미",
+     "group_animals": [
+      "돼지",
+      "토끼",
+      "양"
+     ],
+     "sinsal_2027": "화개살",
+     "sinsal_plain": "빛나는 덮개, 마음이 깊어지는 해",
+     "sinsal_advice": "배움·정리·신앙에 좋은 때 — 혼자 끙끙대지 않기",
+     "samjae_2027": "날삼재",
+     "samjae_plain": "삼재가 나가는 마지막 해",
+     "samjae_years": {
+      "now": [
+       2025,
+       2026,
+       2027
+      ],
+      "next": [
+       2037,
+       2038,
+       2039
+      ]
+     },
+     "relations_with_2027": [
+      "삼합"
+     ],
+     "relation_main": "삼합",
+     "relation_plain": [
+      "한 팀(해묘미 삼합)"
+     ],
+     "stem_ding_is": "식상",
+     "branch_mi_is": "재성",
+     "energy_plain": [
+      "정(丁) 불 → 내가 베푸는 기운(재물을 낳음)",
+      "미(未) 흙 → 재물 기운"
+     ],
+     "tier_total": "대길",
+     "tier_total_line": "해묘미 삼합",
+     "tier_money": "대길",
+     "tier_money_line": "재물 기운·삼합",
+     "months_good": [
+      10,
+      7,
+      11
+     ],
+     "months_good_why": [
+      "10월 육합",
+      "7월 삼합",
+      "11월 삼합"
+     ],
+     "months_caution": [
+      9,
+      8,
+      12
+     ],
+     "months_caution_why": [
+      "9월 충",
+      "8월 원진",
+      "12월 형"
+     ],
+     "months_money_good": [
+      10,
+      7,
+      1
+     ],
+     "months_money_caution": [
+      9,
+      2,
+      3
+     ],
+     "months_body_good": [
+      11,
+      2,
+      3
+     ],
+     "months_body_caution": [
+      9,
+      8,
+      12
+     ],
+     "months_trip_good": [
+      5,
+      6
+     ],
+     "health": {
+      "part": "눈·피로",
+      "why": "불로 기운이 빠짐",
+      "habit": "일찍 자기",
+      "line": "삼합·모여 걷기"
+     },
+     "lucky": {
+      "colors": "검정·남색",
+      "numbers": "1·6",
+      "direction": "북쪽",
+      "tip": "북쪽 창 환기",
+      "element": "물",
+      "why": "물이 채워 줘요"
+     },
+     "years": [
+      {
+       "year": 1939,
+       "yy": "39",
+       "age_2027": 88,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1951,
+       "yy": "51",
+       "age_2027": 76,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1963,
+       "yy": "63",
+       "age_2027": 64,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1975,
+       "yy": "75",
+       "age_2027": 52,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1987,
+       "yy": "87",
+       "age_2027": 40,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1999,
+       "yy": "99",
+       "age_2027": 28,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1990년대"
+      }
+     ]
+    },
+    "양": {
+     "animal": "양",
+     "branch": "미",
+     "element": "흙",
+     "group": "해묘미",
+     "group_animals": [
+      "돼지",
+      "토끼",
+      "양"
+     ],
+     "sinsal_2027": "화개살",
+     "sinsal_plain": "빛나는 덮개, 마음이 깊어지는 해",
+     "sinsal_advice": "배움·정리·신앙에 좋은 때 — 혼자 끙끙대지 않기",
+     "samjae_2027": "날삼재",
+     "samjae_plain": "삼재가 나가는 마지막 해",
+     "samjae_years": {
+      "now": [
+       2025,
+       2026,
+       2027
+      ],
+      "next": [
+       2037,
+       2038,
+       2039
+      ]
+     },
+     "relations_with_2027": [
+      "같은 띠"
+     ],
+     "relation_main": "같은 띠",
+     "relation_plain": [
+      "내 띠의 해 — 기운이 겹쳐요"
+     ],
+     "stem_ding_is": "인성",
+     "branch_mi_is": "비겁",
+     "energy_plain": [
+      "정(丁) 불 → 나를 돕는 기운",
+      "미(未) 흙 → 나와 같은 기운"
+     ],
+     "tier_total": "길",
+     "tier_total_line": "내 띠의 해",
+     "tier_money": "보통",
+     "tier_money_line": "씀씀이 챙길 해",
+     "months_good": [
+      6,
+      3,
+      11
+     ],
+     "months_good_why": [
+      "6월 육합",
+      "3월 삼합",
+      "11월 삼합"
+     ],
+     "months_caution": [
+      1,
+      12,
+      10
+     ],
+     "months_caution_why": [
+      "1월 충",
+      "12월 원진",
+      "10월 형"
+     ],
+     "months_money_good": [
+      11,
+      6,
+      8
+     ],
+     "months_money_caution": [
+      1,
+      4,
+      7
+     ],
+     "months_body_good": [
+      6,
+      5,
+      4
+     ],
+     "months_body_caution": [
+      1,
+      2,
+      10
+     ],
+     "months_trip_good": [
+      5,
+      8,
+      9
+     ],
+     "health": {
+      "part": "위장·소화",
+      "why": "흙 기운이 겹침",
+      "habit": "천천히 먹기",
+      "line": "내 띠의 해·천천히"
+     },
+     "lucky": {
+      "colors": "초록·연두",
+      "numbers": "3·8",
+      "direction": "동쪽",
+      "tip": "동쪽 창 열기",
+      "element": "나무",
+      "why": "나무가 흙을 풀어요"
+     },
+     "years": [
+      {
+       "year": 1931,
+       "yy": "31",
+       "age_2027": 96,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1943,
+       "yy": "43",
+       "age_2027": 84,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1955,
+       "yy": "55",
+       "age_2027": 72,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1967,
+       "yy": "67",
+       "age_2027": 60,
+       "hwangap": true,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1979,
+       "yy": "79",
+       "age_2027": 48,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1991,
+       "yy": "91",
+       "age_2027": 36,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2003,
+       "yy": "03",
+       "age_2027": 24,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "2000년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E34",
+   "publish": "2027-01-18",
+   "weekday": "월",
+   "kind": "single",
+   "group": "신자진",
+   "animals": [
+    "쥐"
+   ],
+   "sinsal": "천살",
+   "samjae": "",
+   "title": "2027년 쥐띠 건강 깊이 보기 | 허리 펴고 물 자주 마시는 습관 · 천살 마음 편히 넘기는 법 · 출생연도별 풀이",
+   "search": "2027년 쥐띠 건강 깊이 보기",
+   "thumb": {
+    "big": "2027 쥐띠",
+    "sub": "건강",
+    "pill": "물 자주 마시기"
+   },
+   "angle": "E09(쥐띠 총운 고루)·E19(사람 운)·E01(천살 묶음)·E28(나들이 달력)과 달리 몸만 깊게 본다. 미(未) 흙이 쥐띠의 물을 누르는 해라 허리와 콩팥을 챙긴다. 물 자주 마시기, 허리 펴고 앉고 서기를 하루 습관으로 푼다. 몸 편한 달은 8·9·11월로 이때 걷기를 시작하고, 쉬어 갈 달은 7·6·10월로 여름에는 무리를 줄인다. 원진은 서운함을 쌓지 않는 마음 편한 몸가짐으로, 천살은 욕심을 덜고 쉬는 법으로 잇는다. 의료 말은 쓰지 않고 생활 습관과 검진 권유까지만 다룬다.",
+   "qa_seeds": [
+    "허리가 자주 뻐근한데 올해 어떤 습관이 좋을까요?",
+    "물은 하루에 얼마나 자주 마시면 좋을까요?",
+    "여름에는 걷기를 쉬어도 괜찮을까요?",
+    "쥐띠가 건강 검진 받기 좋은 달이 따로 있나요?"
+   ],
+   "next": "E35",
+   "next_title": "2027년 뱀띠·닭띠·소띠 집 돌보기 | 월살 잘 넘기는 쉼과 정리 · 띠마다 다른 집 습관 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-18 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "health",
+     "title": "흙이 물을 누르는 해 — 쥐띠 몸 읽기"
+    },
+    {
+     "id": "c02",
+     "layout": "card",
+     "topic": "water",
+     "title": "물 자주 마시는 하루"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "back",
+     "title": "허리 펴는 생활 — 앉고 서고 드는 법"
+    },
+    {
+     "id": "c04",
+     "layout": "table",
+     "table": "months1",
+     "title": "좋은 달·조심할 달"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "calendar",
+     "title": "몸 달력 — 움직일 달과 쉬어 갈 달"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "mind",
+     "title": "마음이 편해야 몸도 편하다 — 서운함 쌓지 않기"
+    },
+    {
+     "id": "c07",
+     "layout": "card",
+     "topic": "sinsal",
+     "title": "천살 마음 편히 넘기는 법 — 욕심 덜고 쉬기"
+    },
+    {
+     "id": "c08",
+     "layout": "years",
+     "animal": "쥐",
+     "title": "출생연도별 풀이 ① 36·48·60년생 — 허리와 걸음",
+     "years": [
+      1936,
+      1948,
+      1960
+     ]
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "쥐",
+     "title": "출생연도별 풀이 ② 72·84·96·08년생 — 앉아 일하는 날의 허리",
+     "years": [
+      1972,
+      1984,
+      1996,
+      2008
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c11",
+     "layout": "lucky",
+     "title": "행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "쥐": {
+     "animal": "쥐",
+     "branch": "자",
+     "element": "물",
+     "group": "신자진",
+     "group_animals": [
+      "원숭이",
+      "쥐",
+      "용"
+     ],
+     "sinsal_2027": "천살",
+     "sinsal_plain": "하늘의 기운이 드는 해",
+     "sinsal_advice": "몸을 낮추고 겸손하게, 큰 욕심보다 마음 다스리기",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2022,
+       2023,
+       2024
+      ],
+      "next": [
+       2034,
+       2035,
+       2036
+      ]
+     },
+     "relations_with_2027": [
+      "원진",
+      "해"
+     ],
+     "relation_main": "원진",
+     "relation_plain": [
+      "서운함이 쌓이기 쉬운 사이(원진) — 말 아끼기",
+      "작은 엇갈림(해) — 다시 확인하기"
+     ],
+     "stem_ding_is": "재성",
+     "branch_mi_is": "관성",
+     "energy_plain": [
+      "정(丁) 불 → 재물 기운",
+      "미(未) 흙 → 나를 다잡는 기운(맡을 일이 늚)"
+     ],
+     "tier_total": "조심",
+     "tier_total_line": "원진·말 아끼기",
+     "tier_money": "보통",
+     "tier_money_line": "재물 기운·원진",
+     "months_good": [
+      1,
+      4,
+      8
+     ],
+     "months_good_why": [
+      "1월 육합",
+      "4월 삼합",
+      "8월 삼합"
+     ],
+     "months_caution": [
+      6,
+      7,
+      3
+     ],
+     "months_caution_why": [
+      "6월 충",
+      "7월 원진",
+      "3월 형"
+     ],
+     "months_money_good": [
+      5,
+      1,
+      2
+     ],
+     "months_money_caution": [
+      6,
+      11,
+      12
+     ],
+     "months_body_good": [
+      8,
+      9,
+      11
+     ],
+     "months_body_caution": [
+      7,
+      6,
+      10
+     ],
+     "months_trip_good": [
+      2
+     ],
+     "health": {
+      "part": "허리·콩팥",
+      "why": "흙이 물을 누름",
+      "habit": "물 자주 마시기",
+      "line": "원진·마음 편히"
+     },
+     "lucky": {
+      "colors": "흰색·은색",
+      "numbers": "4·9",
+      "direction": "서쪽",
+      "tip": "서쪽으로 산책",
+      "element": "쇠",
+      "why": "쇠가 이어 줘요"
+     },
+     "years": [
+      {
+       "year": 1936,
+       "yy": "36",
+       "age_2027": 91,
+       "hwangap": false,
+       "stem_god": "겁재",
+       "good": "형제·동료",
+       "good_line": "함께하면 좋은 해",
+       "caution": "돈거래",
+       "caution_line": "같이 쓰는 돈 정리",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1948,
+       "yy": "48",
+       "age_2027": 79,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1960,
+       "yy": "60",
+       "age_2027": 67,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1972,
+       "yy": "72",
+       "age_2027": 55,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1984,
+       "yy": "84",
+       "age_2027": 43,
+       "hwangap": false,
+       "stem_god": "상관",
+       "good": "재주·말솜씨",
+       "good_line": "솜씨 보일 해",
+       "caution": "말실수",
+       "caution_line": "한 번 더 생각",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1996,
+       "yy": "96",
+       "age_2027": 31,
+       "hwangap": false,
+       "stem_god": "겁재",
+       "good": "형제·동료",
+       "good_line": "함께하면 좋은 해",
+       "caution": "돈거래",
+       "caution_line": "같이 쓰는 돈 정리",
+       "stem_note": "",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2008,
+       "yy": "08",
+       "age_2027": 19,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "2000년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E35",
+   "publish": "2027-01-20",
+   "weekday": "수",
+   "kind": "group",
+   "group": "사유축",
+   "animals": [
+    "뱀",
+    "닭",
+    "소"
+   ],
+   "sinsal": "월살",
+   "samjae": "",
+   "title": "2027년 뱀띠·닭띠·소띠 집 돌보기 | 월살 잘 넘기는 쉼과 정리 · 띠마다 다른 집 습관 · 출생연도별 풀이",
+   "search": "2027년 뱀띠·닭띠·소띠 집 돌보기",
+   "thumb": {
+    "big": "뱀·닭·소",
+    "sub": "집 돌보기",
+    "pill": "집부터 숨 쉬게"
+   },
+   "angle": "E04(월살 묶음 총론)·E20(재물 달력)·E25(소띠 이사·계약)·E26(뱀띠 건강)·E30(닭띠 맡은 일)과 달리 '지금 사는 집'만 본다. 이사가 아니라 정리·환기·쉼을 다룬다. 월살(쉬어 가는 해)을 집을 쉼터로 가꾸는 일로 풀고, 띠마다 행운 방향 생활 습관이 다른 점을 살린다. 뱀띠는 집 가운데 정리, 닭띠는 북쪽 창 환기, 소띠는 동쪽 창 열기다. 이를 몸 챙길 곳과 잇는다. 뱀은 열이라 서늘하게, 닭은 목이라 바람은 들이되 따뜻하게, 소는 위장이라 부엌을 살핀다. 손볼 일은 좋은 달(뱀 8·1·9월, 닭 4·1·5월, 소 12·5·9월)에 한다. 대장군·삼살은 이사 방향 참고일 뿐 집 안 정리와는 다르다고 짚어 준다.",
+   "qa_seeds": [
+    "집 정리는 한꺼번에 하는 게 좋을까요, 나눠서 하는 게 좋을까요?",
+    "행운의 방향이 이사 방향과 같은 뜻인가요?",
+    "월살이 든 해에 집을 손봐도 괜찮을까요?",
+    "자녀 집에 들어가 살게 됐는데 무엇을 챙기면 좋을까요?"
+   ],
+   "next": "E36",
+   "next_title": "2027년 원숭이띠 재물운 깊이 보기 | 꾸준히 모으는 살림 · 천살 욕심 덜고 지키는 법 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-20 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "home",
+     "title": "월살의 해, 집을 쉼터로 가꾸는 법"
+    },
+    {
+     "id": "c02",
+     "layout": "table",
+     "table": "months3",
+     "title": "좋은 달·조심할 달 — 세 띠 한눈에"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "snake",
+     "title": "뱀띠 집 — 가운데를 비우고 서늘하게"
+    },
+    {
+     "id": "c04",
+     "layout": "card",
+     "topic": "rooster",
+     "title": "닭띠 집 — 북쪽 창 열어 바람 들이기"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "ox",
+     "title": "소띠 집 — 동쪽 창 열고 부엌 살피기"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "tidy",
+     "title": "세 띠 함께 — 철마다 조금씩 정리하는 순서"
+    },
+    {
+     "id": "c07",
+     "layout": "years",
+     "animal": "뱀",
+     "title": "뱀띠 출생연도별 — 집에서 챙길 것",
+     "years": [
+      1941,
+      1953,
+      1965,
+      1977,
+      1989,
+      2001
+     ]
+    },
+    {
+     "id": "c08",
+     "layout": "years",
+     "animal": "닭",
+     "title": "닭띠 출생연도별 — 집에서 챙길 것",
+     "years": [
+      1933,
+      1945,
+      1957,
+      1969,
+      1981,
+      1993,
+      2005
+     ]
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "소",
+     "title": "소띠 출생연도별 — 집에서 챙길 것",
+     "years": [
+      1937,
+      1949,
+      1961,
+      1973,
+      1985,
+      1997,
+      2009
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c11",
+     "layout": "lucky",
+     "title": "집 안에 쓰는 행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "뱀": {
+     "animal": "뱀",
+     "branch": "사",
+     "element": "불",
+     "group": "사유축",
+     "group_animals": [
+      "뱀",
+      "닭",
+      "소"
+     ],
+     "sinsal_2027": "월살",
+     "sinsal_plain": "달빛이 마른 듯 쉬어 가는 해",
+     "sinsal_advice": "서두르지 말고 준비·저축으로 속을 채우기",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2019,
+       2020,
+       2021
+      ],
+      "next": [
+       2031,
+       2032,
+       2033
+      ]
+     },
+     "relations_with_2027": [],
+     "relation_main": "",
+     "relation_plain": [],
+     "stem_ding_is": "비겁",
+     "branch_mi_is": "식상",
+     "energy_plain": [
+      "정(丁) 불 → 나와 같은 기운",
+      "미(未) 흙 → 내가 베푸는 기운(재물을 낳음)"
+     ],
+     "tier_total": "길",
+     "tier_total_line": "같은 기운의 해",
+     "tier_money": "보통",
+     "tier_money_line": "베풀면 도는 해",
+     "months_good": [
+      8,
+      1,
+      9
+     ],
+     "months_good_why": [
+      "8월 육합",
+      "1월 삼합",
+      "9월 삼합"
+     ],
+     "months_caution": [
+      11,
+      10,
+      2
+     ],
+     "months_caution_why": [
+      "11월 충",
+      "10월 원진",
+      "2월 형"
+     ],
+     "months_money_good": [
+      8,
+      9,
+      1
+     ],
+     "months_money_caution": [
+      11,
+      5,
+      6
+     ],
+     "months_body_good": [
+      3,
+      5,
+      6
+     ],
+     "months_body_caution": [
+      11,
+      12,
+      2
+     ],
+     "months_trip_good": [
+      1,
+      4,
+      7
+     ],
+     "health": {
+      "part": "심장·열",
+      "why": "불 기운이 겹침",
+      "habit": "더울 땐 쉬기",
+      "line": "땀나면 바로 쉬기"
+     },
+     "lucky": {
+      "colors": "노랑·황토",
+      "numbers": "5·10",
+      "direction": "가운데",
+      "tip": "집 가운데 정리",
+      "element": "흙",
+      "why": "흙이 열을 덜어요"
+     },
+     "years": [
+      {
+       "year": 1941,
+       "yy": "41",
+       "age_2027": 86,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1953,
+       "yy": "53",
+       "age_2027": 74,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1965,
+       "yy": "65",
+       "age_2027": 62,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1977,
+       "yy": "77",
+       "age_2027": 50,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1989,
+       "yy": "89",
+       "age_2027": 38,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 2001,
+       "yy": "01",
+       "age_2027": 26,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "2000년대"
+      }
+     ]
+    },
+    "닭": {
+     "animal": "닭",
+     "branch": "유",
+     "element": "쇠",
+     "group": "사유축",
+     "group_animals": [
+      "뱀",
+      "닭",
+      "소"
+     ],
+     "sinsal_2027": "월살",
+     "sinsal_plain": "달빛이 마른 듯 쉬어 가는 해",
+     "sinsal_advice": "서두르지 말고 준비·저축으로 속을 채우기",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2019,
+       2020,
+       2021
+      ],
+      "next": [
+       2031,
+       2032,
+       2033
+      ]
+     },
+     "relations_with_2027": [],
+     "relation_main": "",
+     "relation_plain": [],
+     "stem_ding_is": "관성",
+     "branch_mi_is": "인성",
+     "energy_plain": [
+      "정(丁) 불 → 나를 다잡는 기운(맡을 일이 늚)",
+      "미(未) 흙 → 나를 돕는 기운"
+     ],
+     "tier_total": "보통",
+     "tier_total_line": "맡은 일 많은 해",
+     "tier_money": "보통",
+     "tier_money_line": "꾸준히 모으는 해",
+     "months_good": [
+      4,
+      1,
+      5
+     ],
+     "months_good_why": [
+      "4월 육합",
+      "1월 삼합",
+      "5월 삼합"
+     ],
+     "months_caution": [
+      3,
+      2
+     ],
+     "months_caution_why": [
+      "3월 충",
+      "2월 원진"
+     ],
+     "months_money_good": [
+      4,
+      11,
+      12
+     ],
+     "months_money_caution": [
+      3,
+      8,
+      9
+     ],
+     "months_body_good": [
+      4,
+      1,
+      7
+     ],
+     "months_body_caution": [
+      3,
+      6,
+      2
+     ],
+     "months_trip_good": [
+      11,
+      12
+     ],
+     "health": {
+      "part": "목·기관지",
+      "why": "불이 쇠를 누름",
+      "habit": "목 따뜻하게",
+      "line": "환절기 목 감싸기"
+     },
+     "lucky": {
+      "colors": "검정·남색",
+      "numbers": "1·6",
+      "direction": "북쪽",
+      "tip": "북쪽 창 환기",
+      "element": "물",
+      "why": "물이 불을 식혀요"
+     },
+     "years": [
+      {
+       "year": 1933,
+       "yy": "33",
+       "age_2027": 94,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1945,
+       "yy": "45",
+       "age_2027": 82,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1957,
+       "yy": "57",
+       "age_2027": 70,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1969,
+       "yy": "69",
+       "age_2027": 58,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1981,
+       "yy": "81",
+       "age_2027": 46,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1993,
+       "yy": "93",
+       "age_2027": 34,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2005,
+       "yy": "05",
+       "age_2027": 22,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "2000년대"
+      }
+     ]
+    },
+    "소": {
+     "animal": "소",
+     "branch": "축",
+     "element": "흙",
+     "group": "사유축",
+     "group_animals": [
+      "뱀",
+      "닭",
+      "소"
+     ],
+     "sinsal_2027": "월살",
+     "sinsal_plain": "달빛이 마른 듯 쉬어 가는 해",
+     "sinsal_advice": "서두르지 말고 준비·저축으로 속을 채우기",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2019,
+       2020,
+       2021
+      ],
+      "next": [
+       2031,
+       2032,
+       2033
+      ]
+     },
+     "relations_with_2027": [
+      "충",
+      "형"
+     ],
+     "relation_main": "충",
+     "relation_plain": [
+      "정면으로 부딪히는 기운(충) — 큰 결정은 천천히",
+      "서두르면 엇나가는 사이(축술미 형) — 한 박자 쉬기"
+     ],
+     "stem_ding_is": "인성",
+     "branch_mi_is": "비겁",
+     "energy_plain": [
+      "정(丁) 불 → 나를 돕는 기운",
+      "미(未) 흙 → 나와 같은 기운"
+     ],
+     "tier_total": "조심",
+     "tier_total_line": "충·큰 결정은 천천히",
+     "tier_money": "조심",
+     "tier_money_line": "충·큰 지출 조심",
+     "months_good": [
+      12,
+      5,
+      9
+     ],
+     "months_good_why": [
+      "12월 육합",
+      "5월 삼합",
+      "9월 삼합"
+     ],
+     "months_caution": [
+      7,
+      6,
+      10
+     ],
+     "months_caution_why": [
+      "7월 충",
+      "6월 원진",
+      "10월 형"
+     ],
+     "months_money_good": [
+      12,
+      11,
+      9
+     ],
+     "months_money_caution": [
+      7,
+      1,
+      4
+     ],
+     "months_body_good": [
+      5,
+      1,
+      4
+     ],
+     "months_body_caution": [
+      7,
+      2,
+      3
+     ],
+     "months_trip_good": [
+      11,
+      8,
+      9
+     ],
+     "health": {
+      "part": "위장·소화",
+      "why": "흙 기운이 겹침",
+      "habit": "천천히 먹기",
+      "line": "충·운동은 가볍게"
+     },
+     "lucky": {
+      "colors": "초록·연두",
+      "numbers": "3·8",
+      "direction": "동쪽",
+      "tip": "동쪽 창 열기",
+      "element": "나무",
+      "why": "나무가 흙을 풀어요"
+     },
+     "years": [
+      {
+       "year": 1937,
+       "yy": "37",
+       "age_2027": 90,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1949,
+       "yy": "49",
+       "age_2027": 78,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1961,
+       "yy": "61",
+       "age_2027": 66,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1973,
+       "yy": "73",
+       "age_2027": 54,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1985,
+       "yy": "85",
+       "age_2027": 42,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1997,
+       "yy": "97",
+       "age_2027": 30,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2009,
+       "yy": "09",
+       "age_2027": 18,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "2000년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E36",
+   "publish": "2027-01-22",
+   "weekday": "금",
+   "kind": "single",
+   "group": "신자진",
+   "animals": [
+    "원숭이"
+   ],
+   "sinsal": "천살",
+   "samjae": "",
+   "title": "2027년 원숭이띠 재물운 깊이 보기 | 꾸준히 모으는 살림 · 천살 욕심 덜고 지키는 법 · 출생연도별 풀이",
+   "search": "2027년 원숭이띠 재물운 깊이 보기",
+   "thumb": {
+    "big": "2027 원숭이띠",
+    "sub": "재물운",
+    "pill": "조금씩 꾸준히"
+   },
+   "angle": "E14(원숭이띠 총운 고루)·E22(건강)·E01·E28과 달리 재물만 깊게 본다. 재물은 '꾸준히 모으는 해'다. 정(丁) 불이 나를 다잡는 기운이라 맡은 일이 늘고, 그 일로 들어오는 돈을 지키는 해로 푼다. 미(未) 흙은 나를 돕는 기운이라 도움을 받되 돈 부탁은 선을 정한다. 재물 좋은 달은 5·12·11월, 아낄 달은 2·8·9월로 봄 초입과 늦여름·초가을이다. 천살은 큰 욕심보다 작은 셈을 꾸준히 하는 쪽으로 잇는다. 투자 말 없이 살림·용돈·저축 습관만 다룬다.",
+   "qa_seeds": [
+    "원숭이띠는 올해 큰돈 쓸 일을 언제로 잡으면 좋을까요?",
+    "가족이 돈 부탁을 하면 어떻게 하면 좋을까요?",
+    "연금으로 사는데 올해 아껴야 할 달이 있나요?",
+    "봄 초입에 돈 나갈 일이 많은데 괜찮을까요?"
+   ],
+   "next": "E37",
+   "next_title": "2027년 호랑이띠·말띠·개띠 사람 운 | 셋이 손잡는 법 · 반안살 기운 살리는 말과 몸가짐 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-22 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "money",
+     "title": "꾸준히 모으는 해 — 원숭이띠 재물의 결"
+    },
+    {
+     "id": "c02",
+     "layout": "card",
+     "topic": "work",
+     "title": "맡은 일이 곧 살림 — 일로 들어온 돈 지키기"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "saving",
+     "title": "작은 돈 모으기 — 날마다 하는 셈"
+    },
+    {
+     "id": "c04",
+     "layout": "table",
+     "table": "months1",
+     "title": "좋은 달·조심할 달"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "calendar",
+     "title": "재물 달력 — 움직일 달과 아낄 달"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "sinsal",
+     "title": "천살 욕심 덜고 지키는 법 — 큰 욕심 대신 작은 셈"
+    },
+    {
+     "id": "c07",
+     "layout": "table",
+     "table": "people12",
+     "title": "돈 일 함께 하기 좋은 띠·말 아낄 띠"
+    },
+    {
+     "id": "c08",
+     "layout": "years",
+     "animal": "원숭이",
+     "title": "출생연도별 풀이 ① 32·44·56·68년생 — 용돈과 살림",
+     "years": [
+      1932,
+      1944,
+      1956,
+      1968
+     ]
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "원숭이",
+     "title": "출생연도별 풀이 ② 80·92·04년생 — 일과 첫 저축",
+     "years": [
+      1980,
+      1992,
+      2004
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c11",
+     "layout": "lucky",
+     "title": "지갑·살림에 쓰는 행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "원숭이": {
+     "animal": "원숭이",
+     "branch": "신",
+     "element": "쇠",
+     "group": "신자진",
+     "group_animals": [
+      "원숭이",
+      "쥐",
+      "용"
+     ],
+     "sinsal_2027": "천살",
+     "sinsal_plain": "하늘의 기운이 드는 해",
+     "sinsal_advice": "몸을 낮추고 겸손하게, 큰 욕심보다 마음 다스리기",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2022,
+       2023,
+       2024
+      ],
+      "next": [
+       2034,
+       2035,
+       2036
+      ]
+     },
+     "relations_with_2027": [],
+     "relation_main": "",
+     "relation_plain": [],
+     "stem_ding_is": "관성",
+     "branch_mi_is": "인성",
+     "energy_plain": [
+      "정(丁) 불 → 나를 다잡는 기운(맡을 일이 늚)",
+      "미(未) 흙 → 나를 돕는 기운"
+     ],
+     "tier_total": "보통",
+     "tier_total_line": "맡은 일 많은 해",
+     "tier_money": "보통",
+     "tier_money_line": "꾸준히 모으는 해",
+     "months_good": [
+      5,
+      4,
+      12
+     ],
+     "months_good_why": [
+      "5월 육합",
+      "4월 삼합",
+      "12월 삼합"
+     ],
+     "months_caution": [
+      2,
+      3
+     ],
+     "months_caution_why": [
+      "2월 충",
+      "3월 원진"
+     ],
+     "months_money_good": [
+      5,
+      12,
+      11
+     ],
+     "months_money_caution": [
+      2,
+      8,
+      9
+     ],
+     "months_body_good": [
+      4,
+      1,
+      7
+     ],
+     "months_body_caution": [
+      2,
+      6,
+      3
+     ],
+     "months_trip_good": [
+      11,
+      12
+     ],
+     "health": {
+      "part": "목·기관지",
+      "why": "불이 쇠를 누름",
+      "habit": "목 따뜻하게",
+      "line": "환절기 목 감싸기"
+     },
+     "lucky": {
+      "colors": "검정·남색",
+      "numbers": "1·6",
+      "direction": "북쪽",
+      "tip": "북쪽 창 환기",
+      "element": "물",
+      "why": "물이 불을 식혀요"
+     },
+     "years": [
+      {
+       "year": 1932,
+       "yy": "32",
+       "age_2027": 95,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1944,
+       "yy": "44",
+       "age_2027": 83,
+       "hwangap": false,
+       "stem_god": "상관",
+       "good": "재주·말솜씨",
+       "good_line": "솜씨 보일 해",
+       "caution": "말실수",
+       "caution_line": "한 번 더 생각",
+       "stem_note": "",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1956,
+       "yy": "56",
+       "age_2027": 71,
+       "hwangap": false,
+       "stem_god": "겁재",
+       "good": "형제·동료",
+       "good_line": "함께하면 좋은 해",
+       "caution": "돈거래",
+       "caution_line": "같이 쓰는 돈 정리",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1968,
+       "yy": "68",
+       "age_2027": 59,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1980,
+       "yy": "80",
+       "age_2027": 47,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1992,
+       "yy": "92",
+       "age_2027": 35,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2004,
+       "yy": "04",
+       "age_2027": 23,
+       "hwangap": false,
+       "stem_god": "상관",
+       "good": "재주·말솜씨",
+       "good_line": "솜씨 보일 해",
+       "caution": "말실수",
+       "caution_line": "한 번 더 생각",
+       "stem_note": "",
+       "decade": "2000년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E37",
+   "publish": "2027-01-25",
+   "weekday": "월",
+   "kind": "group",
+   "group": "인오술",
+   "animals": [
+    "호랑이",
+    "말",
+    "개"
+   ],
+   "sinsal": "반안살",
+   "samjae": "",
+   "title": "2027년 호랑이띠·말띠·개띠 사람 운 | 셋이 손잡는 법 · 반안살 기운 살리는 말과 몸가짐 · 출생연도별 풀이",
+   "search": "2027년 호랑이띠·말띠·개띠 사람 운",
+   "thumb": {
+    "big": "호랑이·말·개",
+    "sub": "사람 운",
+    "pill": "먼저 손 내밀기"
+   },
+   "angle": "E03(반안살 묶음 총론)·E18(내년 삼재 준비)·E06·E11·E12(띠 단독)·E23(개띠 약속)·E29(말띠 재물·일)·E31(호랑이띠 건강)과 달리 '사람 사이'만 본다. 정미년과의 관계가 띠마다 다르다. 말띠는 육합이라 손발 맞는 짝을 곁에 두고, 개띠는 형·파라 서두르지 않고 약속을 다시 확인하며, 호랑이띠는 직접 관계가 없는 대신 베풀수록 사람이 모이는 해로 푼다. 반안살은 자리 있는 사람답게 말을 아끼고 먼저 챙기는 몸가짐으로 잇는다. 세 띠가 한 무리라 가족·친구·모임에서 서로 손잡는 법을 담고, 내년을 함께 맞을 동무 만들기도 한 꼭지 다룬다. 마음 열기 좋은 달은 세 띠 표로 짚는다.",
+   "qa_seeds": [
+    "개띠 남편과 말띠 아내, 올해 사이는 어떻게 지내면 좋을까요?",
+    "모임에서 말실수를 줄이려면 어떻게 하면 좋을까요?",
+    "오래 연락이 끊긴 친구에게 먼저 연락해도 될까요?",
+    "호랑이띠는 올해 누구와 함께하면 힘이 될까요?"
+   ],
+   "next": "E38",
+   "next_title": "2027년 양띠 건강 깊이 보기 | 천천히 먹는 밥상 · 날삼재 몸 가볍게 마무리하는 법 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-25 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "people",
+     "title": "한 무리 세 띠, 올해 사람 사이 읽기"
+    },
+    {
+     "id": "c02",
+     "layout": "table",
+     "table": "months3",
+     "title": "좋은 달·조심할 달 — 세 띠 한눈에"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "tiger",
+     "title": "호랑이띠 — 베풀며 넓히는 사람 사이"
+    },
+    {
+     "id": "c04",
+     "layout": "card",
+     "topic": "horse",
+     "title": "말띠 — 손발 맞는 짝과 함께"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "dog",
+     "title": "개띠 — 약속 다시 확인하는 사이"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "words",
+     "title": "반안살 기운 살리는 말씨 — 자리 있는 사람의 말"
+    },
+    {
+     "id": "c07",
+     "layout": "card",
+     "topic": "together",
+     "title": "세 띠가 서로 돕는 법 — 가족·친구·모임"
+    },
+    {
+     "id": "c08",
+     "layout": "years",
+     "animal": "호랑이",
+     "title": "호랑이띠 출생연도별 — 곁에 둘 사람",
+     "years": [
+      1938,
+      1950,
+      1962,
+      1974,
+      1986,
+      1998
+     ]
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "말",
+     "title": "말띠 출생연도별 — 곁에 둘 사람",
+     "years": [
+      1930,
+      1942,
+      1954,
+      1966,
+      1978,
+      1990,
+      2002
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "years",
+     "animal": "개",
+     "title": "개띠 출생연도별 — 곁에 둘 사람",
+     "years": [
+      1934,
+      1946,
+      1958,
+      1970,
+      1982,
+      1994,
+      2006
+     ]
+    },
+    {
+     "id": "c11",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c12",
+     "layout": "lucky",
+     "title": "행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "호랑이": {
+     "animal": "호랑이",
+     "branch": "인",
+     "element": "나무",
+     "group": "인오술",
+     "group_animals": [
+      "호랑이",
+      "말",
+      "개"
+     ],
+     "sinsal_2027": "반안살",
+     "sinsal_plain": "말 안장에 오르는 해",
+     "sinsal_advice": "자리를 다지고 명예를 챙기기 좋은 때 — 기운 살리는 해",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2016,
+       2017,
+       2018
+      ],
+      "next": [
+       2028,
+       2029,
+       2030
+      ]
+     },
+     "relations_with_2027": [],
+     "relation_main": "",
+     "relation_plain": [],
+     "stem_ding_is": "식상",
+     "branch_mi_is": "재성",
+     "energy_plain": [
+      "정(丁) 불 → 내가 베푸는 기운(재물을 낳음)",
+      "미(未) 흙 → 재물 기운"
+     ],
+     "tier_total": "보통",
+     "tier_total_line": "베풀수록 좋은 해",
+     "tier_money": "길",
+     "tier_money_line": "재물 기운 드는 해",
+     "months_good": [
+      11,
+      6,
+      10
+     ],
+     "months_good_why": [
+      "11월 육합",
+      "6월 삼합",
+      "10월 삼합"
+     ],
+     "months_caution": [
+      8,
+      9,
+      5
+     ],
+     "months_caution_why": [
+      "8월 충",
+      "9월 원진",
+      "5월 형"
+     ],
+     "months_money_good": [
+      10,
+      1,
+      4
+     ],
+     "months_money_caution": [
+      8,
+      2,
+      3
+     ],
+     "months_body_good": [
+      11,
+      12,
+      2
+     ],
+     "months_body_caution": [
+      8,
+      9,
+      5
+     ],
+     "months_trip_good": [
+      6
+     ],
+     "health": {
+      "part": "눈·피로",
+      "why": "불로 기운이 빠짐",
+      "habit": "일찍 자기",
+      "line": "눈 자주 쉬기"
+     },
+     "lucky": {
+      "colors": "검정·남색",
+      "numbers": "1·6",
+      "direction": "북쪽",
+      "tip": "북쪽 창 환기",
+      "element": "물",
+      "why": "물이 채워 줘요"
+     },
+     "years": [
+      {
+       "year": 1938,
+       "yy": "38",
+       "age_2027": 89,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1950,
+       "yy": "50",
+       "age_2027": 77,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1962,
+       "yy": "62",
+       "age_2027": 65,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1974,
+       "yy": "74",
+       "age_2027": 53,
+       "hwangap": false,
+       "stem_god": "상관",
+       "good": "재주·말솜씨",
+       "good_line": "솜씨 보일 해",
+       "caution": "말실수",
+       "caution_line": "한 번 더 생각",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1986,
+       "yy": "86",
+       "age_2027": 41,
+       "hwangap": false,
+       "stem_god": "겁재",
+       "good": "형제·동료",
+       "good_line": "함께하면 좋은 해",
+       "caution": "돈거래",
+       "caution_line": "같이 쓰는 돈 정리",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1998,
+       "yy": "98",
+       "age_2027": 29,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "1990년대"
+      }
+     ]
+    },
+    "말": {
+     "animal": "말",
+     "branch": "오",
+     "element": "불",
+     "group": "인오술",
+     "group_animals": [
+      "호랑이",
+      "말",
+      "개"
+     ],
+     "sinsal_2027": "반안살",
+     "sinsal_plain": "말 안장에 오르는 해",
+     "sinsal_advice": "자리를 다지고 명예를 챙기기 좋은 때 — 기운 살리는 해",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2016,
+       2017,
+       2018
+      ],
+      "next": [
+       2028,
+       2029,
+       2030
+      ]
+     },
+     "relations_with_2027": [
+      "육합"
+     ],
+     "relation_main": "육합",
+     "relation_plain": [
+      "손발이 맞는 짝(육합)"
+     ],
+     "stem_ding_is": "비겁",
+     "branch_mi_is": "식상",
+     "energy_plain": [
+      "정(丁) 불 → 나와 같은 기운",
+      "미(未) 흙 → 내가 베푸는 기운(재물을 낳음)"
+     ],
+     "tier_total": "대길",
+     "tier_total_line": "정미년과 육합",
+     "tier_money": "길",
+     "tier_money_line": "정미년과 육합",
+     "months_good": [
+      7,
+      2,
+      10
+     ],
+     "months_good_why": [
+      "7월 육합",
+      "2월 삼합",
+      "10월 삼합"
+     ],
+     "months_caution": [
+      12,
+      1
+     ],
+     "months_caution_why": [
+      "12월 충",
+      "1월 원진"
+     ],
+     "months_money_good": [
+      7,
+      8,
+      9
+     ],
+     "months_money_caution": [
+      12,
+      5,
+      6
+     ],
+     "months_body_good": [
+      2,
+      3,
+      5
+     ],
+     "months_body_caution": [
+      12,
+      11,
+      1
+     ],
+     "months_trip_good": [
+      8,
+      1,
+      4
+     ],
+     "health": {
+      "part": "심장·열",
+      "why": "불 기운이 겹침",
+      "habit": "더울 땐 쉬기",
+      "line": "합·같이 걷기"
+     },
+     "lucky": {
+      "colors": "노랑·황토",
+      "numbers": "5·10",
+      "direction": "가운데",
+      "tip": "집 가운데 정리",
+      "element": "흙",
+      "why": "흙이 열을 덜어요"
+     },
+     "years": [
+      {
+       "year": 1930,
+       "yy": "30",
+       "age_2027": 97,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1942,
+       "yy": "42",
+       "age_2027": 85,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1954,
+       "yy": "54",
+       "age_2027": 73,
+       "hwangap": false,
+       "stem_god": "상관",
+       "good": "재주·말솜씨",
+       "good_line": "솜씨 보일 해",
+       "caution": "말실수",
+       "caution_line": "한 번 더 생각",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1966,
+       "yy": "66",
+       "age_2027": 61,
+       "hwangap": false,
+       "stem_god": "겁재",
+       "good": "형제·동료",
+       "good_line": "함께하면 좋은 해",
+       "caution": "돈거래",
+       "caution_line": "같이 쓰는 돈 정리",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1978,
+       "yy": "78",
+       "age_2027": 49,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1990,
+       "yy": "90",
+       "age_2027": 37,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2002,
+       "yy": "02",
+       "age_2027": 25,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "2000년대"
+      }
+     ]
+    },
+    "개": {
+     "animal": "개",
+     "branch": "술",
+     "element": "흙",
+     "group": "인오술",
+     "group_animals": [
+      "호랑이",
+      "말",
+      "개"
+     ],
+     "sinsal_2027": "반안살",
+     "sinsal_plain": "말 안장에 오르는 해",
+     "sinsal_advice": "자리를 다지고 명예를 챙기기 좋은 때 — 기운 살리는 해",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2016,
+       2017,
+       2018
+      ],
+      "next": [
+       2028,
+       2029,
+       2030
+      ]
+     },
+     "relations_with_2027": [
+      "형",
+      "파"
+     ],
+     "relation_main": "형",
+     "relation_plain": [
+      "서두르면 엇나가는 사이(축술미 형) — 한 박자 쉬기",
+      "약속이 흔들리는 사이(파) — 약속 다시 확인"
+     ],
+     "stem_ding_is": "인성",
+     "branch_mi_is": "비겁",
+     "energy_plain": [
+      "정(丁) 불 → 나를 돕는 기운",
+      "미(未) 흙 → 나와 같은 기운"
+     ],
+     "tier_total": "조심",
+     "tier_total_line": "형·서두르지 않기",
+     "tier_money": "조심",
+     "tier_money_line": "형·돈 약속 조심",
+     "months_good": [
+      3,
+      2,
+      6
+     ],
+     "months_good_why": [
+      "3월 육합",
+      "2월 삼합",
+      "6월 삼합"
+     ],
+     "months_caution": [
+      4,
+      5,
+      1
+     ],
+     "months_caution_why": [
+      "4월 충",
+      "5월 원진",
+      "1월 형"
+     ],
+     "months_money_good": [
+      11,
+      12,
+      3
+     ],
+     "months_money_caution": [
+      4,
+      1,
+      7
+     ],
+     "months_body_good": [
+      6,
+      10
+     ],
+     "months_body_caution": [
+      4,
+      1,
+      5
+     ],
+     "months_trip_good": [
+      8,
+      9
+     ],
+     "health": {
+      "part": "위장·소화",
+      "why": "흙 기운이 겹침",
+      "habit": "천천히 먹기",
+      "line": "형·넘어짐 조심"
+     },
+     "lucky": {
+      "colors": "초록·연두",
+      "numbers": "3·8",
+      "direction": "동쪽",
+      "tip": "동쪽 창 열기",
+      "element": "나무",
+      "why": "나무가 흙을 풀어요"
+     },
+     "years": [
+      {
+       "year": 1934,
+       "yy": "34",
+       "age_2027": 93,
+       "hwangap": false,
+       "stem_god": "상관",
+       "good": "재주·말솜씨",
+       "good_line": "솜씨 보일 해",
+       "caution": "말실수",
+       "caution_line": "한 번 더 생각",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1946,
+       "yy": "46",
+       "age_2027": 81,
+       "hwangap": false,
+       "stem_god": "겁재",
+       "good": "형제·동료",
+       "good_line": "함께하면 좋은 해",
+       "caution": "돈거래",
+       "caution_line": "같이 쓰는 돈 정리",
+       "stem_note": "",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1958,
+       "yy": "58",
+       "age_2027": 69,
+       "hwangap": false,
+       "stem_god": "정인",
+       "good": "문서·도장",
+       "good_line": "도움 받는 해",
+       "caution": "미루기",
+       "caution_line": "때 놓치지 않기",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1970,
+       "yy": "70",
+       "age_2027": 57,
+       "hwangap": false,
+       "stem_god": "정관",
+       "good": "명예·자리",
+       "good_line": "체면이 서는 해",
+       "caution": "체면 지출",
+       "caution_line": "겉치레 줄이기",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1982,
+       "yy": "82",
+       "age_2027": 45,
+       "hwangap": false,
+       "stem_god": "정재",
+       "good": "돈·인연",
+       "good_line": "합이 드는 해",
+       "caution": "정에 끌린 돈",
+       "caution_line": "빌려주기 조심",
+       "stem_note": "정임 천간합 — 돈과 인연이 붙는 해",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1994,
+       "yy": "94",
+       "age_2027": 33,
+       "hwangap": false,
+       "stem_god": "상관",
+       "good": "재주·말솜씨",
+       "good_line": "솜씨 보일 해",
+       "caution": "말실수",
+       "caution_line": "한 번 더 생각",
+       "stem_note": "",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2006,
+       "yy": "06",
+       "age_2027": 21,
+       "hwangap": false,
+       "stem_god": "겁재",
+       "good": "형제·동료",
+       "good_line": "함께하면 좋은 해",
+       "caution": "돈거래",
+       "caution_line": "같이 쓰는 돈 정리",
+       "stem_note": "",
+       "decade": "2000년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E38",
+   "publish": "2027-01-27",
+   "weekday": "수",
+   "kind": "single",
+   "group": "해묘미",
+   "animals": [
+    "양"
+   ],
+   "sinsal": "화개살",
+   "samjae": "날삼재",
+   "title": "2027년 양띠 건강 깊이 보기 | 천천히 먹는 밥상 · 날삼재 몸 가볍게 마무리하는 법 · 출생연도별 풀이",
+   "search": "2027년 양띠 건강 깊이 보기",
+   "thumb": {
+    "big": "2027 양띠",
+    "sub": "건강",
+    "pill": "천천히 먹기"
+   },
+   "angle": "E05(양띠 총운 고루)·E02·E24(날삼재 마무리)·E33(나들이)과 다르게 몸만 깊게 본다. E17(환갑과 가족)에서는 밥상이 한 꼭지뿐이었다. 미(未) 흙이 양띠와 겹치는 내 띠의 해라 위장과 소화를 챙긴다. 천천히 먹기, 꼭꼭 씹기, 하루를 천천히 보내는 걸음과 일정으로 푼다. 몸 편한 달은 6·5·4월로 봄과 초여름에 움직이고, 쉬어 갈 달은 1·2·10월로 겨울 한철과 가을 끝은 무리하지 않는다. 67년생 환갑 잔치 음식도 속 편하게 먹는 법을 담는다. 날삼재는 몸을 가볍게 마무리하는 쪽으로, 화개살은 고요한 쉼으로 잇는다. 의료 말은 쓰지 않는다.",
+   "qa_seeds": [
+    "밥을 빨리 먹는 버릇이 있는데 어떻게 고칠까요?",
+    "환갑 잔치 음식을 속 편하게 먹는 법이 있을까요?",
+    "겨울에 몸이 무거운데 걷기는 언제 시작하면 좋을까요?",
+    "날삼재라 몸을 더 살펴야 하나요?"
+   ],
+   "next": "E39",
+   "next_title": "2027년 토끼띠 가족과 자녀 운 | 베푸는 마음 전하는 법 · 날삼재 집안 마무리 잘하는 법 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-27 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "health",
+     "title": "흙 기운이 겹치는 해 — 양띠 몸 읽기"
+    },
+    {
+     "id": "c02",
+     "layout": "card",
+     "topic": "meal",
+     "title": "천천히 먹는 밥상 — 꼭꼭 씹기"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "pace",
+     "title": "내 띠의 해, 하루를 천천히 — 걸음과 일정"
+    },
+    {
+     "id": "c04",
+     "layout": "table",
+     "table": "months1",
+     "title": "좋은 달·조심할 달"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "calendar",
+     "title": "몸 달력 — 봄과 초여름에 움직이기"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "winter",
+     "title": "겨울 한철 나기 — 쉬어 갈 달 지내는 법"
+    },
+    {
+     "id": "c07",
+     "layout": "card",
+     "topic": "sinsal",
+     "title": "날삼재 몸 가볍게 마무리하는 법 — 고요한 쉼"
+    },
+    {
+     "id": "c08",
+     "layout": "years",
+     "animal": "양",
+     "title": "출생연도별 풀이 ① 31·43·55·67년생 — 밥상과 걸음",
+     "years": [
+      1931,
+      1943,
+      1955,
+      1967
+     ]
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "양",
+     "title": "출생연도별 풀이 ② 79·91·03년생 — 바쁜 날의 끼니",
+     "years": [
+      1979,
+      1991,
+      2003
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c11",
+     "layout": "lucky",
+     "title": "행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "양": {
+     "animal": "양",
+     "branch": "미",
+     "element": "흙",
+     "group": "해묘미",
+     "group_animals": [
+      "돼지",
+      "토끼",
+      "양"
+     ],
+     "sinsal_2027": "화개살",
+     "sinsal_plain": "빛나는 덮개, 마음이 깊어지는 해",
+     "sinsal_advice": "배움·정리·신앙에 좋은 때 — 혼자 끙끙대지 않기",
+     "samjae_2027": "날삼재",
+     "samjae_plain": "삼재가 나가는 마지막 해",
+     "samjae_years": {
+      "now": [
+       2025,
+       2026,
+       2027
+      ],
+      "next": [
+       2037,
+       2038,
+       2039
+      ]
+     },
+     "relations_with_2027": [
+      "같은 띠"
+     ],
+     "relation_main": "같은 띠",
+     "relation_plain": [
+      "내 띠의 해 — 기운이 겹쳐요"
+     ],
+     "stem_ding_is": "인성",
+     "branch_mi_is": "비겁",
+     "energy_plain": [
+      "정(丁) 불 → 나를 돕는 기운",
+      "미(未) 흙 → 나와 같은 기운"
+     ],
+     "tier_total": "길",
+     "tier_total_line": "내 띠의 해",
+     "tier_money": "보통",
+     "tier_money_line": "씀씀이 챙길 해",
+     "months_good": [
+      6,
+      3,
+      11
+     ],
+     "months_good_why": [
+      "6월 육합",
+      "3월 삼합",
+      "11월 삼합"
+     ],
+     "months_caution": [
+      1,
+      12,
+      10
+     ],
+     "months_caution_why": [
+      "1월 충",
+      "12월 원진",
+      "10월 형"
+     ],
+     "months_money_good": [
+      11,
+      6,
+      8
+     ],
+     "months_money_caution": [
+      1,
+      4,
+      7
+     ],
+     "months_body_good": [
+      6,
+      5,
+      4
+     ],
+     "months_body_caution": [
+      1,
+      2,
+      10
+     ],
+     "months_trip_good": [
+      5,
+      8,
+      9
+     ],
+     "health": {
+      "part": "위장·소화",
+      "why": "흙 기운이 겹침",
+      "habit": "천천히 먹기",
+      "line": "내 띠의 해·천천히"
+     },
+     "lucky": {
+      "colors": "초록·연두",
+      "numbers": "3·8",
+      "direction": "동쪽",
+      "tip": "동쪽 창 열기",
+      "element": "나무",
+      "why": "나무가 흙을 풀어요"
+     },
+     "years": [
+      {
+       "year": 1931,
+       "yy": "31",
+       "age_2027": 96,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1943,
+       "yy": "43",
+       "age_2027": 84,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1955,
+       "yy": "55",
+       "age_2027": 72,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1967,
+       "yy": "67",
+       "age_2027": 60,
+       "hwangap": true,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1979,
+       "yy": "79",
+       "age_2027": 48,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1991,
+       "yy": "91",
+       "age_2027": 36,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2003,
+       "yy": "03",
+       "age_2027": 24,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "2000년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E39",
+   "publish": "2027-01-29",
+   "weekday": "금",
+   "kind": "single",
+   "group": "해묘미",
+   "animals": [
+    "토끼"
+   ],
+   "sinsal": "화개살",
+   "samjae": "날삼재",
+   "title": "2027년 토끼띠 가족과 자녀 운 | 베푸는 마음 전하는 법 · 날삼재 집안 마무리 잘하는 법 · 출생연도별 풀이",
+   "search": "2027년 토끼띠 가족과 자녀 운",
+   "thumb": {
+    "big": "2027 토끼띠",
+    "sub": "가족과 자녀",
+    "pill": "마음은 말로 전하기"
+   },
+   "angle": "E10(토끼띠 총운·재물)·E27(배움·취미)·E02·E24·E33(묶음 편)과 달리 가족과 자녀만 본다. E17(양띠 환갑과 가족)·E32(용띠 도움 받는 해)와는 결이 반대다. 토끼띠는 정(丁) 불이 내가 베푸는 기운이라 자녀·손주에게 마음과 솜씨를 건네는 해로 푼다. 이야기 물려주기, 말과 손길로 표현하기가 그 예다. 미(未) 흙의 재물 기운은 가족을 돕되 무리하지 않는 살림의 선으로 잇는다. 가족 모임 좋은 달은 10·7·11월이고, 8·9·12월은 조용히 보낸다. 날삼재는 묵은 서운함을 풀며 부부가 함께 집안을 마무리하는 쪽으로 푼다. 같은 무리 돼지·양과는 한 팀이라는 점도 곁들인다.",
+   "qa_seeds": [
+    "자녀를 돕고 싶은데 어디까지 돕는 게 좋을까요?",
+    "손주를 맡아 키우게 됐는데 올해 무엇을 챙기면 좋을까요?",
+    "며느리나 사위와 서먹한데 먼저 다가가도 될까요?",
+    "가족 모임은 언제 하면 좋을까요?"
+   ],
+   "next": "E40",
+   "next_title": "2027년 소띠 나들이와 마음 쉼 | 여행 가기 좋은 달 · 월살 쉬어 가며 넘기는 법 · 출생연도별 풀이",
+   "from": "2027-01-05",
+   "publish_kst": "2027-01-29 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "family",
+     "title": "베푸는 기운의 해 — 가족이 먼저 느끼는 변화"
+    },
+    {
+     "id": "c02",
+     "layout": "card",
+     "topic": "children",
+     "title": "자녀에게 마음 전하기 — 말과 손길로"
+    },
+    {
+     "id": "c03",
+     "layout": "card",
+     "topic": "grandkids",
+     "title": "손주와 보내는 시간 — 이야기 물려주기"
+    },
+    {
+     "id": "c04",
+     "layout": "table",
+     "table": "people12",
+     "title": "가족 안에서 힘이 되는 띠·말 아낄 띠"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "spouse",
+     "title": "부부가 함께 날삼재 마무리 잘하는 법"
+    },
+    {
+     "id": "c06",
+     "layout": "table",
+     "table": "months1",
+     "title": "가족 모임 좋은 달·조용히 보낼 달"
+    },
+    {
+     "id": "c07",
+     "layout": "card",
+     "topic": "give",
+     "title": "베풀되 무리하지 않기 — 집안 살림의 선"
+    },
+    {
+     "id": "c08",
+     "layout": "years",
+     "animal": "토끼",
+     "title": "출생연도별 풀이 ① 39·51·63년생 — 자녀와 손주 사이",
+     "years": [
+      1939,
+      1951,
+      1963
+     ]
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "토끼",
+     "title": "출생연도별 풀이 ② 75·87·99년생 — 부모님과 내 아이 사이",
+     "years": [
+      1975,
+      1987,
+      1999
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c11",
+     "layout": "lucky",
+     "title": "행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "토끼": {
+     "animal": "토끼",
+     "branch": "묘",
+     "element": "나무",
+     "group": "해묘미",
+     "group_animals": [
+      "돼지",
+      "토끼",
+      "양"
+     ],
+     "sinsal_2027": "화개살",
+     "sinsal_plain": "빛나는 덮개, 마음이 깊어지는 해",
+     "sinsal_advice": "배움·정리·신앙에 좋은 때 — 혼자 끙끙대지 않기",
+     "samjae_2027": "날삼재",
+     "samjae_plain": "삼재가 나가는 마지막 해",
+     "samjae_years": {
+      "now": [
+       2025,
+       2026,
+       2027
+      ],
+      "next": [
+       2037,
+       2038,
+       2039
+      ]
+     },
+     "relations_with_2027": [
+      "삼합"
+     ],
+     "relation_main": "삼합",
+     "relation_plain": [
+      "한 팀(해묘미 삼합)"
+     ],
+     "stem_ding_is": "식상",
+     "branch_mi_is": "재성",
+     "energy_plain": [
+      "정(丁) 불 → 내가 베푸는 기운(재물을 낳음)",
+      "미(未) 흙 → 재물 기운"
+     ],
+     "tier_total": "대길",
+     "tier_total_line": "해묘미 삼합",
+     "tier_money": "대길",
+     "tier_money_line": "재물 기운·삼합",
+     "months_good": [
+      10,
+      7,
+      11
+     ],
+     "months_good_why": [
+      "10월 육합",
+      "7월 삼합",
+      "11월 삼합"
+     ],
+     "months_caution": [
+      9,
+      8,
+      12
+     ],
+     "months_caution_why": [
+      "9월 충",
+      "8월 원진",
+      "12월 형"
+     ],
+     "months_money_good": [
+      10,
+      7,
+      1
+     ],
+     "months_money_caution": [
+      9,
+      2,
+      3
+     ],
+     "months_body_good": [
+      11,
+      2,
+      3
+     ],
+     "months_body_caution": [
+      9,
+      8,
+      12
+     ],
+     "months_trip_good": [
+      5,
+      6
+     ],
+     "health": {
+      "part": "눈·피로",
+      "why": "불로 기운이 빠짐",
+      "habit": "일찍 자기",
+      "line": "삼합·모여 걷기"
+     },
+     "lucky": {
+      "colors": "검정·남색",
+      "numbers": "1·6",
+      "direction": "북쪽",
+      "tip": "북쪽 창 환기",
+      "element": "물",
+      "why": "물이 채워 줘요"
+     },
+     "years": [
+      {
+       "year": 1939,
+       "yy": "39",
+       "age_2027": 88,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1951,
+       "yy": "51",
+       "age_2027": 76,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1950년대"
+      },
+      {
+       "year": 1963,
+       "yy": "63",
+       "age_2027": 64,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1975,
+       "yy": "75",
+       "age_2027": 52,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1987,
+       "yy": "87",
+       "age_2027": 40,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1999,
+       "yy": "99",
+       "age_2027": 28,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1990년대"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "E40",
+   "publish": "2027-02-01",
+   "weekday": "월",
+   "kind": "single",
+   "group": "사유축",
+   "animals": [
+    "소"
+   ],
+   "sinsal": "월살",
+   "samjae": "",
+   "title": "2027년 소띠 나들이와 마음 쉼 | 여행 가기 좋은 달 · 월살 쉬어 가며 넘기는 법 · 출생연도별 풀이",
+   "search": "2027년 소띠 나들이와 마음 쉼",
+   "thumb": {
+    "big": "2027 소띠",
+    "sub": "나들이와 쉼",
+    "pill": "가볍게 떠나기"
+   },
+   "angle": "E07(소띠 총운 고루)·E20(재물 달력)·E25(이사·계약)·E35(집 돌보기)와 달리 나들이와 마음 쉼만 본다. E28·E33의 묶음 나들이와 달리 소띠 한 띠가 정미년과 충·형인 점을 '쉼표 찍기'로 푼다. 여행 좋은 달은 11·8·9월로 늦여름·초가을과 늦가을이다. 조심할 달(7·6·10월)에는 가까운 곳에서 쉰다. 몸 편한 달 5·1·4월에는 가벼운 걷기를 하며 운동은 가볍게 한다. 여행 짐에는 속 편한 먹거리를 넣고 천천히 먹는다. 월살은 일정을 느슨하게 잡고 쉬어 가는 해로 잇는다. 함께 떠나면 편한 띠는 사람 표로 짚는다.",
+   "qa_seeds": [
+    "소띠는 올해 해외여행을 가도 괜찮을까요?",
+    "여름 휴가를 꼭 가야 하는데 어떻게 다녀오면 좋을까요?",
+    "부부가 띠가 다른데 여행 날은 누구에게 맞추면 좋을까요?",
+    "무리 없는 나들이 일정은 어떻게 짜면 좋을까요?"
+   ],
+   "next": null,
+   "next_title": null,
+   "from": "2027-01-05",
+   "publish_kst": "2027-02-01 20:00",
+   "chapters": [
+    {
+     "id": "c01",
+     "layout": "card",
+     "topic": "rest",
+     "title": "충이 든 해, 마음에 쉼표 찍는 법"
+    },
+    {
+     "id": "c02",
+     "layout": "card",
+     "topic": "trip",
+     "title": "소띠 나들이 — 늦여름·초가을과 늦가을 길"
+    },
+    {
+     "id": "c03",
+     "layout": "table",
+     "table": "months1",
+     "title": "좋은 달·조심할 달"
+    },
+    {
+     "id": "c04",
+     "layout": "card",
+     "topic": "calendar",
+     "title": "나들이 달력 — 떠날 달과 가까이 쉴 달"
+    },
+    {
+     "id": "c05",
+     "layout": "card",
+     "topic": "walk",
+     "title": "운동은 가볍게 — 쉬엄쉬엄 걷기"
+    },
+    {
+     "id": "c06",
+     "layout": "card",
+     "topic": "pack",
+     "title": "소띠 여행 짐 — 속 편한 먹거리 챙기기"
+    },
+    {
+     "id": "c07",
+     "layout": "card",
+     "topic": "sinsal",
+     "title": "월살 쉬어 가며 넘기는 법 — 일정은 느슨하게"
+    },
+    {
+     "id": "c08",
+     "layout": "table",
+     "table": "people12",
+     "title": "함께 떠나면 편한 띠·말 아낄 띠"
+    },
+    {
+     "id": "c09",
+     "layout": "years",
+     "animal": "소",
+     "title": "출생연도별 풀이 ① 37·49·61년생 — 가까운 길, 편한 걸음",
+     "years": [
+      1937,
+      1949,
+      1961
+     ]
+    },
+    {
+     "id": "c10",
+     "layout": "years",
+     "animal": "소",
+     "title": "출생연도별 풀이 ② 73·85·97·09년생 — 바쁜 해의 짧은 휴가",
+     "years": [
+      1973,
+      1985,
+      1997,
+      2009
+     ]
+    },
+    {
+     "id": "c11",
+     "layout": "qa",
+     "title": "자주 묻는 질문"
+    },
+    {
+     "id": "c12",
+     "layout": "lucky",
+     "title": "행운의 색·숫자·방향"
+    }
+   ],
+   "facts": {
+    "소": {
+     "animal": "소",
+     "branch": "축",
+     "element": "흙",
+     "group": "사유축",
+     "group_animals": [
+      "뱀",
+      "닭",
+      "소"
+     ],
+     "sinsal_2027": "월살",
+     "sinsal_plain": "달빛이 마른 듯 쉬어 가는 해",
+     "sinsal_advice": "서두르지 말고 준비·저축으로 속을 채우기",
+     "samjae_2027": "",
+     "samjae_plain": "",
+     "samjae_years": {
+      "last": [
+       2019,
+       2020,
+       2021
+      ],
+      "next": [
+       2031,
+       2032,
+       2033
+      ]
+     },
+     "relations_with_2027": [
+      "충",
+      "형"
+     ],
+     "relation_main": "충",
+     "relation_plain": [
+      "정면으로 부딪히는 기운(충) — 큰 결정은 천천히",
+      "서두르면 엇나가는 사이(축술미 형) — 한 박자 쉬기"
+     ],
+     "stem_ding_is": "인성",
+     "branch_mi_is": "비겁",
+     "energy_plain": [
+      "정(丁) 불 → 나를 돕는 기운",
+      "미(未) 흙 → 나와 같은 기운"
+     ],
+     "tier_total": "조심",
+     "tier_total_line": "충·큰 결정은 천천히",
+     "tier_money": "조심",
+     "tier_money_line": "충·큰 지출 조심",
+     "months_good": [
+      12,
+      5,
+      9
+     ],
+     "months_good_why": [
+      "12월 육합",
+      "5월 삼합",
+      "9월 삼합"
+     ],
+     "months_caution": [
+      7,
+      6,
+      10
+     ],
+     "months_caution_why": [
+      "7월 충",
+      "6월 원진",
+      "10월 형"
+     ],
+     "months_money_good": [
+      12,
+      11,
+      9
+     ],
+     "months_money_caution": [
+      7,
+      1,
+      4
+     ],
+     "months_body_good": [
+      5,
+      1,
+      4
+     ],
+     "months_body_caution": [
+      7,
+      2,
+      3
+     ],
+     "months_trip_good": [
+      11,
+      8,
+      9
+     ],
+     "health": {
+      "part": "위장·소화",
+      "why": "흙 기운이 겹침",
+      "habit": "천천히 먹기",
+      "line": "충·운동은 가볍게"
+     },
+     "lucky": {
+      "colors": "초록·연두",
+      "numbers": "3·8",
+      "direction": "동쪽",
+      "tip": "동쪽 창 열기",
+      "element": "나무",
+      "why": "나무가 흙을 풀어요"
+     },
+     "years": [
+      {
+       "year": 1937,
+       "yy": "37",
+       "age_2027": 90,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1930년대"
+      },
+      {
+       "year": 1949,
+       "yy": "49",
+       "age_2027": 78,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
+       "stem_note": "",
+       "decade": "1940년대"
+      },
+      {
+       "year": 1961,
+       "yy": "61",
+       "age_2027": 66,
+       "hwangap": false,
+       "stem_god": "편관",
+       "good": "결단·정리",
+       "good_line": "미룬 일 끝내기",
+       "caution": "무리한 일정",
+       "caution_line": "쉬어 가며 하기",
+       "stem_note": "",
+       "decade": "1960년대"
+      },
+      {
+       "year": 1973,
+       "yy": "73",
+       "age_2027": 54,
+       "hwangap": false,
+       "stem_god": "편재",
+       "good": "큰돈 흐름",
+       "good_line": "돈이 크게 도는 해",
+       "caution": "돈 약속",
+       "caution_line": "서명은 천천히",
+       "stem_note": "정계 천간충 — 서명·돈 약속은 천천히",
+       "decade": "1970년대"
+      },
+      {
+       "year": 1985,
+       "yy": "85",
+       "age_2027": 42,
+       "hwangap": false,
+       "stem_god": "식신",
+       "good": "먹을 복·자식",
+       "good_line": "넉넉한 해",
+       "caution": "늘어지기",
+       "caution_line": "자주 걷기",
+       "stem_note": "",
+       "decade": "1980년대"
+      },
+      {
+       "year": 1997,
+       "yy": "97",
+       "age_2027": 30,
+       "hwangap": false,
+       "stem_god": "비견",
+       "good": "친구·자신감",
+       "good_line": "친구가 힘인 해",
+       "caution": "혼자 결정",
+       "caution_line": "의논하고 정하기",
+       "stem_note": "",
+       "decade": "1990년대"
+      },
+      {
+       "year": 2009,
+       "yy": "09",
+       "age_2027": 18,
+       "hwangap": false,
+       "stem_god": "편인",
+       "good": "배움·취미",
+       "good_line": "배우기 좋은 해",
+       "caution": "걱정 많음",
+       "caution_line": "생각은 짧게",
        "stem_note": "",
        "decade": "2000년대"
       }
