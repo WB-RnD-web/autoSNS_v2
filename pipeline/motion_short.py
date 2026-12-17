@@ -701,6 +701,42 @@ def outro_js(o):
     ])
 
 
+# ── 끝인사 띠(2026-12-17 · table_fx 날) — 표를 덮지 않고 제목 자리(위 84~ · 높이 260 안)에만 내려온다 ──────────
+#   07 12절 다음 후보 ② '끝 카드가 표를 덮지 않게'. 칸은 360 부터라 띠 아래 끝(84 + 260 = 344)이 칸에 닿지 않는다.
+BANNER_TOP, BANNER_H, BANNER_W = 84, 260, 1000
+CSS_OUTRO_BANNER = """
+#outro.banner{inset:auto;left:40px;top:84px;width:1000px;height:260px;}
+#outro.banner .opanel{left:0;top:0;width:1000px;height:260px;padding:0 30px;border-radius:36px;border-width:5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(22,15,10,.95);}
+#outro.banner .o1{margin-top:0;line-height:1.05;}
+#outro.banner .o2{margin-top:14px;}
+"""
+
+
+def outro_banner_sizes(o):
+    """(큰 줄 px, 작은 줄 px) — 띠 안 940px 한 줄씩."""
+    room = BANNER_W - 60
+    f1 = int(min(96, room / _outro_em(o.get("line1", ""))))
+    f2 = int(min(54, room / _outro_em(o.get("line2", ""))))
+    return f1, f2
+
+
+def outro_banner_html(o):
+    f1, f2 = outro_banner_sizes(o)
+    return (f'<div id="outro" class="banner"><div class="opanel">'
+            f'<div class="o1" style="font-size:{f1}px">{esc(o.get("line1", ""))}</div>'
+            f'<div class="o2" style="font-size:{f2}px">{esc(o.get("line2", ""))}</div></div></div>\n')
+
+
+def outro_banner_js(o):
+    S = float(o["start"])
+    t2 = float(o.get("t2", 1.0))
+    return "\n".join([
+        f'tl.fromTo("#outro",{{opacity:0,y:-40}},{{opacity:1,y:0,duration:0.3,ease:"back.out(1.6)"}},{S:.2f});',
+        f'tl.to("#outro .o2",{{scale:1.06,duration:0.2,ease:"sine.inOut",yoyo:true,repeat:1}},{S + t2:.2f});',
+    ])
+
+
 def _trim_silence(src, dst):
     """앞뒤 무음을 자른다(가운데 쉼은 그대로) · 모노 44.1kHz wav."""
     sh([FFMPEG, "-y", "-i", src, "-af",
@@ -1128,15 +1164,30 @@ def scene_html(i, sc, acc):
                 + f'<div class="wrap topwrap" style="top:{TOP_PAD}px">' + "".join(lhtml) + "</div>" + pill)
     elif t == "card":
         cells = []
+        fx = bool(sc.get("_fx"))                     # 표 쇼츠 훅·이펙트(table_fx · 12/20~) — 1위 칸을 맨 위에 크게
+        if fx:
+            import table_fx
+        pod = fx and table_fx.podium_ok(sc)
         for k, r in enumerate(sc.get("rows", [])):
             x, y = card_cell_xy(k)
+            w, h, size = CARD_W, CARD_H, ""
+            if pod:
+                x, y, w, h, size = table_fx.card_box(k)
             yrs = "·".join(f"{v % 100:02d}" for v in r.get("years", [])) + "년생"
+            rank = int(r.get("rank", k + 1))
             cls = "cell top3" if r.get("rank", 99) <= 3 else "cell"
+            if fx:
+                cls += table_fx.rank_cls(rank) + (f" {size}" if size else "")
+            ys = ls = ""
+            if size == "sm":                         # 작은 칸(4~12위)은 글자가 칸을 넘지 않게 줄인다
+                ys = f' style="font-size:{table_fx.fit(yrs, 26)}px"'
+                ls = f' style="font-size:{table_fx.fit(r.get("line", ""), 30)}px"'
             cells.append(
-                f'<div class="{cls}" id="{gid}-c{k}" style="left:{x}px;top:{y}px;width:{CARD_W}px;height:{CARD_H}px">'
-                f'<div class="rk">{int(r.get("rank", k + 1))}</div>'
+                f'<div class="{cls}" id="{gid}-c{k}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px">'
+                f'<div class="rk">{rank}</div>'
                 f'<div class="nm">{esc(r.get("animal", ""))}띠<span class="sc">{int(r.get("score", 0))}점</span></div>'
-                f'<div class="yr">{esc(yrs)}</div><div class="ln">{esc(r.get("line", ""))}</div></div>')
+                f'<div class="yr"{ys}>{esc(yrs)}</div><div class="ln"{ls}>{esc(r.get("line", ""))}</div>'
+                + (table_fx.cell_inner(f"{gid}-c{k}", rank) if fx else "") + '</div>')
         body = (f'<div class="cpill"><span class="pill" id="{gid}-pill"><span class="dot"></span>{esc(sc.get("pill",""))}</span></div>'
                 f'<div class="ctitle" id="{gid}-title">{esc(sc.get("title",""))}</div>' + "".join(cells)
                 + basis_html(gid, sc.get("basis"), CARD_TOP - 50))     # 순위 카드는 아래가 꽉 차서 제목과 칸 사이에
@@ -1223,14 +1274,21 @@ def scene_html(i, sc, acc):
         note_em = max(em(c.get("note", "")) for c in items) if items else 1.0
         fn = int(max(20, min(fn, (cw - 34) / note_em)))    # 4칸 줄(성씨 표)에서 한 줄이 '…'로 잘리지 않게
         cells = []
+        fx = bool(sc.get("_fx"))                     # 표 쇼츠 훅·이펙트(table_fx · 12/20~) — 1~3위 칸 꾸밈 · 물결 겹
+        if fx:
+            import table_fx
         for k, c in enumerate(items):
             x, y = xy[k]
             cls = "gcell hi" if c.get("hi") else "gcell"
+            rank = table_fx.rank_of(sc, k) if fx else None
+            if fx:
+                cls += table_fx.rank_cls(rank)
             cells.append(
                 f'<div class="{cls}" id="{gid}-c{k}" style="left:{x:.0f}px;top:{y:.0f}px;width:{cw:.0f}px;height:{ch:.0f}px">'
                 f'<div class="gb" style="top:{ch * 0.10:.0f}px;font-size:{fb}px">{esc(c.get("big", ""))}</div>'
                 f'<div class="gs" style="top:{ch * 0.12:.0f}px;font-size:{fs}px">{esc(c.get("small", ""))}</div>'
-                f'<div class="gn" style="bottom:{ch * 0.09:.0f}px;font-size:{fn}px">{esc(c.get("note", ""))}</div></div>')
+                f'<div class="gn" style="bottom:{ch * 0.09:.0f}px;font-size:{fn}px">{esc(c.get("note", ""))}</div>'
+                + (table_fx.cell_inner(f"{gid}-c{k}", rank) if fx else "") + '</div>')
         foot_y = (xy[-1][1] + ch + 22) if xy else GRID_BOTTOM
         bas = basis_html(gid, sc.get("basis"), GRID_TOP - 62)  # 제목(아래 끝 346)과 칸(470) 사이 — 표 크기는 그대로
         body = (f'<div class="gpill"><span class="pill" id="{gid}-pill"><span class="dot"></span>{esc(sc.get("pill",""))}</span></div>'
@@ -1538,7 +1596,27 @@ def scene_js(i, sc, acc, bar_h=560, presenter=False):
     return "\n".join(out)
 
 
-def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=None, intro=None):
+def table_boxes(sc):
+    """표 장면의 칸 자리 [(칸 번호, x, y, w, h)] — 띠 순위표(card)·내 것 찾기 표(grid)만(훅·이펙트 겹이 쓴다)."""
+    if sc.get("type") == "card":
+        import table_fx
+        pod = sc.get("_fx") and table_fx.podium_ok(sc)
+        out = []
+        for k in range(len(sc.get("rows") or [])):
+            x, y, w, h = (table_fx.card_box(k)[:4] if pod else (*card_cell_xy(k), CARD_W, CARD_H))
+            out.append((k, int(x), int(y), int(w), int(h)))
+        return out
+    if sc.get("type") == "grid":
+        cw, ch, xy = grid_layout(len(sc.get("cells") or []), sc.get("cols", 4))
+        return [(k, int(round(x)), int(round(y)), int(round(cw)), int(round(ch))) for k, (x, y) in enumerate(xy)]
+    return []
+
+
+def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=None, intro=None, fx=None):
+    """fx = 표 쇼츠 훅·이펙트(table_fx · build_motion 이 넘긴다): {narration, vo_t0, vo_dur, seal}. 있으면 첫 장면에 '_fx' 를 달고
+    도장 판(intro)은 그리지 않으며(띵·'왕별이 운세!'는 그대로) 끝인사는 표를 덮지 않는 띠로 그린다."""
+    if fx and scenes:
+        scenes = [dict(scenes[0], _fx=True)] + list(scenes[1:])
     css = f":root{{--acc:{acc};}}\n" + CSS.replace("#D97757", "var(--acc,#D97757)")
     if any(sc.get("_top") for sc in scenes):
         css += CSS_TOP
@@ -1570,13 +1648,28 @@ def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=No
         pr_html = presenter_html(scenes[0].get("brand", "왕별이") if scenes else "왕별이")
         js += "\n" + presenter_js(scenes, total)
     out_html = ""
-    if outro:
+    if outro and fx:
+        # 훅·이펙트 날: 끝인사는 제목 자리에만 띠로 — 표는 그대로 보인다(쇼츠가 처음으로 돌아가는 이음매에 표가 남는다)
+        css += CSS_OUTRO + CSS_OUTRO_BANNER
+        out_html = outro_banner_html(outro)
+        js += "\n" + outro_banner_js(outro)
+    elif outro:
         # 표 쇼츠 끝인사 — 덕담표(밝은 꽃 바탕) 뒤면 밝은 판, 그 밖(어두운 표)은 어두운 판
         css += CSS_OUTRO
         out_html = outro_html(outro, light=bool(scenes) and scenes[-1].get("type") == "bless")
         js += "\n" + outro_js(outro)
+    fx_html = ""
+    if fx and scenes:
+        import table_fx
+        css += table_fx.CSS
+        fx_html, fx_js = table_fx.overlay(scenes[0], table_boxes(scenes[0]), total, fx.get("narration", ""),
+                                          float(fx.get("vo_t0") or 0.0), fx.get("vo_dur"),
+                                          end_at=(float(outro["start"]) if outro else total), seal=fx.get("seal") or "1위")
+        js += "\n" + fx_js
     in_html = ""
-    if intro:
+    if intro and fx:
+        pass                                  # 도장 판 대신 1위 칸에 도장(table_fx) — 표를 가리지 않는다
+    elif intro:
         # 표 쇼츠 첫 1초 도장(intro.py) — 덕담표(밝은 꽃 바탕)면 밝은 판
         css += CSS_INTRO
         in_html = intro_html(intro, light=bool(intro.get("light")))
@@ -1599,7 +1692,7 @@ def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=No
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{total:.2f}" data-width="1080" data-height="1920">
 {bg_html}{''.join(parts)}
-{pr_html}{out_html}{in_html}<div id="progbase"></div><div id="prog"></div>
+{pr_html}{fx_html}{out_html}{in_html}<div id="progbase"></div><div id="prog"></div>
 <div id="fade"></div>
 </div>
 <script>
@@ -1782,7 +1875,13 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
             oa = None
     # 한 장 표처럼 내레이션이 짧은 형식은 최소 길이만큼 화면을 붙잡아 둔다(오디오는 apad 로 무음 채움)
     #   첫 화면 도장이 있으면 덮은 시간만큼 더(table_min_total · 끝인사까지 TOTAL_CAP 안)
-    min_total = table_min_total(spec.get("_min_total"), intro_st, oa["dur"] if oa else 0.0)
+    # ⓪' 표 쇼츠 훅·이펙트(table_fx · 12/20~) — 도장 판이 표를 덮지 않으니 덮던 시간만큼 늘리지 않는다
+    fx_st = None
+    if spec.get("_fx") and scenes:
+        fx_st = dict(spec["_fx"], narration=scenes[0].get("narration", ""), vo_t0=scenes[0]["start"],
+                     vo_dur=round(probe_dur(scenes[0]["_vo"]), 2), seal=(spec.get("_intro") or {}).get("seal") or "1위")
+    spec["_fx_applied"] = bool(fx_st)
+    min_total = table_min_total(spec.get("_min_total"), None if fx_st else intro_st, oa["dur"] if oa else 0.0)
     if total < min_total:
         scenes[-1]["clip"] = round(min_total - scenes[-1]["start"], 2)
         total = round(min_total, 2)
@@ -1803,7 +1902,7 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
     has_bg = _stage_bg(spec.get("_bg"))
     with open(os.path.join(PROJ, "index.html"), "w", encoding="utf-8") as f:
         acc = spec.get("accent") or topic_accent(spec.get("topic", ""))
-        f.write(build_html(scenes, total, acc, bg=has_bg, presenter=pr_on, outro=outro, intro=intro_st))
+        f.write(build_html(scenes, total, acc, bg=has_bg, presenter=pr_on, outro=outro, intro=intro_st, fx=fx_st))
     why = "" if pr_on or not presenter_on() else f" (토픽 {spec.get('topic', '')!r} 은 진행자 제외 — PRESENTER_TOPICS)"
     print(f"   🎙️ 진행자: {'별이·별하 번갈아' if duo else ('별하' if pr_on else '없음')}{why} · 목소리 {VO_BACKEND}")
     # ④ render
@@ -1820,6 +1919,8 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
     ot = f", 끝인사 {outro['dur']:.1f}s · 빠르기 ×{outro['tempo']:.2f}" if outro else ""
     if intro_st:
         ot += f", 첫 화면 도장 '{intro_st.get('big', '')}'"
+    if fx_st:
+        ot += ", 훅·이펙트(1위 칸 도장·빛·끝인사 띠)"
     if spec.get("_bgm_applied"):
         ot += f", 배경음 '{spec['_bgm_applied']['title']}' {spec['_bgm_applied']['db']}dB"
     print(f"✅ {out_mp4}  ({total:.1f}s, {len(scenes)} scenes{ot})")

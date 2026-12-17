@@ -364,7 +364,7 @@ def channel_flags(c: dict) -> list[dict]:
     return out
 
 
-ARMS = {"outro": "outro", "bgm": "shorts_bgm", "intro": "intro", "cut": "table_cut"}      # 실험 arms 이름 → 날짜로 arm 을 정하는 pipeline 모듈(arm(date) -> 'on'|'off'|None)
+ARMS = {"outro": "outro", "bgm": "shorts_bgm", "intro": "intro", "cut": "table_cut", "fx": "table_fx"}      # 실험 arms 이름 → 날짜로 arm 을 정하는 pipeline 모듈(arm(date) -> 'on'|'off'|None)
 
 
 def _pipeline_mod(name: str):
