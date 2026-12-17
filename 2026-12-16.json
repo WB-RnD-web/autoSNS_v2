@@ -1,0 +1,307 @@
+{
+ "date": "2026-12-16",
+ "hot": [
+  {
+   "topic": "쌍둥이자리 유성우가 12/14 밤 11시께 가장 많이 떨어졌다. 이 유성우는 혜성이 아니라 소행성 '파에톤' 부스러기에서 나온다",
+   "market": "kr",
+   "where": "기사(여러 언론사) + 국립과천과학관 유튜브 4시간 생중계",
+   "evidence": [
+    {
+     "title": "쌍둥이자리 유성우 14일 극대…시간당 최대 150개",
+     "url": "https://news.jkn.co.kr/post/1165617",
+     "date": "2026-12-15"
+    },
+    {
+     "title": "[비건뉴스] 쌍둥이자리 유성우 14일 밤 극대…근원은 소행성 파에톤",
+     "url": "https://www.vegannews.co.kr/news/article.html?no=421261",
+     "date": "2026-12-13"
+    }
+   ],
+   "why_now": "올해 마지막 큰 천문 현상이다. 12/13~15에 기사와 생중계가 몰렸다. 가장 많이 떨어진 날은 지났기 때문에 '여운 + 진짜 정체'로 쓰려면 이번 주 안에 내야 한다",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "'별똥별은 별이 아니다': 지름 5km 소행성이 흘린 부스러기가 대기에 들어와 타는 모습을 단면으로 보여 준다"
+  },
+  {
+   "topic": "2026 동지는 12/22(화) 오전 5시 50분이다. 음력 11월 14일이라 '중동지', 곧 팥죽을 쑤는 해다",
+   "market": "kr",
+   "where": "생활 정보 기사·사주/절 정보 블로그·지역 팥죽 나눔 행사 기사",
+   "evidence": [
+    {
+     "title": "[위키꿀팁] 2026 동지 12월 22일, '팥죽'을 얕은 용기에 식혀 냉장하세요",
+     "url": "https://www.wikitree.co.kr/articles/1178730",
+     "date": ""
+    },
+    {
+     "title": "2026 동지 날짜 — 12월 22일(화) 오전 5시 50분, 음력 11월 14일 중동지라 팥죽 쑤는 해",
+     "url": "https://mindsolution.co.kr/dongji-2026-patjuk/",
+     "date": ""
+    },
+    {
+     "title": "화성문화원, 동지 맞아 지역주민과 함께하는 팥죽 나눔 행사 개최",
+     "url": "https://www.hsj.co.kr/news/articleView.html?idxno=58114",
+     "date": ""
+    }
+   ],
+   "why_now": "동지까지 6일 남았다. 해마다 돌아오는 절기라서 '뜨는 유행'이라기보다 정해진 날 검색이 몰리는 주제다. 55세 이상 시청자에게 익숙한 풍습(애동지·중동지)이다",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "12/22 아침 띠 표를 '동짓날 띠별 한마디'로 낸다. 첫 칸은 '올해는 중동지라 팥죽 쑤는 해'로 시작한다"
+  },
+  {
+   "topic": "2027 정미년(붉은 양의 해) 신년운세·출생연도별 재물 흐름 글이 계속 올라온다",
+   "market": "kr",
+   "where": "사주·운세 사이트 칼럼, 유튜브 운세 채널(레이더: 연·월 운세 떡상)",
+   "evidence": [
+    {
+     "title": "2027년 정미년 운세 총정리 오행별 성패 흐름과 대운 전환 신호",
+     "url": "https://moooshin.com/articles/2027-jeongmi-overall-five-elements-daewoon-guide",
+     "date": ""
+    },
+    {
+     "title": "2027 신년운세 - 정미년 세운 종합 분석",
+     "url": "https://lunaple.kr/newyear.html",
+     "date": ""
+    }
+   ],
+   "why_now": "연말이면 늘 찾는 계절 주제다. 이번 검색에서는 최근 30일 안에 이 흐름을 따로 보여 주는 기사를 찾지 못했다. '지금 뜬다'는 근거는 레이더 수치(연·월 운세 1.02배, 지난주 0.70)뿐이다",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "출생연도 나이 표에 '2027년 이런 해' 풀이를 한 줄씩 단다. 등급·순위나 돈이 들어온다는 장담은 빼고 명리 근거로 차분하게 쓴다"
+  },
+  {
+   "topic": "12월 동물 뉴스: 이달의 멸종위기종 '붉은박쥐(황금박쥐)', 파주 임진강 독수리 2마리 1년 만에 야생으로",
+   "market": "kr",
+   "where": "기사(정부 발표·지역 뉴스)",
+   "evidence": [
+    {
+     "title": "기후부, 12월의 멸종위기 야생생물로 '붉은박쥐' 선정",
+     "url": "https://www.thebk.co.kr/news/articleView.html?idxno=313150",
+     "date": "2026-11-30"
+    },
+    {
+     "title": "멧돼지 덫에 걸린 독수리 두 마리, 1년 만에 파주 임진강 품으로",
+     "url": "https://segye.com/newsView/20261213505517",
+     "date": "2026-12-13"
+    }
+   ],
+   "why_now": "정부가 12월의 멸종위기종으로 붉은박쥐를 골랐다(11/30 발표). 독수리 방사는 12/12에 있었다. 둘 다 겨울잠·겨울 손님이라는 겨울 이야기다",
+   "fit": [
+    "insta_danger"
+   ],
+   "idea": "'황금박쥐가 위험한 진짜 이유 → 1년의 절반 넘게 잔다', '독수리가 무서운 진짜 이유 → 겨울마다 식당 앞에 모인다'"
+  },
+  {
+   "topic": "수심 7,000m 인도양 해구에서 고래 사체 생태계(whale fall)와 화석 고래 수백 구를 찾았다. 망간 단괴 하나에 미세동물 245마리가 산다는 연구도 나왔다",
+   "market": "us",
+   "where": "과학 매체 기사(Discover Wildlife·ScienceDaily), 한국 과학 기사",
+   "evidence": [
+    {
+     "title": "Scientists astonished by what a deep-sea submarine discovered 7,000 metres beneath the ocean",
+     "url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales",
+     "date": "2026-12-07"
+    },
+    {
+     "title": "Hidden ecosystem: Scientists discover 245 animals living inside a single...",
+     "url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm",
+     "date": ""
+    },
+    {
+     "title": "심해 단괴 하나에 245마리…진흙과는 다른 생태계",
+     "url": "https://www.famtimes.co.kr/news/articleView.html?idxno=705021",
+     "date": "2026-11-17"
+    }
+   ],
+   "why_now": "12월 초에 나온 심해 탐사 기사이고, 연말 '올해의 바다 발견' 정리 기사도 함께 돌고 있다. 단괴 연구는 11월 중순 발표라 30일 한계에 걸쳐 있다",
+   "fit": [
+    "insta_worker",
+    "insta_sci"
+   ],
+   "idea": "심해 직장인 블롭피시가 '연말 보너스는 하늘에서 떨어지는 고래'라고 말하고, 동료 거미불가사리·관벌레가 함께 나온다"
+  },
+  {
+   "topic": "2026 신종 동물 정리: 자외선에 빛나는 칠레 사막 전갈, 미국에서 88년 만에 나온 새 육상 포유류(땃쥐)",
+   "market": "us",
+   "where": "기사(Newsweek/Yahoo), 대학 보도자료와 그 재인용 기사 여러 개",
+   "evidence": [
+    {
+     "title": "Glowing scorpion joins list of species discovered in 2026",
+     "url": "https://www.yahoo.com/news/science/articles/glowing-scorpion-joins-list-species-191633404.html",
+     "date": "2026-12-09"
+    },
+    {
+     "title": "CU scientists discover first new land mammal from the US in eight decades",
+     "url": "https://www.colorado.edu/today/2026/12/15/cu-scientists-discover-first-new-land-mammal-us-eight-decades",
+     "date": "2026-12-15"
+    }
+   ],
+   "why_now": "연말 '올해의 신종' 정리 기사가 나오고 있다. 땃쥐 발표는 12/15 당일에 여러 매체가 다시 실었다",
+   "fit": [
+    "insta_danger",
+    "insta_sci"
+   ],
+   "idea": "'전갈이 위험한 진짜 이유 → 자외선 손전등을 비추면 형광으로 빛나서 밤에 더 잘 보인다'"
+  },
+  {
+   "topic": "영하의 콜로라도 최고봉에서 휴대폰이 꺼진 등산객이 26시간을 버티고 살아남았다",
+   "market": "us",
+   "where": "지역 기사(Denver Gazette·Cowboy State Daily), 아웃도어 커뮤니티",
+   "evidence": [
+    {
+     "title": "Man survives treacherous 14er hike after breaking into empty cabin",
+     "url": "https://denvergazette.com/outtherecolorado/2026/12/14/man-survives-treacherous-14er-hike-after-breaking-into-empty-cabin",
+     "date": "2026-12-14"
+    }
+   ],
+   "why_now": "12/8에 일어난 일이고 12/10~14에 기사가 났다. 겨울 산행 생존 이야기는 이맘때 반복해서 읽힌다. 다만 큰 바이럴이라는 근거는 찾지 못했다",
+   "fit": [
+    "nt_story"
+   ],
+   "idea": "얼굴 없는 3D 60초 구성: '정상에서 폰이 꺼졌다 → 개울을 따라 내려간 10시간 → 나무 밑에서 보낸 밤 → 창문 너머 집 한 채'"
+  }
+ ],
+ "candidates": [
+  {
+   "line": "insta_sci",
+   "title_idea": "별똥별의 진짜 정체: 지름 5km 소행성이 흘린 부스러기",
+   "facts": [
+    {
+     "fact": "쌍둥이자리 유성우는 혜성이 아니라 소행성 파에톤(3200 페톤)에서 떨어져 나온 파편으로 만들어진다.",
+     "source_url": "https://news.jkn.co.kr/post/1165617"
+    },
+    {
+     "fact": "NASA에 따르면 파에톤은 태양을 한 바퀴 도는 데 약 1.4년이 걸리고 지름은 약 5.1km다.",
+     "source_url": "https://www.vegannews.co.kr/news/article.html?no=421261"
+    },
+    {
+     "fact": "기상 조건이 좋으면 시간당 최대 150개, 평균 24초마다 별똥별 1개꼴로 볼 수 있다.",
+     "source_url": "https://news.jkn.co.kr/post/1165617"
+    },
+    {
+     "fact": "쌍둥이자리는 유성이 뻗어 나오는 것처럼 보이는 방향일 뿐이고, 유성의 실제 근원은 아니다.",
+     "source_url": "https://www.vegannews.co.kr/news/article.html?no=421261"
+    }
+   ],
+   "careful": "가장 많이 떨어진 때(12/14 밤)는 지났다. '오늘 밤 보인다'고 쓰지 말 것. 150개는 이상적인 조건의 기준이다. 파에톤이 부스러기를 만든 과정은 아직 확정되지 않았다(가설 2개)"
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "12월 22일 동짓날 띠별 한마디 표 | 올해는 중동지, 팥죽 쑤는 해",
+   "facts": [
+    {
+     "fact": "2026년 동지는 12월 22일 오전 5시 50분이다.",
+     "source_url": "https://www.wikitree.co.kr/articles/1178730"
+    },
+    {
+     "fact": "2026년 동지는 음력 11월 14일이라 중동지에 해당하고, 풍습대로라면 팥떡이 아니라 팥죽을 쑤는 해다.",
+     "source_url": "https://mindsolution.co.kr/dongji-2026-patjuk/"
+    },
+    {
+     "fact": "동지가 음력 동짓달 초순(1~10일)이면 애동지라 하여 아이에게 좋지 않다고 팥죽 대신 팥떡을 해 먹는 풍습이 있다.",
+     "source_url": "https://mindsolution.co.kr/dongji-2026-patjuk/"
+    }
+   ],
+   "careful": "풍습은 '예부터 전해지는 말'로만 쓴다. 팥죽 효능 같은 건강 단정, 액막이로 겁주는 말은 금지. 띠별 문구는 명리 근거로 덕담처럼 쓴다"
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "황금박쥐가 위험한 진짜 이유: 10월부터 5월까지 잔다",
+   "facts": [
+    {
+     "fact": "기후에너지환경부가 멸종위기 야생생물 Ⅰ급인 붉은박쥐를 12월 '이달의 멸종위기 야생생물'로 골랐다.",
+     "source_url": "https://www.thebk.co.kr/news/articleView.html?idxno=313150"
+    },
+    {
+     "fact": "붉은박쥐는 몸길이 4.5~7㎝이고, 몸을 덮은 오렌지색 털 때문에 '황금박쥐'라고도 불린다.",
+     "source_url": "https://www.thebk.co.kr/news/articleView.html?idxno=313150"
+    },
+    {
+     "fact": "붉은박쥐의 겨울잠은 대체로 10월 중순부터 이듬해 5월 말까지로, 일반 박쥐(11월~이듬해 3월)보다 길다.",
+     "source_url": "https://www.thebk.co.kr/news/articleView.html?idxno=313150"
+    },
+    {
+     "fact": "동굴과 폐광 입구가 막히면서 겨울잠을 잘 곳이 줄어 개체 수가 계속 줄고 있다.",
+     "source_url": "https://www.thebk.co.kr/news/articleView.html?idxno=313150"
+    }
+   ],
+   "careful": "동굴을 찾아가 보라는 식의 권유 금지(허가 없이 잡거나 해치면 처벌받는다). 번식 관련 내용은 시청 연령을 생각해 뺀다. '몇 개월'은 페이지 날짜 범위 그대로 쓴다"
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "전갈이 위험한 진짜 이유: 자외선을 비추면 빛나서 밤에 더 잘 들킨다",
+   "facts": [
+    {
+     "fact": "칠레 아타카마 사막 고지대에서 자외선을 받으면 빛나는 신종 전갈 Brachistosternus ascotan이 발견됐다.",
+     "source_url": "https://www.yahoo.com/news/science/articles/glowing-scorpion-joins-list-species-191633404.html"
+    },
+    {
+     "fact": "이 전갈은 길이 약 1.2~1.6인치이고, 노란빛 몸에 갈색 무늬가 있다.",
+     "source_url": "https://www.yahoo.com/news/science/articles/glowing-scorpion-joins-list-species-191633404.html"
+    },
+    {
+     "fact": "자외선에 빛나기 때문에 연구진은 전갈을 쉽게 찾으려고 조사 일부를 밤에 했다.",
+     "source_url": "https://www.yahoo.com/news/science/articles/glowing-scorpion-joins-list-species-191633404.html"
+    },
+    {
+     "fact": "이 종은 고립된 서식지에만 사는 '미소고유종'으로 보이며, 채굴과 지하수 취수가 위협 요인으로 꼽힌다.",
+     "source_url": "https://www.yahoo.com/news/science/articles/glowing-scorpion-joins-list-species-191633404.html"
+    }
+   ],
+   "careful": "이 종의 독성은 페이지에 없으니 쓰지 않는다. '빛나는 이유'를 단정하지 않는다(페이지에 없음)"
+  },
+  {
+   "line": "insta_worker",
+   "title_idea": "심해 직장인의 연말 보너스: 수심 7,000m에 고래가 떨어졌다",
+   "facts": [
+    {
+     "fact": "인도양에서 가장 깊은 곳 중 하나인 수심 약 7,000m 해구를 유인 잠수정으로 탐사했다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales"
+    },
+    {
+     "fact": "연구진은 지금 생물이 모여 사는 고래 사체(whale fall) 5곳과 화석 고래 약 485구를 찾았고, 그중에는 약 530만 년 된 것으로 추정되는 화석도 있다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales"
+    },
+    {
+     "fact": "사체 가운데는 길이 5m의 남극밍크고래도 있었고, 거미불가사리·비늘갯지렁이·관벌레·작은 고둥 등이 관찰됐다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales"
+    },
+    {
+     "fact": "고래 사체 주변은 생물 다양성이 큰 곳이라, 과학계가 모르던 생물이 살고 있을 수 있다고 연구진은 본다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales"
+    }
+   ],
+   "careful": "10~20대 대상이니 사체를 징그럽게 그리지 않는다(뼈·잔치 느낌만). 이미 쓴 '회식' 편(team-dinner)과 겹치지 않게 '보너스·연말 선물' 틀로 간다. 해구 이름은 페이지 표기를 다시 확인한 뒤 쓴다"
+  },
+  {
+   "line": "nt_story",
+   "title_idea": "His phone died on the summit. 26 hours later, he found a window.",
+   "facts": [
+    {
+     "fact": "12월 8일 밤 10시쯤 콜로라도 최고봉에서 돌아오지 않은 등산객이 있다는 신고가 레이크 카운티 수색구조대에 들어왔다.",
+     "source_url": "https://denvergazette.com/outtherecolorado/2026/12/14/man-survives-treacherous-14er-hike-after-breaking-into-empty-cabin"
+    },
+    {
+     "fact": "25세 남성이 14,438피트 마운트 엘버트 정상에 올랐지만, 유일한 길찾기 수단이던 휴대폰이 추위에 꺼졌다.",
+     "source_url": "https://denvergazette.com/outtherecolorado/2026/12/14/man-survives-treacherous-14er-hike-after-breaking-into-empty-cabin"
+    },
+    {
+     "fact": "그는 개울을 따라 허리까지 오는 눈을 약 10시간 헤쳤고, 챙긴 물은 얼었으며, 나무 밑 임시 피난처에서 가지를 덮고 밤을 보냈다.",
+     "source_url": "https://denvergazette.com/outtherecolorado/2026/12/14/man-survives-treacherous-14er-hike-after-breaking-into-empty-cabin"
+    },
+    {
+     "fact": "다음 날 기어가다 집 한 채를 발견해 창문으로 들어갔고, 충전기와 전기담요를 찾아 911에 전화했다.",
+     "source_url": "https://denvergazette.com/outtherecolorado/2026/12/14/man-survives-treacherous-14er-hike-after-breaking-into-empty-cabin"
+    },
+    {
+     "fact": "그는 기온이 seven below zero까지 떨어진 야외에서 약 26시간을 버텼고, 예정 등산로에서 약 4마일 떨어진 곳에서 발견됐다.",
+     "source_url": "https://denvergazette.com/outtherecolorado/2026/12/14/man-survives-treacherous-14er-hike-after-breaking-into-empty-cabin"
+    }
+   ],
+   "careful": "실존 인물이니 이름을 쓰지 않는다(3D 마네킹). 빈집 침입은 긴급 상황이었다는 맥락만 전하고 미화하지 않는다. 동상 묘사는 최소로 한다. 온도는 페이지 표기(seven below zero, 단위 미표기) 그대로 쓴다. 겨울 산행 교훈(종이 지도·대체 길찾기 수단)으로 마무리"
+  }
+ ],
+ "note": "한국 쪽에서는 쌍둥이자리 유성우, 12/22 동지, 12월 동물 뉴스가 최근 7~30일 안의 근거가 뚜렷했다. 2027 정미년 운세는 계절 수요일 뿐 이번 검색에서 새 근거는 약했다. 릴스·쇼츠 밈은 패션 기사만 잡혀 쓰지 않았다. insta_teardown 은 최근 근거가 있는 소재를 찾지 못해 0개이고, 겨울 생활 물건(핫팩 등)은 다음 날 사실 확인부터 해야 한다(오늘은 검색 한도가 다 찼다)."
+}

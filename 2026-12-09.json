@@ -1,0 +1,318 @@
+{
+ "date": "2026-12-09",
+ "hot": [
+  {
+   "topic": "쌍둥이자리 유성우가 12/14 밤 극대(한국 시각 오후 11시)",
+   "market": "kr",
+   "where": "기사(포토뉴스·과학 기사)·전국 천문과학관 관측 행사 공지",
+   "evidence": [
+    {
+     "title": "[포토뉴스] 밤하늘에 흐르는 별의 눈물… 쌍둥이자리 유성우 14일 극대",
+     "url": "https://www.mediapen.com/news/view/1143298",
+     "date": "2026-12-08"
+    },
+    {
+     "title": "강화천문과학관, 12월 12~14일 쌍둥이자리 유성우 특별 관측행사",
+     "url": "https://www.gukjenews.com/news/articleView.html?idxno=3774650",
+     "date": "2026-12-08"
+    },
+    {
+     "title": "[비건뉴스] 쌍둥이자리 유성우 12월 14일 오후 11시 극대",
+     "url": "https://www.vegannews.co.kr/news/article.html?no=413385",
+     "date": "2026-11-30"
+    }
+   ],
+   "why_now": "매년 12월 중순에 오는 유성우라 해마다 다루는 주제다. 다만 이번 주말(12/14) 극대라 기사와 관측 행사가 이번 주에 몰려 있다. 기사에 따르면 올해는 달빛 방해가 적다.",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "'별똥별은 사실 돌멩이가 타는 것' — 100km 상공에서 먼지가 증발하는 순간을 단면으로 열어 본다(12/13 전 공개)"
+  },
+  {
+   "topic": "NASA 로먼 우주망원경 첫 이미지 7종 공개(100억 화소 넘는 사진 포함)",
+   "market": "us",
+   "where": "국내외 과학·IT 기사(전자신문·알자지라·phys.org·STScI)",
+   "evidence": [
+    {
+     "title": "'제임스 웹' 다음 주자 '로먼'이 공개한 첫 우주…'별 3억개' 100억 화소에 담았다",
+     "url": "https://etnews.com/20261208000366",
+     "date": "2026-12-08"
+    },
+    {
+     "title": "'Nothing short of magical': NASA reveals first images from Roman telescope",
+     "url": "https://www.aljazeera.com/news/2026/12/8/nasa-reveals-breathtaking-first-images-from-roman-space-telescope",
+     "date": "2026-12-08"
+    },
+    {
+     "title": "First pictures from NASA's Roman Space Telescope reveal the vast beauty of the universe",
+     "url": "https://phys.org/news/2026-12-pictures-nasa-roman-space-telescope.html",
+     "date": "2026-12-09"
+    }
+   ],
+   "why_now": "12/7(현지 시각) AGU 연례회의에서 처음 공개된 새 소식이다. 한국과 영어권에서 같은 날 함께 보도됐다.",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "'사진 한 장에 별 3억 개' — 확대에 확대를 거듭하는 줌인 20초(사실은 기사 숫자만 쓴다)"
+  },
+  {
+   "topic": "심해 아귀가 먹이를 삼키는 장면 첫 관찰(입속 압력으로 빨아들이기)",
+   "market": "kr",
+   "where": "과학 기사(지디넷코리아)·사이언스 인스타그램 영상",
+   "evidence": [
+    {
+     "title": "'바다 괴물'의 사냥 순간…심해 아귀, 먹이 포착 첫 관찰[영상]",
+     "url": "https://zdnet.co.kr/view/?no=20261207132633",
+     "date": "2026-12-07"
+    }
+   ],
+   "why_now": "관찰은 2021년에 했지만 논문(Marine Biodiversity 2026)과 영상이 이번 주에 퍼졌다. 기사 영상의 출처는 사이언스 인스타그램이다.",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "아귀의 '미끼'가 아니라 '입 속'을 연다 — 턱이 앞으로 밀리고 압력이 떨어져 먹이가 빨려 드는 단면"
+  },
+  {
+   "topic": "67년 동안 순한 여우만 교배했더니 뇌의 공격성 관련 신경세포 수가 줄었다(코넬대 연구)",
+   "market": "kr",
+   "where": "기사(인사이트·전자신문 인용)·동물 커뮤니티",
+   "evidence": [
+    {
+     "title": "67년간 '사람 좋아하는 여우'만 교배시켰더니... 뇌에서 공격성 관련 신경세포 줄어 (연구)",
+     "url": "https://www.insight.co.kr/news/585302",
+     "date": "2026-12-08"
+    }
+   ],
+   "why_now": "Current Biology에 실린 새 연구가 12/6~8 사이 보도됐다. 유명한 시베리아 은여우 실험(1959~)의 후속 연구라서 이야기로 풀기 좋다.",
+   "fit": [
+    "insta_danger",
+    "nt_story"
+   ],
+   "idea": "'여우를 67년 길들이면 생기는 무서운 일' → 꼬리 흔들고 핥는 강아지가 된다(Nine Tails를 다시 열면 what-if 실화 후보)"
+  },
+  {
+   "topic": "풀 수 없는 간식통 앞에서 개는 보호자를 쳐다보고 고양이는 혼자 씨름(이탈리아 연구)",
+   "market": "kr",
+   "where": "기사(헤럴드경제 연재 [개묘한 연구])·반려동물 커뮤니티",
+   "evidence": [
+    {
+     "title": "'엄마, 이거 안 열려'…개는 보호자 쳐다보고 고양이는 혼자 씨름했다 [개묘한 연구]",
+     "url": "https://biz.heraldcorp.com/article/10962258",
+     "date": "2026-12-08"
+    }
+   ],
+   "why_now": "Applied Animal Behaviour Science에 실린 새 논문 소개 기사가 12/8에 나왔다. 개와 고양이 비교는 늘 반응이 좋은 소재다.",
+   "fit": [
+    "insta_danger"
+   ],
+   "idea": "'고양이가 절대 도와달라고 안 하는 진짜 이유' → 혼자 사냥하던 조상의 습관"
+  },
+  {
+   "topic": "심해 망간단괴(돌멩이) 하나에 동물 245마리가 숨어 살았다",
+   "market": "us",
+   "where": "과학 뉴스(ScienceDaily)·해양 보전 블로그 연말 정리",
+   "evidence": [
+    {
+     "title": "Hidden ecosystem: Scientists discover 245 animals living inside a single deep-sea rock",
+     "url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm",
+     "date": "2026-11-16"
+    }
+   ],
+   "why_now": "게시일은 11/16이라 30일 안에는 들지만 오늘 기준으로 막 뜨는 소식은 아니다. 검색 결과에서는 최근 2일 안에 다시 노출되고 있다.",
+   "fit": [
+    "insta_worker",
+    "insta_sci"
+   ],
+   "idea": "블롭피시가 본 '심해 원룸' — 주먹만 한 돌 하나에 245명이 사는 셰어하우스"
+  },
+  {
+   "topic": "2026 동지는 12/22(화) 오전 5시 50분, 음력 11월 14일 '중동지' · 팥죽 풍습",
+   "market": "kr",
+   "where": "생활 기사(위키트리 [위키꿀팁])·블로그",
+   "evidence": [
+    {
+     "title": "[위키꿀팁] 2026년 동지 날짜와 애동지·중동지·노동지, '팥죽' 먹는 날",
+     "url": "https://www.wikitree.co.kr/articles/1181194",
+     "date": "2026-12-08"
+    },
+    {
+     "title": "2026 동지는 언제? 12월 22일 동지 팥죽 먹는 이유와 애동지·중동지 차이",
+     "url": "https://www.wegive.co.kr/wezine/detail/2357",
+     "date": "2026-12-02"
+    }
+   ],
+   "why_now": "해마다 돌아오는 절기다. 동지를 2주 앞두고 날짜와 애동지 여부를 다루는 기사가 이번 주에 나오고 있다.",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'동짓날 띠별 덕담 표' — 올해는 중동지라 팥죽 드셔도 되는 해라는 사실로 시작한다"
+  },
+  {
+   "topic": "2027 삼재띠(돼지·토끼·양띠 '날삼재') 정리 글",
+   "market": "kr",
+   "where": "기사·사주 사이트·지역 커뮤니티(당근 카페)",
+   "evidence": [
+    {
+     "title": "운세서가, 2027년 삼재띠 토끼·양·돼지띠 '날삼재' 무료 확인… 정미년 신년운세 미리 보는 법",
+     "url": "https://www.sisamagazine.co.kr/article/1000000000723",
+     "date": "2026-11-12"
+    },
+    {
+     "title": "2027 삼재띠: 들어오는 해가 아니라 끝나는 해, 몇 년생일까",
+     "url": "https://sajutoy.com/blog/sinnyeon/samjae/",
+     "date": "2026-11-16"
+    }
+   ],
+   "why_now": "연말이 되면 해마다 신년운세 검색이 늘고, 그 흐름에 맞춰 나오는 글들이다. 새로운 폭발적 유행은 아니다.",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'2027년 삼재가 끝나는 띠' 표 — 날삼재를 '마무리하는 해'로 차분하게 풀이한다(겁주기 금지)"
+  }
+ ],
+ "candidates": [
+  {
+   "line": "insta_sci",
+   "title_idea": "별똥별의 정체는 '불타는 모래알' — 이번 일요일 밤 11시",
+   "facts": [
+    {
+     "fact": "국제유성기구(IMO) 2026년 예측으로 쌍둥이자리 유성우 극대는 한국 시각 12월 14일 오후 11시다.",
+     "source_url": "https://www.mediapen.com/news/view/1143298"
+    },
+    {
+     "fact": "이상적인 조건에서 산출한 이론치는 시간당 최대 약 150개이며, 실제 관측 개수는 날씨·광공해 등에 따라 달라진다.",
+     "source_url": "https://www.mediapen.com/news/view/1143298"
+    },
+    {
+     "fact": "쌍둥이자리 유성우는 대부분의 유성우와 달리 혜성이 아니라 소행성 3200 파에톤을 모체로 한다.",
+     "source_url": "https://www.mediapen.com/news/view/1143298"
+    },
+    {
+     "fact": "유성체는 초속 수십 km로 대기권에 들어오며, 대부분의 작은 유성체는 지상 약 100km 안팎의 상층 대기에서 소멸한다.",
+     "source_url": "https://www.mediapen.com/news/view/1143298"
+    },
+    {
+     "fact": "눈이 어둠에 적응하도록 20~30분 정도 기다리면 희미한 유성까지 관측하는 데 도움이 된다.",
+     "source_url": "https://www.mediapen.com/news/view/1143298"
+    }
+   ],
+   "careful": "150개는 이상적인 조건의 이론치라고 반드시 밝힌다('150개 보인다' 단정 금지). 12/13까지 공개해야 의미가 있다."
+  },
+  {
+   "line": "insta_sci",
+   "title_idea": "심해 아귀는 먹이를 '씹지' 않는다 — 입속을 열어 보면",
+   "facts": [
+    {
+     "fact": "흑등아귀는 수심 100~1500m 중심해수층부터 최대 4500m 깊이의 심해까지 산다.",
+     "source_url": "https://zdnet.co.kr/view/?no=20261207132633"
+    },
+    {
+     "fact": "2021년 연구진은 나미비아 연안 수심 최대 500m에서 살아 있는 암컷 흑등아귀를 잡아 약 4도로 유지한 50리터 수조로 옮겼다.",
+     "source_url": "https://zdnet.co.kr/view/?no=20261207132633"
+    },
+    {
+     "fact": "흑등아귀는 입을 벌려 입안 압력을 낮추고 그 흡입력으로 먹이를 빨아들이는 것으로 확인됐다.",
+     "source_url": "https://zdnet.co.kr/view/?no=20261207132633"
+    },
+    {
+     "fact": "안쪽으로 휘어진 이빨은 먹이가 반대 방향으로 빠져나가는 것을 어렵게 만든다.",
+     "source_url": "https://zdnet.co.kr/view/?no=20261207132633"
+    },
+    {
+     "fact": "연구진은 '상인두턱'이라는 두 번째 턱이 먹이를 식도 쪽으로 옮기는 것으로 추정했다.",
+     "source_url": "https://zdnet.co.kr/view/?no=20261207132633"
+    }
+   ],
+   "careful": "실험실 수조 관찰이라 자연 상태의 사냥을 그대로 재현한 것이 아니다. 두 번째 턱의 역할은 '추정'으로만 쓴다. 이미 쓴 boss-desk-light-anglerfish(미끼 불빛)와 겹치지 않게 '입속 흡입' 각도만 쓴다."
+  },
+  {
+   "line": "insta_worker",
+   "title_idea": "심해 원룸 시세: 주먹만 한 돌 하나에 245명",
+   "facts": [
+    {
+     "fact": "연구진은 태평양 클라리온-클리퍼턴 해역의 망간단괴 244개에서 동물 4,139마리를 찾아냈다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm"
+    },
+    {
+     "fact": "단괴 하나에 평균 17마리가 살았고, 가장 붐빈 단괴 하나에는 245마리가 있었다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm"
+    },
+    {
+     "fact": "망간단괴는 수심 4,000~6,000m에 있으며 100만 년에 몇 mm 정도밖에 자라지 않는다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm"
+    },
+    {
+     "fact": "단괴 속 틈은 1mm보다 작은 동물이 살 수 있을 만큼의 크기다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/11/261114202133.htm"
+    }
+   ],
+   "careful": "동물은 1mm보다 작은 선충·요각류 등이므로 큰 생물처럼 그리지 않는다. 심해 채굴은 사실만 쓰고 정치·진영 논조는 빼고 짧게 둔다."
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "여우를 67년 동안 길들이면 생기는 무서운 일",
+   "facts": [
+    {
+     "fact": "러시아 유전학자 벨랴예프와 트루트가 1959년 시베리아 노보시비르스크에서 은여우 가축화 실험을 시작했다.",
+     "source_url": "https://www.insight.co.kr/news/585302"
+    },
+    {
+     "fact": "4세대에 사람을 보면 꼬리를 흔드는 개체가 처음 나왔고, 6세대에는 사람에게 다가가 핥는 개체도 나왔다.",
+     "source_url": "https://www.insight.co.kr/news/585302"
+    },
+    {
+     "fact": "이런 행동을 보이는 개체 비율은 10세대 17.9%, 20세대 35%, 30세대 49%로 늘었다.",
+     "source_url": "https://www.insight.co.kr/news/585302"
+    },
+    {
+     "fact": "귀가 아래로 처지고 꼬리가 말리며 주둥이가 짧아지는 외형 변화도 함께 나타났다.",
+     "source_url": "https://www.insight.co.kr/news/585302"
+    },
+    {
+     "fact": "코넬대 분석에서 순한 여우는 공격적 행동 조절에 관여하는 영역에서 에스트로겐 수용체를 발현하는 신경세포 수가 뚜렷하게 적었다.",
+     "source_url": "https://www.insight.co.kr/news/585302"
+    }
+   ],
+   "careful": "분석 대상이 암컷 8마리뿐이고, 신경세포 감소가 순한 성격의 직접 원인인지는 밝혀지지 않았다('뇌가 바뀌어서 순해졌다' 단정 금지). 여우를 반려동물로 키우라는 뉘앙스도 피한다."
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "고양이가 절대 도와달라고 안 하는 진짜 이유",
+   "facts": [
+    {
+     "fact": "이탈리아 연구팀이 개 68마리와 고양이 65마리에게 간식을 꺼낼 수 없는 '풀 수 없는 문제'를 내고 1분 동안 관찰했다.",
+     "source_url": "https://biz.heraldcorp.com/article/10962258"
+    },
+    {
+     "fact": "1분 가운데 고양이는 약 26초, 개는 약 24초 동안 장치를 건드리며 포기하지 않았다.",
+     "source_url": "https://biz.heraldcorp.com/article/10962258"
+    },
+    {
+     "fact": "개는 고양이보다 훨씬 빨리 보호자 쪽으로 고개를 돌렸고, 보호자를 쳐다본 시간도 더 길었다.",
+     "source_url": "https://biz.heraldcorp.com/article/10962258"
+    },
+    {
+     "fact": "연구팀은 고양이가 혼자 사냥하던 조상에게서 나와 먹이를 구할 때 사람에게 덜 기댄다고 설명했다.",
+     "source_url": "https://biz.heraldcorp.com/article/10962258"
+    }
+   ],
+   "careful": "'고양이는 보호자를 안 좋아한다'로 비약하지 않는다(연구팀 해석은 '사회적 신호 처리 방식이 다르다'). 차이의 원인은 연구팀의 해석이라고 밝힌다."
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "동짓날(12월 22일) 띠별 덕담 표 | 올해는 중동지 · 45~96년생 전부",
+   "facts": [
+    {
+     "fact": "2026년 동지는 12월 22일 화요일 오전 5시 50분이며, 음력 11월 14일이라 중동지에 해당한다.",
+     "source_url": "https://www.wikitree.co.kr/articles/1181194"
+    },
+    {
+     "fact": "중동지에는 팥죽이나 팥떡 가운데 하나를 해 먹는 풍습이 전해져, 올해는 팥죽을 쑤어 먹어도 무방하다.",
+     "source_url": "https://www.wikitree.co.kr/articles/1181194"
+    }
+   ],
+   "careful": "팥죽의 액막이·건강 효과를 단정하지 않는다(풍습 소개로만). 띠별 풀이는 우리 명리 근거로 쓰고, 표는 12/21~22에 공개한다."
+  }
+ ],
+ "note": "한국 쪽은 이번 주 과학 기사(유성우·로먼·아귀·여우·개와 고양이)가 풍부했고, 바닥난 인스타 줄기(sci·worker·danger)에 바로 넣을 후보를 우선 골랐다. 검색 도구 한도가 끝나 영어권 viral true story 흔적과 생활 물건(teardown) 사실 확인은 하지 못해 teardown 후보는 0개다. Nine Tails는 여우 가축화 실화를 재개 후보로 적어 둔다."
+}

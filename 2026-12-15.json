@@ -1,0 +1,305 @@
+{
+ "date": "2026-12-15",
+ "hot": [
+  {
+   "topic": "쌍둥이자리 유성우가 12/14 밤 11시께 가장 많이 떨어졌고, 과학관 유튜브 생중계와 '다들 보셨나요' 기사가 쏟아졌다",
+   "market": "kr",
+   "where": "기사(연합 계열·과학 매체)·국립과천과학관 유튜브 생중계",
+   "evidence": [
+    {
+     "title": "쌍둥이자리 유성우 14일 극대…시간당 최대 150개",
+     "url": "https://news.jkn.co.kr/post/1165617",
+     "date": "2026-12-15"
+    },
+    {
+     "title": "[비건뉴스] 쌍둥이자리 유성우 14일 밤 극대…근원은 소행성 파에톤",
+     "url": "https://www.vegannews.co.kr/news/article.html?no=421261",
+     "date": "2026-12-13"
+    },
+    {
+     "title": "오늘 밤하늘 수놓을 별똥별 쌍둥이 유성우 생중계 - 파이낸셜뉴스",
+     "url": "https://www.fnnews.com/news/202612141546110950",
+     "date": "2026-12-14"
+    }
+   ],
+   "why_now": "어젯밤(12/14)이 가장 많이 떨어진 때여서 지금 관심이 가장 크다. 며칠 지나면 빠르게 식는다",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "어젯밤 별똥별의 정체: 혜성이 아니라 지름 5km쯤 되는 소행성 파에톤이 흘린 부스러기라는 걸 단면 그림으로 보여 준다"
+  },
+  {
+   "topic": "12/24 성탄 전야에 올해 가장 큰 보름달(슈퍼문)이 뜬다. '럭키문'이라는 별명이 돈다",
+   "market": "kr",
+   "where": "기사·과학관 행사 소개(강서별빛우주과학관 등)",
+   "evidence": [
+    {
+     "title": "[김상문의 달빛愛] 성탄 전야를 밝히는 행운의 슈퍼문…2026년 가장 큰 보름달",
+     "url": "https://www.mediapen.com/news/view/1142126",
+     "date": "2026-12-03"
+    },
+    {
+     "title": "쌍둥이자리 유성우·겨울 대삼각형·슈퍼문…NASA가 꼽은 12월 밤하늘 관측 포인트",
+     "url": "https://www.e-science.co.kr/news/articleView.html?idxno=141569",
+     "date": "2026-12-08"
+    }
+   ],
+   "why_now": "9일 남은 날짜 행사다. 연말 소원 빌기와 겹쳐 55세 이상도 반길 소재다",
+   "fit": [
+    "wb_table",
+    "insta_sci"
+   ],
+   "idea": "왕별이: '12월 24일 올해 가장 큰 보름달, 띠별로 비는 소원 한 줄' 표 / 인스타: 달이 왜 14% 커 보이나(근지점) 단면"
+  },
+  {
+   "topic": "2026 동지는 12/22(화)이고 음력 11/14인 '중동지'라 팥죽을 쑤는 해라는 정리 글이 돈다",
+   "market": "kr",
+   "where": "기사(위키트리)·생활 블로그·지역 팥죽 나눔 기사",
+   "evidence": [
+    {
+     "title": "2026 동지 날짜 — 12월 22일(화) 오전 5시 50분, 음력 11월 14일 중동지라 팥죽 쑤는 해",
+     "url": "https://mindsolution.co.kr/dongji-2026-patjuk/",
+     "date": "2026-11-28"
+    },
+    {
+     "title": "[위키꿀팁] 2026 동지 12월 22일, '팥죽'을 얕은 용기에 식혀 냉장하세요",
+     "url": "https://www.wikitree.co.kr/articles/1178730",
+     "date": "2026-11-29"
+    },
+    {
+     "title": "화성문화원, 동지 맞아 지역주민과 함께하는 팥죽 나눔 행사 개최",
+     "url": "https://www.hsj.co.kr/news/articleView.html?idxno=58114",
+     "date": "2026-12-11"
+    }
+   ],
+   "why_now": "해마다 돌아오는 절기라 늘 찾는 주제지만, 일주일 앞이라 지금 검색이 몰린다. 애동지인지 중동지인지가 해마다 달라 '올해는?'에 대한 궁금증이 있다",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'올해 동지는 중동지, 팥죽 쑤는 해' 한 줄을 넣고 띠별 동지 덕담을 표로(명리 풀이는 따로 근거를 달아서)"
+  },
+  {
+   "topic": "2027 정미년(붉은 양) 띠별·출생연도별 신년운세 글과 영상이 늘고 있다",
+   "market": "kr",
+   "where": "운세 블로그·유튜브(트렌드 레이더: 연·월 운세 1.02배로 올라감, 출생연도 재물운 영상 6배 안팎)",
+   "evidence": [
+    {
+     "title": "2027년 띠별 운세 총정리, 정미년 내 띠의 재물운·연애운·직업운은?",
+     "url": "https://bokhalmae.kr/blog/2027-zodiac-fortune-guide.html",
+     "date": "2026-11-30"
+    },
+    {
+     "title": "2027년 정미년 뜻과 무슨 띠인지, 신년운세 제대로 읽는 법",
+     "url": "https://todayme.beforeforget.co.kr/posts/2027-jeongmi-year",
+     "date": "2026-11-27"
+    },
+    {
+     "title": "2027 정미년",
+     "url": "https://fortune.informationbox.kr/2027-%EC%A0%95%EB%AF%B8%EB%85%84/",
+     "date": "2026-11-20"
+    }
+   ],
+   "why_now": "연말마다 오는 수요다(늘 있는 인기). 12월 중순부터 설 전까지 가장 높다. 레이더에서 '연·월 운세'가 지난주 0.70에서 1.02로 올랐다",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "출생연도 나이 표에 '2027 정미년 몇 살·무슨 기운' 한 칸을 더한다(돈 보장 말투는 쓰지 않는다)"
+  },
+  {
+   "topic": "BBC 어스 4K 영상(피부색으로 게에게 최면을 거는 갑오징어, 로봇 뱀 앞에서 뭉친 미어캣)과 코미디 야생동물 사진 대회 우승작이 퍼지고 있다",
+   "market": "kr",
+   "where": "기사(인사이트·전자신문)·유튜브(BBC Earth)",
+   "evidence": [
+    {
+     "title": "피부 색 바꿔 게에게 최면 거는 갑오징어와 로봇 뱀에 스크럼 짠 미어캣…BBC 4K 야생 포착 영상",
+     "url": "https://www.insight.co.kr/news/586089",
+     "date": "2026-12-14"
+    },
+    {
+     "title": "런웨이 걷듯 도도한 '독수리' 워킹… 올해의 가장 웃긴 야생동물 사진은",
+     "url": "https://etnews.com/20261211000314",
+     "date": "2026-12-11"
+    }
+   ],
+   "why_now": "12/10에 영상이 공개됐고 12/11에 사진 대회 결과가 나와 이번 주 동물 기사로 돌고 있다",
+   "fit": [
+    "insta_danger"
+   ],
+   "idea": "'최면 거는 바다 생물' 같은 무서운 제목 → 알고 보면 피부색을 물결처럼 바꾸는 갑오징어 사냥법(영상은 베끼지 않고 사실만 쓴다)"
+  },
+  {
+   "topic": "고래상어 등에 카메라를 달아 보니 바닥까지 내려가 '대충 먹는 군것질'을 하고 있었다",
+   "market": "us",
+   "where": "과학 뉴스(ScienceDaily·The Conversation)",
+   "evidence": [
+    {
+     "title": "Shark-Mounted Cameras Reveal the Secret Lives of the World's Largest Fish",
+     "url": "https://www.sciencedaily.com/releases/2026/12/261210215202.htm",
+     "date": "2026-12-12"
+    }
+   ],
+   "why_now": "12/12에 실린 새 연구(Marine Biology)다. '아무도 안 볼 때 뭘 하나'라는 질문이 바로 먹힌다",
+   "fit": [
+    "insta_danger",
+    "nt_story"
+   ],
+   "idea": "'세상에서 가장 큰 상어가 몰래 하는 짓' → 정답은 입 벌리고 가라앉으며 하는 군것질"
+  },
+  {
+   "topic": "마리아나 해구 6,148m에서 지금까지 기록 중 가장 깊은 '폭발형' 해저 화산의 흔적이 나왔다",
+   "market": "us",
+   "where": "과학 뉴스(ScienceDaily·Frontiers)",
+   "evidence": [
+    {
+     "title": "Robot Submarine Makes a Record-Breaking Volcanic Discovery in Earth's Deepest Ocean Trench",
+     "url": "https://www.sciencedaily.com/releases/2026/12/261208005148.htm",
+     "date": "2026-12-09"
+    }
+   ],
+   "why_now": "12/9에 실린 새 기록 연구다. 심해와 극한 환경이 우리 꼴에 그대로 맞는다",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "물이 누르는 힘이 엄청난 깊은 바다에서는 화산이 왜 덜 '펑' 하는지 단면으로 보여 준다"
+  },
+  {
+   "topic": "연말 정리 글 '2026년 바다에서 알게 된 것': 1,000종이 넘는 신종 후보와 도시만 한 심해 산호초",
+   "market": "us",
+   "where": "보전 단체 블로그(Ocean Conservancy) 연말 정리",
+   "evidence": [
+    {
+     "title": "Cool Ocean Discoveries in 2026",
+     "url": "https://oceanconservancy.org/blog/2026/12/04/what-we-learned-about-ocean-2026/",
+     "date": "2026-12-04"
+    }
+   ],
+   "why_now": "연말 '올해의 발견' 정리 철이다. 발견 자체는 올해 초~중반 일이라 새 뉴스는 아니다",
+   "fit": [
+    "insta_worker",
+    "insta_sci"
+   ],
+   "idea": "심해 직장인: 유리 해면 사옥에 세 들어 사는 벌레 동료들(셰어하우스 공감)"
+  }
+ ],
+ "candidates": [
+  {
+   "line": "insta_sci",
+   "title_idea": "바닷속 6천 미터에서 화산이 '펑'… 근데 왜 약할까",
+   "facts": [
+    {
+     "fact": "마리아나 해구 탐사에서 지금까지 바다 어디에서도 기록된 적 없는 가장 깊은 화산쇄설암(폭발 분화로 생긴 돌)이 발견됐다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261208005148.htm"
+    },
+    {
+     "fact": "화산쇄설류의 흔적은 해수면 아래 6,148미터에서 찍혔다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261208005148.htm"
+    },
+    {
+     "fact": "탐사에 쓴 원격 조종 잠수정 Jason/Medea는 최대 6,500미터까지 들어갈 수 있다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261208005148.htm"
+    },
+    {
+     "fact": "수천 미터 바닷물이 누르는 압력이 가스가 부풀어 오르는 것을 막아, 땅 위만큼 강하게 폭발할 수 없다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261208005148.htm"
+    },
+    {
+     "fact": "마리아나 해구에서 가장 깊은 곳인 챌린저 해연은 해수면 아래 거의 11,000미터에 이른다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261208005148.htm"
+    }
+   ],
+   "careful": "탐사는 2024년 말에 했고 논문은 2026/12에 나왔다. '지금 터지고 있다'고 쓰지 않는다. 6,148m는 사진을 찍은 깊이다"
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "세상에서 가장 큰 상어 몸에 카메라를 달았더니… 들킨 비밀",
+   "facts": [
+    {
+     "fact": "연구진은 스노클링으로 다가가 고래상어 등지느러미에 카메라 태그를 달았고, 태그는 정해 둔 24시간이 지나면 저절로 떨어진다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261210215202.htm"
+    },
+    {
+     "fact": "고래상어는 연구 지역에서 수면부터 바닥까지, 최대 70미터 깊이에서 여러 방식으로 먹이를 먹었다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261210215202.htm"
+    },
+    {
+     "fact": "고래상어는 대부분의 시간을 힘을 덜 쓰는 먹기 행동 6가지로 보냈다. 연구진은 저녁 메뉴를 고르며 찬장 간식을 집어 먹는 것에 비유했다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261210215202.htm"
+    },
+    {
+     "fact": "입을 벌린 채 바닥 쪽으로 천천히 가라앉으며 먹는 행동도 있었다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261210215202.htm"
+    },
+    {
+     "fact": "이번 연구로 고래상어 행동 36가지를 정리한, 지금까지 가장 큰 목록이 나왔다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261210215202.htm"
+    }
+   ],
+   "careful": "연구는 서호주 닝갈루 리프의 어린 고래상어 무리 한 곳에서만 했다. '모든 고래상어가'라고 넓혀 말하지 않는다. 고래상어는 멸종위기종이니 장난스러운 해코지 장면은 넣지 않는다"
+  },
+  {
+   "line": "insta_worker",
+   "title_idea": "심해 직장인: 유리 사옥에 세 든 동료들",
+   "facts": [
+    {
+     "fact": "일본 난카이 해곡과 시치요 해산을 탐사한 과학자들이 신종 38종을 확인했다.",
+     "source_url": "https://oceanconservancy.org/blog/2026/12/04/what-we-learned-about-ocean-2026/"
+    },
+    {
+     "fact": "그중에는 몸속에 여러 종의 벌레가 함께 사는 유리 해면이 있었다.",
+     "source_url": "https://oceanconservancy.org/blog/2026/12/04/what-we-learned-about-ocean-2026/"
+    }
+   ],
+   "careful": "벌레 종 이름과 개수는 이 페이지에 없다. '여러 종'이라고만 쓴다. 블롭피시 직장 공감은 꾸민 이야기, 과학 한 장은 위 사실만 쓴다"
+  },
+  {
+   "line": "insta_sci",
+   "title_idea": "어젯밤 별똥별, 사실 소행성 부스러기였다",
+   "facts": [
+    {
+     "fact": "쌍둥이자리 유성우는 지구가 소행성 3200 파에톤과 연관된 유성체 흐름을 지날 때 나타난다.",
+     "source_url": "https://www.vegannews.co.kr/news/article.html?no=421261"
+    },
+    {
+     "fact": "NASA에 따르면 파에톤은 태양을 한 바퀴 도는 데 약 1.4년이 걸리고 지름은 약 5.1km다.",
+     "source_url": "https://www.vegannews.co.kr/news/article.html?no=421261"
+    },
+    {
+     "fact": "쌍둥이자리 유성우는 1월 사분의자리, 8월 페르세우스자리와 함께 연중 3대 유성우로 꼽히고, 조건이 좋으면 시간당 최대 150개가 떨어진다.",
+     "source_url": "https://news.jkn.co.kr/post/1165617"
+    }
+   ],
+   "careful": "가장 많이 떨어진 때(12/14)는 지났다. '오늘 밤 쏟아진다'고 쓰지 않는다. 파에톤이 유성체 흐름을 만든 과정은 확정되지 않았다. 시간당 150개는 이상적인 조건 기준이다"
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "올해 동지는 12월 22일, 팥죽 쑤는 '중동지' | 띠별 동지 덕담 표",
+   "facts": [
+    {
+     "fact": "2026년 동지는 12월 22일(화) 오전 5시 50분이다.",
+     "source_url": "https://mindsolution.co.kr/dongji-2026-patjuk/"
+    },
+    {
+     "fact": "이날은 음력 11월 14일이라 동짓달 중순에 드는 중동지이고, 풍습대로라면 팥떡이 아니라 팥죽을 쑤는 해다.",
+     "source_url": "https://mindsolution.co.kr/dongji-2026-patjuk/"
+    }
+   ],
+   "careful": "띠별 풀이의 명리 근거는 따로 단다. 팥죽 효능 같은 건강 단정, '안 먹으면 화가 온다' 같은 겁주기는 넣지 않는다"
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "12월 24일 올해 가장 큰 보름달 | 띠별 소원 한 줄 표",
+   "facts": [
+    {
+     "fact": "크리스마스이브인 12월 24일 뜨는 보름달은 2026년 세 번의 슈퍼문 가운데 가장 크고 밝게 보인다.",
+     "source_url": "https://www.mediapen.com/news/view/1142126"
+    },
+    {
+     "fact": "서울 기준 이날 달은 오후 5시 19분께 뜨고, 지구와 달 사이 거리는 약 35만 6,700km로 평균보다 약 2만 7,700km 가깝다.",
+     "source_url": "https://www.mediapen.com/news/view/1142126"
+    }
+   ],
+   "careful": "'럭키문'은 공식 천문 용어가 아니다. 소원이 이루어진다고 단정하지 않는다. 덕담 말투로만 쓴다"
+  }
+ ],
+ "note": "한국 쪽은 별 이벤트(유성우·성탄 슈퍼문)와 동지가 지금 뜨는 이유가 가장 뚜렷하다. 신년운세는 해마다 오는 수요라 그렇다고 적었다. 영어 쪽은 12/9~12/12 과학 뉴스(고래상어 카메라·마리아나 화산)를 바닥난 인스타 줄기에 넣을 후보로 골랐다. 검색 한도에 걸려 사실 확인용 검색(바이럴 실화·고릴라 사다리 등)은 하지 못했다. 그래서 nt_story 후보와 insta_teardown 후보는 0개다."
+}
