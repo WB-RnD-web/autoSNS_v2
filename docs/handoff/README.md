@@ -74,8 +74,8 @@
 
 | 워크플로 | 시각(KST) | 하는 일 |
 |---|---|---|
-| `pulse-api.yml` | 10:10 | 채널 맥박. 조회·실험 수치와 해석(`data/pulse-api`) |
-| `scout-api.yml` | 09:40 | 웹 정찰. 뜨는 주제 후보(`data/scout`) |
+| `pulse-api.yml` | 10:10 | 채널 맥박. 조회·실험 수치와 해석(`data/pulse-api`). 12/17부터 해석은 Sonnet(검사 3번 다 걸리면 Opus로 한 번 더) |
+| `scout-api.yml` | 09:40 | 웹 정찰. 뜨는 주제 후보(`data/scout`). 12/17부터 주 1회(매일 깨지만 마지막 정찰이 7일 안이면 건너뜀). 맥박은 7일 안 가장 최근 정찰을 읽는다 |
 | `trend-radar.yml` | 04:17 | 참고 채널·우리 채널 주제별 떡상·끝물(`data/trend-radar`) |
 | `refill-api.yml` → `refill-pr.yml` | 11:50 | 재고가 21일 안에 바닥나면 다음 편 명세를 써서 `refill/*` → 검사 통과 시 PR(12/6 #207로 다시 됨) |
 | `judge-api.yml` | 맥박 뒤 · 13:23 예비 | **판정 PR 봇(12/6~).** 판정일이 지난 실험 하나를 기준대로 판정 → 고침 → 전체 테스트 → `judge/*` → PR. 머지는 사용자 |
@@ -152,7 +152,8 @@
 | `LF27_API` | 1 | 롱폼 대본(API) 끔. 그 밖에 `LF27_MODEL`, `LF27_VOICE`, `LF27_TEMPO`, `LF27_PUBLISH_HHMM`, `LF27_PLAYLIST` |
 | `REFILL_API` / `REFILL_MODEL` | 1 | 채우기 끔 / 모델 |
 | `JUDGE_API` / `JUDGE_MODEL` | 1 | 판정 PR 봇 끔 / 모델(없으면 `REFILL_MODEL`) |
-| `PULSE_MODEL`, `SCOUT_MODEL` 등 | — | 분석 모델 |
+| `PULSE_MODEL` / `PULSE_FALLBACK_MODEL` | sonnet / opus | 맥박 해석 모델(12/17) / 검사 3번 다 걸리면 한 번 더 물을 모델 |
+| `SCOUT_MODEL` / `SCOUT_EVERY_DAYS` | opus / 7 | 정찰 모델 / 며칠마다 한 번 찾나(12/17 · 1이면 예전처럼 매일) |
 | `PRESENTER`(0), `SOCIAL_CROSSPOST_TOPICS`(none), `INSTA_PUBLISH`(1), `INSTA_THREADS`(1), `MEOW_SLOTS`, `TALES_PUBLISH` | 지금 값 | 접은 것들의 흔적. 함부로 바꾸지 않는다 |
 
 시크릿(이름만): `ANTHROPIC_API_KEY`, `GH_PAT`, `YT_CLIENT_SECRET_JSON`, `YT_TOKEN_JSON`(왕별이), `YT_TOKEN_JSON_NOVEL`, `YT_TOKEN_JSON_FORCESSL`, `YT_TOKEN_JSON_GUMIHO`, `YT_TOKEN_JSON_MEOW`, `SHORTS_BGM_KEY`, `IG_*`, `THREADS_*`, `CLOUDINARY_*`, `NVIDIA_API_KEY`, `FREESOUND_API_KEY`, `ASMR_PLAYLIST`, `WBSPARK_BASE`(Spark 게이트웨이 주소 · 12/12부터 시크릿 — 공개 레포라 워크플로·코드·로그에 주소를 두지 않는다)
@@ -250,6 +251,7 @@ python tools/runway.py                                    # 재고
 | 12/13 PR(말투) | 사용자 "AI 말투… 전부 탈락" → "친근하고 나근나근하게. 꼭 하나로 국한되지 말고"(`knowledge/07` 14절): ① 표 쇼츠 목소리를 말 거는 대본으로(`pipeline/talk.py` · 12/14~ · 표마다 3~5벌을 날짜로 돌림 · '일등은 소띠예요' · '52년생, 62년생 분들 좋겠어요') ② 기계 검사가 말로 읽는 순위('일등·이등·삼등')와 목소리 AI 말투(번역투·기호)도 본다 ③ 화면 토막말 고침('건강 챙기면 굿' → '건강 챙기는 날' · '관계가 순조' → '사이좋은 하루') ④ 말투 규칙 02-A · CLAUDE.md 1번 |
 | 12/13 PR(MC) | 사용자 "우리나라 최고의 나레이션은 김성주, 유재석 같은 MC" → 두 사람 진행 방식을 공부해(`knowledge/07` 14절) 표 쇼츠 대본에 더함(`talk.py`): 김성주처럼 짧게 끊어 공개('자, 오늘 일등 나왔습니다. 쥐띠!') · 시청자 인사('운세 보러 오신 여러분, 좋은 아침입니다') · 유재석처럼 그 칸 사람을 먼저 축하('쥐띠 분들, 축하드려요!') · 12:00 편은 '점심은 드셨어요?' |
 | 12/17 PR(출생연도 3년 복 표) | 사용자 "획기적인 방법을 강구하고 아이디어를 내서 최적의 방법으로 진행을 하면됨" → 레이더로 바깥 운세 쇼츠 제목을 나눠 보니 우리 제목 꼴(날짜 든 띠 순위)이 가장 약했다(`knowledge/07` 16절). 10:40 빈 자리에 날짜 없는 물음 제목의 출생연도 표 14편(`flow_card.py` · 화면 `yearlist` · 기계 검사가 칸을 계산과 맞춰 봄 · 맥박 형식 `flow` · 실험 `flow-trial` 1/4) |
+| 12/17 PR(정리·분석 비용) | 사용자 "현 상황을 정리해줘 … API 모델에 대해서 적절히 배치된게 맞는지 평가하고" → 정리해 보고 → "둘 다 올려줘": ① 재고 점검표(`tools/runway.py`)가 12/6에 워크플로를 지운 구미호·인스타 줄기를 그대로 읽어 '바닥났다' 경고 6개가 날마다 맥박에 섞였다 → `CHANNEL_STOPPED`로 채널째 '꺼짐'(글에는 한 줄 · 코드·목록은 남김) ② API 비용 하루 약 2.5달러 중 분석(맥박 0.77 · 정찰 0.81)이 63%였다 → 맥박 해석을 Sonnet으로(3번 다 검사에 걸리면 Opus로 한 번 더 · `api.json` `models`) · 정찰을 주 1회로(`scout_api.py due` · `SCOUT_EVERY_DAYS`) · 한 달 30달러쯤 줄 것으로 봄(추측) ③ 실험 기록의 `intro-stamp` 판정 줄을 12/7 바꾼 기준(자동으로 안 끄고 보고)으로 고침. 맥박 판이 Sonnet으로 괜찮은지는 `data/pulse-api/<날짜>/api.json`의 `fallback_used`가 잦은지로 본다(잦으면 `PULSE_MODEL`을 opus로) |
 | 12/17 PR(밤 근무 창) | 사용자 "영상 제작하는 시간대를 00~08시쯤에 몰아서 만들고 게시는 순차적으로" → 쇼츠 트리거(2시간마다)·라디오·롱폼 대본(3시간마다)이 깬 때가 밤이면 일하고 낮이면 급한 것만(`tools/night_window.py`). 공개는 그대로 예약 공개. 끄기 `WB_NIGHT_ONLY=0` |
 | 12/12 PR ② | Spark 주소를 시크릿 `WBSPARK_BASE`로(워크플로 3개의 주소 기본값 · 코드 기본값 · 썸네일 랩의 내부 IP 줄 지움). 옛 커밋 기록에는 남아 있다(강제 push 금지라 못 지움) |
 | 12/12 PR | 표 쇼츠 품질 고침(비평가 3명 토론 뒤 사용자가 고름 · 07-12절): ① 읽어 주기는 살리되 12/13부터 1~3위만 + "내 띠는 표에서 찾아보세요"(어림 13~15초 · `readout.SHORT_FROM`) — 12/8~12/12 읽어 주기는 실제 24~28초 · 첫 48시간 조회 약 0.4배 ② 나이 표 "64세 스무 칸" 고침(그해 지지 본기의 십신도 봄 · `age_card.gods`) ③ 06시 표 4~12위·1~3위 순서를 해시 대신 풀이형과 같은 일진 계산으로(같은 날 10:40과 충인 띠가 엇갈리지 않게) ④ 풀이형 화면·목소리에서 형·해·파·인성·한자 날짜·삼합 이름·"설명란에 있어요" 뺌 |

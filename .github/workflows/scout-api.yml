@@ -6,6 +6,9 @@ name: 웹 정찰(API) — 지금 뜨는 주제·소재 후보 찾기(data/scout)
 #   trends·actions 에 반영한다(이 워크플로가 끝나면 맥박이 돈다). 소재 후보는 사실마다 출처 링크가 있는 것만.
 # 비용: <날짜>_api.json 에 토큰·검색 횟수·달러(하루 0.5~1달러 추정). 크레딧이 바닥나면 거절될 뿐 돈은 안 나간다.
 # 같은 날 두 번째부터는 건너뛴다. ⚠️ main·routine/* 에는 아무것도 올리지 않는다 — data/scout 에 고아 커밋 하나로 강제.
+# ★12/17 주 1회: 매일 깨어나되(레이더 뒤 → 이게 끝나야 맥박이 돈다) `scout_api.py due` 가 마지막 정찰이 SCOUT_EVERY_DAYS(7)일
+#   안이면 건너뛴다(실패한 주는 다음 날 다시 · 손으로 돌리면 오늘 것만 없으면 바로). 맥박은 7일 안 가장 최근 정찰을 읽는다.
+#   왜: 하루 0.72~0.92달러인데 읽는 곳은 맥박 하나(12/17 사용자 "둘 다 올려줘"). 예전처럼 매일 = 레포 변수 SCOUT_EVERY_DAYS=1.
 # 시험: api-test/scout 브랜치에 올리면 그 브랜치 코드로 한 번 돈다(업로드 워크플로는 이 브랜치를 안 본다).
 
 on:
@@ -37,6 +40,7 @@ jobs:
       DATA_BRANCH: data/scout
       SCOUT_MODEL: ${{ vars.SCOUT_MODEL || 'claude-opus-5-5' }}
       SCOUT_EFFORT: ${{ vars.SCOUT_EFFORT || 'high' }}
+      SCOUT_EVERY_DAYS: ${{ vars.SCOUT_EVERY_DAYS || '7' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,10 +68,21 @@ jobs:
           if git fetch -q --no-tags --depth=1 origin "+refs/heads/$DATA_BRANCH:refs/remotes/origin/$DATA_BRANCH"; then
             git archive "origin/$DATA_BRANCH" | tar -x -C "$W/scout"
           fi
-          if [ -f "$W/scout/$DAY.json" ] && [ "${{ github.event_name }}" != "push" ]; then
-            echo "skip=1" >> "$GITHUB_OUTPUT"
-            echo "::notice::오늘($DAY)은 이미 찾았다 — 건너뛴다"
-            exit 0
+          if [ "${{ github.event_name }}" != "push" ]; then
+            EVERY="$SCOUT_EVERY_DAYS"
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then EVERY=1; fi   # 손으로 돌리면 오늘 것만 없으면 바로
+            set +e
+            WHY=$(python tools/scout_api.py due --dir "$W/scout" --day "$DAY" --every "$EVERY")
+            RC=$?
+            set -e
+            if [ "$RC" -eq 3 ]; then
+              echo "skip=1" >> "$GITHUB_OUTPUT"
+              echo "::notice::$WHY"
+              exit 0
+            elif [ "$RC" -ne 0 ]; then
+              echo "::error::정찰 차례 확인 실패: $WHY"; exit 1
+            fi
+            echo "$WHY"
           fi
           git fetch -q --no-tags --depth=1 origin data/trend-radar
           git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/radar"

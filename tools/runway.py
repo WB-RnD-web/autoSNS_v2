@@ -11,6 +11,7 @@
 
 한계 종류: 끝없음(날짜 순환·매일 루틴) · 목록(catalog — 채우면 이어진다) · 끝 날짜(코드 상수) · 시험(판정 뒤 정한다) · 꺼짐.
   '끝(대체)' = 일부러 끝낸 줄기(다른 줄기가 자리를 이어받았다) — 경고하지 않는다.
+  ★12/17 접은 채널(CHANNEL_STOPPED) = 채널 줄기 전부 '꺼짐' · 글에는 한 줄만(맥박 RUNWAY 신호·채우기 봇도 안 건드린다).
 
     python tools/runway.py [--date 2026-10-25] [--warn 14] [--json]
 """
@@ -46,6 +47,14 @@ NT_PAUSED = "10/27 판정 '가망 없음' → 옛 쇼츠·롱폼 루틴은 꺼�
 # ★10/30 띠 궁합표 접기 — 판정(첫 24시간 중앙값 2,757 · 다른 표의 24% < 50%)대로 트리거를 껐다. 목록(6묶음)은 남아 있다.
 #   값이 있으면 '꺼짐' → 재고 경고·채우기 루틴이 안 건드린다. 다시 열 때 "" + 트리거(trig_015YjTm…) 켜기.
 GUNGHAP_STOPPED = "10/30 판정 '접는다'(다른 표의 24%) → 트리거 꺼짐"
+# ★12/17 접은 채널 — 12/6 워크플로 정리 PR 이 이 채널들의 루틴(워크플로)을 다 지웠는데, 여기는 줄기를 그대로 읽어
+#   '바닥났다' 경고 6개(nt_story · insta_*)가 날마다 맥박(RUNWAY 신호 → 맥박 API 입력)에 섞였다(12/17 사용자 "불필요한거 정리").
+#   값이 있으면 그 채널 줄기는 전부 '꺼짐'(끝 사유 = 이 값) → 재고 경고·맥박 신호·채우기 봇이 안 건드린다.
+#   코드·목록은 다시 살릴 때 쓰려고 남겼다 → 다시 열려면 여기서 지우고 워크플로를 되살린다(knowledge/06).
+CHANNEL_STOPPED = {
+    "Nine Tails": "12/6 워크플로 정리로 채널 접음(nt-*·tales 루틴 지움 · knowledge/06)",
+    "인스타": "12/6 워크플로 정리로 채널 접음(인스타 루틴 지움 · knowledge/06)",
+}
 WEEKDAY = "월화수목금토일"
 
 
@@ -198,9 +207,11 @@ def instagram(today: dt.date) -> list[dict]:
 SOURCES = (("왕별이", wangbyul), ("Nine Tails", nine_tails), ("인스타", instagram))
 
 
-def collect(today: dt.date) -> list[dict]:
+def collect(today: dt.date, stopped: dict | None = None) -> list[dict]:
     """줄기 전부 + days_left(끝없음·꺼짐은 None · 그 밖은 마지막 날까지 남은 날, 지났으면 0).
-    한 모듈이 깨져도 나머지는 낸다(그 줄기는 limit 'error')."""
+    한 모듈이 깨져도 나머지는 낸다(그 줄기는 limit 'error').
+    stopped = 접은 채널 {채널: 사유}(기본 CHANNEL_STOPPED) — 그 채널 줄기는 '꺼짐'·끝 사유. {} 면 접기 전처럼 본다(테스트·다시 열 때)."""
+    stopped = CHANNEL_STOPPED if stopped is None else stopped
     rows = []
     for ch, fn in SOURCES:
         try:
@@ -209,6 +220,9 @@ def collect(today: dt.date) -> list[dict]:
             rows.append(_row(ch, f"{ch}_error", f"{ch} 편성 읽기", "error", note=f"{type(e).__name__}: {e}"[:200]))
     for r in rows:
         r["today"] = today
+        r["stopped"] = stopped.get(r["ch"], "")
+        if r["stopped"]:
+            r["limit"], r["ended"] = "off", r["stopped"]
         r["refillable"] = r["id"] in REFILLABLE
         r["refill_doc"] = f"{REFILL_DOC}#{r['id']}" if r["refillable"] else None
         if r["limit"] in ("open", "off", "error"):
@@ -253,8 +267,12 @@ def text(rows: list[dict], today: dt.date, warn: int = WARN_DAYS) -> str:
     lows = {r["id"] for r in low(rows, warn)}
     o = [f"📦 콘텐츠 재고(runway) — {today.isoformat()}({WEEKDAY[today.weekday()]}) KST 기준 · 경고 {warn}일 안", ""]
     for ch in CHANNELS:
+        mine = [x for x in rows if x["ch"] == ch]
+        if mine and all(x.get("stopped") for x in mine):
+            o += [f"[{ch}] – 접은 채널: {mine[0]['stopped']} · 줄기 {len(mine)}개 꺼짐(코드·목록은 남김)", ""]
+            continue
         o.append(f"[{ch}]")
-        for r in (x for x in rows if x["ch"] == ch):
+        for r in mine:
             mark = "⚠️" if r["id"] in lows else "✓" if r["limit"] == "open" else "–" if (r["ended"] or r["limit"] == "off") else "·"
             o.append(f"  {mark} {line(r)}")
             if r["ended"]:

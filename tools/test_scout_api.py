@@ -106,6 +106,31 @@ with tempfile.TemporaryDirectory() as td:
     ck("brief: 맥박이 읽을 요약(링크 포함)", "주제 0" in b and "https://news.example.com/0" in b and "후보 insta_danger" in b, b)
     ck("latest: 가장 늦은 날 파일(api 파일은 빼고)", S.latest(os.path.join(td, "out")) == out)
 
+print("── ★12/17 주 1회(due) ──")
+import subprocess  # noqa: E402
+import tempfile  # noqa: E402
+with tempfile.TemporaryDirectory() as _td:
+    _D = dt.date(2026, 12, 17)
+    ck("지난 정찰이 없으면 차례", S.due(_td, _D)[0] and S.EVERY_DAYS == 7)
+    for _n in ("2026-12-10.json", "2026-12-10_api.json", "2026-12-16_api.json", "README.md"):
+        open(os.path.join(_td, _n), "w").write("{}")
+    ck("마지막 정찰이 7일 전이면 차례(_api·README 는 안 센다)", S.due(_td, _D)[0] and "7일 전" in S.due(_td, _D)[1])
+    open(os.path.join(_td, "2026-12-14.json"), "w").write("{}")
+    _ok, _why = S.due(_td, _D)
+    ck("사흘 전에 했으면 건너뜀 · 다음 날짜를 적는다", not _ok and "3일 전" in _why and "2026-12-21" in _why, _why)
+    open(os.path.join(_td, "2026-12-17.json"), "w").write("{}")
+    ck("오늘 것이 있으면 건너뜀(--every 1 이어도)", not S.due(_td, _D, 1)[0] and "이미 있다" in S.due(_td, _D, 1)[1])
+    ck("--every 1 이면 어제 것이 있어도 차례(예전처럼 매일)", S.due(_td, dt.date(2026, 12, 18), 1)[0])
+    _r = subprocess.run([sys.executable, os.path.join(HERE, "scout_api.py"), "due", "--dir", _td, "--day", "2026-12-19"],
+                        capture_output=True, text=True)
+    _r2 = subprocess.run([sys.executable, os.path.join(HERE, "scout_api.py"), "due", "--dir", _td, "--day", "2026-12-24"],
+                         capture_output=True, text=True)
+    ck("명령: 건너뛸 때 3 · 차례면 0 · 까닭을 찍는다", _r.returncode == 3 and "건너뜀" in _r.stdout
+       and _r2.returncode == 0 and "차례" in _r2.stdout, (_r.returncode, _r.stdout, _r2.returncode, _r2.stdout))
+_wf = open(os.path.join(os.path.dirname(HERE), ".github", "workflows", "scout-api.yml"), encoding="utf-8").read()
+ck("워크플로: 매일 깨어나되 due 로 주 1회만 찾는다(손으로 돌리면 바로 · 실패하면 다음 날 다시)",
+   "scout_api.py due" in _wf and "SCOUT_EVERY_DAYS" in _wf and "workflow_dispatch" in _wf)
+
 print()
 if FAIL:
     print(f"❌ 실패 {FAIL}건")
