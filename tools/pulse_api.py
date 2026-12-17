@@ -10,12 +10,17 @@ PR: 지난 맥박 PR 4개(#154·#159·#164·#167)가 전부 tools/pulse_experime
   묶고, 파일을 통째로 보여 준 뒤 '정확한 문자열 바꾸기'만 받는다. 테스트는 여기서 돌린다(루틴이 하던 '직접 돌려 통과').
 비용: 10/31 첫 시험 = 자료 약 7.4만 토큰 × 2번(검사 오류로 한 번 더) + 출력 1.9만 → 0.97달러. 그 뒤 자료를 캐시에 올려
   다시 묻는 값을 줄였다. 실제 토큰·달러·시도별 오류는 <날짜>/api.json 에 남는다.
+★12/17 기본 모델을 Sonnet 으로(12/17 사용자 "둘 다 올려줘" — 현황 정리에서 맥박이 하루 0.77달러인데 숫자는 코드가 내고 API 는
+  풀이만 한다고 보고함). Sonnet 이 검사를 TRIES 번 다 못 넘기면 FALLBACK(Opus)으로 한 번 더 묻는다 — 맥박이 빠지면 판정 봇이
+  그날 숫자를 못 읽는다. 웹 정찰은 주 1회가 됐다 → 오늘 정찰이 없으면 SCOUT_MAX_AGE 일 안 가장 최근 것을 붙인다.
 
     python tools/pulse_api.py write --day 2026-10-31 --dir output/pulse --radar /tmp/radar
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import glob
 import json
 import os
 import re
@@ -27,8 +32,10 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import pulse as PU  # noqa: E402
 
-MODEL = os.environ.get("PULSE_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("PULSE_MODEL", "claude-sonnet-5-5")
+FALLBACK = os.environ.get("PULSE_FALLBACK_MODEL", "claude-opus-5-5")   # MODEL 이 TRIES 번 다 검사에 걸리면 이걸로 한 번 더(같으면 안 함)
 EFFORT = os.environ.get("PULSE_EFFORT", "high")
+SCOUT_MAX_AGE = 7     # 웹 정찰(주 1회)이 오늘 것이 없으면 이 날 수 안의 가장 최근 것을 읽는다
 # 달러 / 100만 토큰(입력, 출력, 캐시 읽기) — 캐시 쓰기는 입력의 1.25배
 PRICE = {"claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.20)}
 EDITABLE = ("tools/pulse_experiments.json", "tools/pulse_formats.json")
@@ -103,11 +110,35 @@ def user_message(day: str, out_root: str, radar_dir: str, root: str = ROOT) -> s
     for p in EDITABLE:
         parts.append(f"\n## {p}(PR 로 고칠 수 있는 파일 — 원문 그대로)\n```\n" + _read(os.path.join(root, p)) + "\n```")
     parts.append("\n## 최근 4일 커밋(main)\n" + _git_log(root))
-    scout = os.environ.get("SCOUT_FILE")              # 웹 정찰(scout_api · data/scout) — 있으면 바깥 흐름으로 붙인다
-    if scout and os.path.exists(scout):
+    scout = scout_file(day)                           # 웹 정찰(scout_api · data/scout) — 있으면 바깥 흐름으로 붙인다
+    if scout:
         import scout_api
-        parts.append("\n## 웹 정찰(data/scout — 웹 검색으로 찾은 바깥 흐름 · 링크 있음)\n" + scout_api.brief(scout))
+        try:
+            age = (dt.date.fromisoformat(day) - dt.date.fromisoformat(os.path.basename(scout)[:10])).days
+        except ValueError:      # 이름에 날짜가 없는 파일(손으로 준 SCOUT_FILE)
+            age = 0
+        when = f" · {age}일 전 것(정찰은 주 1회)" if age > 0 else ""
+        parts.append(f"\n## 웹 정찰(data/scout — 웹 검색으로 찾은 바깥 흐름 · 링크 있음{when})\n" + scout_api.brief(scout))
     return "\n".join(parts)
+
+
+def scout_file(day: str) -> str | None:
+    """SCOUT_FILE(오늘 정찰)이 있으면 그것 · 없으면 같은 폴더에서 day 이전 SCOUT_MAX_AGE 일 안 가장 최근 <날짜>.json · 없으면 None.
+    ★12/17 정찰이 주 1회가 되면서 — 오늘 파일만 보면 엿새는 정찰 없이 돈다."""
+    p = os.environ.get("SCOUT_FILE")
+    if not p:
+        return None
+    if os.path.exists(p):
+        return p
+    d0, best = dt.date.fromisoformat(day), None
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(p), "20??-??-??.json"))):
+        try:
+            d = dt.date.fromisoformat(os.path.basename(f)[:10])
+        except ValueError:
+            continue
+        if 0 <= (d0 - d).days <= SCOUT_MAX_AGE:
+            best = f
+    return best
 
 
 def parse(text: str) -> dict:
@@ -177,9 +208,9 @@ def make_patch(edits, day_dir: str, root: str = ROOT) -> list[str]:
         subprocess.run(["git", "-C", root, "checkout", "--", *files], capture_output=True)
 
 
-def ask(client, system: str, messages: list[dict]):
+def ask(client, system: str, messages: list[dict], model: str | None = None):
     """스트리밍으로 받는다(긴 출력에서 타임아웃 방지). (글, usage)."""
-    with client.messages.stream(model=MODEL, max_tokens=32000, system=system, messages=messages,
+    with client.messages.stream(model=model or MODEL, max_tokens=32000, system=system, messages=messages,
                                 extra_body={"output_config": {"effort": EFFORT}}) as s:
         msg = s.get_final_message()
     if msg.stop_reason == "refusal":
@@ -206,11 +237,34 @@ def write(day: str, out_root: str, radar_dir: str, client=None, checker=None, ro
     tok = {"input": 0, "cache_write": 0, "cache_read": 0, "output": 0}
     errs: list[str] = []
     history: list[list[str]] = []
-    for n in range(1, TRIES + 1):
-        text, usage = ask(client, system, messages)
+    plan = [MODEL] * TRIES + ([FALLBACK] if FALLBACK and FALLBACK != MODEL else [])
+    used: list[str] = []
+    usd = 0.0
+    i = 0
+    while i < len(plan):
+        model = plan[i]
+        n = i + 1
+        if model != MODEL:
+            print(f"   {MODEL} 로는 검사를 못 넘겼다 — {model} 로 한 번 더")
+        try:
+            text, usage = ask(client, system, messages, model)
+        except RuntimeError as e:          # 거절·max_tokens — 같은 모델로 다시 물어도 같다
+            if i == len(plan) - 1:
+                raise                      # 대신 묻기까지 막히면 예전처럼 실패(워크플로 빨간불)
+            used.append(model)
+            errs = [f"API 가 답을 못 냈다({model}): {e}"]
+            history.append(errs)
+            print(f"   시도 {n}: {errs[0]}")
+            i = len(plan) - 1              # 남은 같은 모델 시도는 건너뛰고 대신 묻기로
+            continue
+        used.append(model)
+        u = {}
         for k, f in (("input", "input_tokens"), ("cache_write", "cache_creation_input_tokens"),
                      ("cache_read", "cache_read_input_tokens"), ("output", "output_tokens")):
-            tok[k] += getattr(usage, f, 0) or 0
+            u[k] = getattr(usage, f, 0) or 0
+            tok[k] += u[k]
+        pi, po, pc = PRICE.get(model, PRICE["claude-opus-5-5"])   # 시도마다 그 모델 값으로(대신 묻기는 Opus 값)
+        usd += (u["input"] * pi + u["cache_write"] * pi * 1.25 + u["cache_read"] * pc + u["output"] * po) / 1e6
         patch = os.path.join(day_dir, "pr.patch")
         if os.path.exists(patch):
             os.remove(patch)
@@ -224,6 +278,7 @@ def write(day: str, out_root: str, radar_dir: str, client=None, checker=None, ro
             errs = [f"출력을 읽을 수 없다: {e}"]
         history.append(errs)
         print(f"   시도 {n}: " + ("✅ 통과" if not errs else f"오류 {len(errs)}개"))
+        i += 1
         if not errs:
             break
         for x in errs:
@@ -231,11 +286,10 @@ def write(day: str, out_root: str, radar_dir: str, client=None, checker=None, ro
         messages += [{"role": "assistant", "content": text},
                      {"role": "user", "content": "코드가 돌린 검사에서 오류가 났다. 고쳐서 JSON 전체를 다시 내라.\n"
                                                  + "\n".join(f"- {x}" for x in errs)}]
-    pi, po, pc = PRICE.get(MODEL, PRICE["claude-opus-5-5"])
-    usd = (tok["input"] * pi + tok["cache_write"] * pi * 1.25 + tok["cache_read"] * pc + tok["output"] * po) / 1e6
     # history = 시도마다 검사 오류(다시 묻게 만든 이유 — 자주 나는 오류는 API_NOTE 에 미리 적어 시도를 줄인다)
-    info = {"model": MODEL, "effort": EFFORT, "tries": n, "ok": not errs, "tokens": tok, "usd": round(usd, 3),
-            "errors": errs, "history": history}
+    # models = 시도마다 쓴 모델(FALLBACK 이 끼었으면 Sonnet 이 버거웠던 날 — 잦으면 PULSE_MODEL 을 되돌린다)
+    info = {"model": MODEL, "effort": EFFORT, "tries": len(used), "ok": not errs, "tokens": tok, "usd": round(usd, 3),
+            "errors": errs, "history": history, "models": used, "fallback_used": any(m != MODEL for m in used)}
     with open(os.path.join(day_dir, "api.json"), "w", encoding="utf-8") as f:
         json.dump(info, f, ensure_ascii=False, indent=1)
     return info
@@ -251,7 +305,7 @@ def main() -> int:
     a = ap.parse_args()
     info = write(a.day, a.dir, a.radar)
     t = info["tokens"]
-    print(f"🧾 {info['model']} · 시도 {info['tries']} · 입력 {t['input']:,}(캐시 쓰기 {t['cache_write']:,} · 읽기 {t['cache_read']:,})"
+    print(f"🧾 {'→'.join(dict.fromkeys(info['models']))} · 시도 {info['tries']} · 입력 {t['input']:,}(캐시 쓰기 {t['cache_write']:,} · 읽기 {t['cache_read']:,})"
           f" · 출력 {t['output']:,} 토큰 · 약 {info['usd']}달러")
     return 0 if info["ok"] else 1
 

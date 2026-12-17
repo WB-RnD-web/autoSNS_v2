@@ -39,7 +39,7 @@ jobs:
       TZ: Asia/Seoul
       PYTHONIOENCODING: utf-8
       DATA_BRANCH: data/pulse-api
-      PULSE_MODEL: ${{ vars.PULSE_MODEL || 'claude-opus-5-5' }}
+      PULSE_MODEL: ${{ vars.PULSE_MODEL || 'claude-sonnet-5-5' }}   # ★12/17 Sonnet(검사 3번 다 걸리면 Opus 로 한 번 더 — pulse_api.FALLBACK)
       PULSE_EFFORT: ${{ vars.PULSE_EFFORT || 'high' }}
     steps:
       - uses: actions/checkout@v4

@@ -32,7 +32,8 @@ def ck(name, cond, detail=""):
 
 D = lambda m, d, y=2026: dt.date(y, m, d)  # noqa: E731
 TODAY = D(10, 25)
-rows = RW.collect(TODAY)
+# ★12/17 접은 채널(CHANNEL_STOPPED)은 기본값에서 전부 '꺼짐'이다 — 모듈 연결은 접기 전처럼(stopped={}) 보고, 접은 모습은 아래 절에서 본다
+rows = RW.collect(TODAY, stopped={})
 by = {r["id"]: r for r in rows}
 
 print("── 줄기 목록 ──")
@@ -102,7 +103,7 @@ ck("3D 실화·what-if 쇼츠(nt_story): 목록 · 마지막 = story.last_date()
    by["nt_story"]["limit"] == "catalog" and by["nt_story"]["last"] == ST.last_date()
    and by["nt_story"]["left"] == ST.left(TODAY) and by["nt_story"]["judge"] == D(12, 2)
    and "story_catalog.json" in by["nt_story"]["refill"] and not by["nt_story"]["ended"])
-_late = {r["id"]: r for r in RW.collect(ST.last_date() - dt.timedelta(days=3))}
+_late = {r["id"]: r for r in RW.collect(ST.last_date() - dt.timedelta(days=3), stopped={})}
 ck("매일 트렌드 편(nt_trend)은 끝없음(그날 API 가 쓴다) · 끄는 법 표시", by["nt_trend"]["limit"] == "open"
    and by["nt_trend"]["days_left"] is None and "NT_TREND=0" in by["nt_trend"]["note"])
 ck("nt_story 는 목록이 바닥나기 전에 재고 경고(RUNWAY)에 뜬다", "nt_story" in {r["id"] for r in RW.low(list(_late.values()))})
@@ -172,6 +173,30 @@ ck("REFILL.md: from(다음 날·바닥났으면 내일) · 사실 규칙(evidenc
 ck("REFILL.md 가 가리키는 쓰는 법 문서가 다 있다", all(os.path.exists(os.path.join(RW.ROOT, p)) for p in re.findall(
     r"`((?:gumiho/tales|insta|pipeline)/[A-Z_0-9]+\.md)`", doc)) and len(re.findall(r"`((?:gumiho/tales|insta|pipeline)/[A-Z_0-9]+\.md)`", doc)) >= 4)
 
+print("── 접은 채널(12/17 · CHANNEL_STOPPED) ──")
+_dec = D(12, 17)
+_st = RW.collect(_dec)
+_dead = [r for r in _st if r["ch"] in RW.CHANNEL_STOPPED]
+ck("접은 채널: 구미호(Nine Tails)·인스타가 접혀 있다 · 왕별이는 아니다",
+   set(RW.CHANNEL_STOPPED) == {"Nine Tails", "인스타"} and "왕별이" not in RW.CHANNEL_STOPPED)
+ck("접은 채널 줄기는 전부 꺼짐 · 끝 사유 = 채널 사유 · 남은 날 없음 · 바닥 경고 없음(12/17 가짜 경고 6개가 사라진다)",
+   len(_dead) == 11 and all(r["limit"] == "off" and r["ended"] == RW.CHANNEL_STOPPED[r["ch"]] == r["stopped"]
+                            and r["days_left"] is None for r in _dead)
+   and not any(r["ch"] in RW.CHANNEL_STOPPED for r in RW.low(_st)), [r["id"] for r in RW.low(_st)])
+ck("왕별이 줄기는 그대로(stopped 빈 값 · 접기 전과 같은 한계·마지막 날)",
+   all(not r["stopped"] for r in _st if r["ch"] == "왕별이")
+   and [(r["id"], r["limit"], r["last"]) for r in _st if r["ch"] == "왕별이"]
+   == [(r["id"], r["limit"], r["last"]) for r in RW.collect(_dec, stopped={}) if r["ch"] == "왕별이"])
+ck("다시 열면(stopped={}) 예전처럼 읽는다(nt_story 목록 · 인스타 sci 목록 · 경고도 다시 뜬다)",
+   {r["id"]: r for r in RW.collect(_dec, stopped={})}["nt_story"]["limit"] == "catalog"
+   and "nt_story" in {r["id"] for r in RW.low(RW.collect(_dec, stopped={}))})
+_t = RW.text(_st, _dec)
+ck("글: 접은 채널은 한 줄(사유·줄기 수) · 그 채널 줄기 줄·채우기 안내는 안 나온다",
+   "[Nine Tails] – 접은 채널: " in _t and "줄기 5개 꺼짐" in _t and "[인스타] – 접은 채널: " in _t and "줄기 6개 꺼짐" in _t
+   and "story_catalog" not in _t and "insta/sci_extra.json" not in _t and "✅ 14일 안에 바닥나는 줄기 없음" in _t, _t[-600:])
+ck("채우기 봇(refill_api.plan)이 접은 채널 줄기를 고르지 않는다(남은 날이 없다)",
+   not any(r["ch"] in RW.CHANNEL_STOPPED and isinstance(r["days_left"], int) for r in _st))
+
 print("── 출력(글·JSON) · 한 줄기가 깨져도 ──")
 txt = RW.text(rows, TODAY)
 ck("글: 날짜(KST)·세 채널·경고 표시·채우는 곳", "2026-10-25(일) KST" in txt and all(f"[{c}]" in txt for c in RW.CHANNELS)
@@ -182,7 +207,7 @@ with contextlib.redirect_stdout(buf):
 js = json.loads(buf.getvalue())
 ck("--json: 날짜·줄기·경고 id · 날짜는 문자열 · 채우기(refillable·refill_doc)", rc == 0 and js["date"] == "2026-10-25"
    and {s["id"] for s in js["streams"]} == WANT and all("refillable" in s and "refill_doc" in s for s in js["streams"])
-   and set(js["low"]) == {r["id"] for r in lw} and all(s["last"] is None or isinstance(s["last"], str) for s in js["streams"]))
+   and set(js["low"]) == {r["id"] for r in RW.low(RW.collect(TODAY))} and all(s["last"] is None or isinstance(s["last"], str) for s in js["streams"]))
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     RW.main(["--date", "2026-11-20"])

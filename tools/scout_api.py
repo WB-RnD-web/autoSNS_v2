@@ -8,6 +8,9 @@
 흐름: 우리 채널·꼴 요약 + 레이더 report.md + 재고(runway) + 이미 쓴 소재 목록 → Opus 5.5 + web_search·web_fetch
   → JSON(hot·candidates) → 검사(링크·개수·꼴 이름) → 오류면 붙여 다시(최대 3번). 실제 토큰·검색 횟수·달러를 api 에 남긴다.
 비용: 10/31 첫 시험 = 검색 12번·읽기 2번·출력 1.1만 토큰 → 0.61달러. 검색을 20번으로 늘려 하루 0.7~1달러 추정. 결제 수단이 없어 크레딧이 바닥나면 거절될 뿐이다.
+★12/17 주 1회로(EVERY_DAYS) — 하루 0.72~0.92달러(12/15~12/17)인데 읽는 곳은 맥박 하나였다(12/17 사용자 "둘 다 올려줘").
+  워크플로는 매일 깨어나되 `due` 가 '마지막 정찰이 EVERY_DAYS 일 넘었나'를 보고 아니면 건너뛴다(실패한 주는 다음 날 다시).
+  맥박(pulse_api.scout_file)은 오늘 것이 없으면 7일 안 가장 최근 정찰을 읽는다.
 
     python tools/scout_api.py write --day 2026-10-31 --radar /tmp/radar --out /tmp/scout
 """
@@ -261,14 +264,39 @@ def latest(dir_: str) -> str | None:
     return fs[-1] if fs else None
 
 
+EVERY_DAYS = 7
+
+
+def due(dir_: str, day: dt.date, every: int = EVERY_DAYS) -> tuple[bool, str]:
+    """오늘 정찰할 차례인가 — (차례, 까닭). 마지막 <날짜>.json 이 없거나 every 일 이상 지났으면 차례(오늘 것이 있으면 아니다)."""
+    last = latest(dir_)
+    if not last:
+        return True, "지난 정찰 없음"
+    d = dt.date.fromisoformat(os.path.basename(last)[:10])
+    age = (day - d).days
+    if age <= 0:
+        return False, f"오늘({d}) 것이 이미 있다"
+    if age < every:
+        return False, f"마지막 정찰 {d} · {age}일 전 — {every}일마다 한 번(다음 {d + dt.timedelta(days=every)})"
+    return True, f"마지막 정찰 {d} · {age}일 전"
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="매일 바깥 흐름 찾기(웹 검색)")
+    ap = argparse.ArgumentParser(description="바깥 흐름 찾기(웹 검색 · 주 1회)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     w = sub.add_parser("write")
     w.add_argument("--day", required=True)
     w.add_argument("--radar", required=True)
     w.add_argument("--out", required=True)
+    u = sub.add_parser("due", help="정찰할 차례면 0, 아니면 3 으로 끝난다(까닭을 찍는다)")
+    u.add_argument("--dir", required=True)
+    u.add_argument("--day", required=True)
+    u.add_argument("--every", type=int, default=EVERY_DAYS)
     a = ap.parse_args()
+    if a.cmd == "due":
+        ok, why = due(a.dir, dt.date.fromisoformat(a.day), a.every)
+        print(("차례: " if ok else "건너뜀: ") + why)
+        return 0 if ok else 3
     info = write(dt.date.fromisoformat(a.day), a.radar, a.out)
     t = info["tokens"]
     print(f"🧭 {info['model']} · 시도 {info['tries']} · 검색 {t['web_search']} · 읽기 {t['web_fetch']} · 출력 {t['output']:,} 토큰"

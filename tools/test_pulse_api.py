@@ -152,9 +152,63 @@ with tempfile.TemporaryDirectory() as td:
         _j = json.load(f)
     ck("api.json: 토큰·달러·시도별 오류를 남긴다", _j["tokens"]["input"] == 3000 and _j["tokens"]["cache_read"] == 1500
        and _j["history"] == [["summary 가 이상하다"], ["출력을 읽을 수 없다: JSON 객체가 없다"], []], str(_j))
+    # 워크플로가 PULSE_MODEL(레포 변수)을 env 로 넣고 이 테스트를 돌린다 — 기본값은 코드 글로 보고, 아래 시험은 모델을 박아 둔다
+    _src = open(os.path.join(ROOT, "tools", "pulse_api.py"), encoding="utf-8").read()
+    _wf = open(os.path.join(ROOT, ".github", "workflows", "pulse-api.yml"), encoding="utf-8").read()
+    ck("★12/17 기본 모델은 Sonnet(코드·워크플로 둘 다) · 대신 묻기는 Opus · 시도마다 쓴 모델을 남긴다",
+       'os.environ.get("PULSE_MODEL", "claude-sonnet-5-5")' in _src and "vars.PULSE_MODEL || 'claude-sonnet-5-5'" in _wf
+       and 'os.environ.get("PULSE_FALLBACK_MODEL", "claude-opus-5-5")' in _src
+       and _j["models"] == [PA.MODEL] * 3 and _j["fallback_used"] is False
+       and all(c["model"] == PA.MODEL for c in fc.calls), str(_j.get("models")))
+    _keep = (PA.MODEL, PA.FALLBACK)
+    PA.MODEL, PA.FALLBACK = "claude-sonnet-5-5", "claude-opus-5-5"
+    fc = FakeClient(['{"fill": {"summary": "좋음", "pr": null}, "pr_edits": null}'] * 3)
+    seen.clear()
+    PA.write("2026-10-31", out_root, radar, client=fc, checker=lambda d: [] if len(fc.calls) == 3 else ["한 번 더"], root=td)
+    with open(os.path.join(out_root, "2026-10-31", "api.json"), encoding="utf-8") as f:
+        _j = json.load(f)
+    ck("달러는 시도마다 그 모델 값(Sonnet 3번 = 입력 1천·캐시 읽기 500·출력 200 × 3)",
+       abs(_j["usd"] - round(3 * (1000 * 2.0 + 500 * 0.20 + 200 * 10.0) / 1e6, 3)) < 1e-9, _j["usd"])
+    fc = FakeClient(['{"fill": {"summary": "x", "pr": null}}'] * PA.TRIES + ['{"fill": {"summary": "좋음", "pr": null}, "pr_edits": null}'])
+    seen.clear()
+    info = PA.write("2026-10-31", out_root, radar, client=fc, checker=checker, root=td)
+    ck("Sonnet 이 TRIES 번 다 걸리면 Opus 로 한 번 더 묻고(앞 오류를 붙여) 통과하면 ok",
+       info["ok"] and info["tries"] == PA.TRIES + 1 and info["fallback_used"]
+       and [c["model"] for c in fc.calls] == [PA.MODEL] * PA.TRIES + [PA.FALLBACK]
+       and "summary 가 이상하다" in fc.calls[-1]["messages"][-1]["content"], str(info))
+    fc = FakeClient(['{"fill": {"summary": "x", "pr": null}}'] * (PA.TRIES + 1))
+    info = PA.write("2026-10-31", out_root, radar, client=fc, checker=lambda d: ["늘 실패"], root=td)
+    ck("대신 묻기까지 끝까지 실패하면 ok=False(워크플로가 실패로 끝난다)", not info["ok"] and info["tries"] == PA.TRIES + 1)
+    _real_ask = PA.ask
+
+    def _ask(client, system, messages, model=None):
+        if (model or PA.MODEL) == "claude-sonnet-5-5":
+            client.calls.append({"model": model})
+            raise RuntimeError("출력이 max_tokens 에서 잘렸다")
+        return _real_ask(client, system, messages, model)
+    PA.ask = _ask
+    fc = FakeClient(['{"fill": {"summary": "좋음", "pr": null}, "pr_edits": null}'])
+    info = PA.write("2026-10-31", out_root, radar, client=fc, checker=checker, root=td)
+    ck("Sonnet 이 답을 못 내면(max_tokens·거절) 남은 Sonnet 시도는 건너뛰고 바로 Opus 로 · 통과하면 ok",
+       info["ok"] and info["tries"] == 2 and [c["model"] for c in fc.calls] == ["claude-sonnet-5-5", "claude-opus-5-5"]
+       and "max_tokens" in info["history"][0][0] and info["fallback_used"], str(info))
+    fc = FakeClient([])
+    _boom = None
+    try:
+        PA.MODEL, PA.FALLBACK = "claude-sonnet-5-5", "claude-sonnet-5-5"
+        PA.write("2026-10-31", out_root, radar, client=fc, checker=checker, root=td)
+    except RuntimeError as e:
+        _boom = str(e)
+    PA.MODEL, PA.FALLBACK = "claude-sonnet-5-5", "claude-opus-5-5"
+    PA.ask = _real_ask
+    ck("대신 묻기가 없으면(같은 모델) 답을 못 낼 때 예전처럼 실패한다", _boom and "max_tokens" in _boom, _boom)
+    _m, PA.MODEL = PA.MODEL, PA.FALLBACK
     fc = FakeClient(['{"fill": {"summary": "x", "pr": null}}'] * PA.TRIES)
     info = PA.write("2026-10-31", out_root, radar, client=fc, checker=lambda d: ["늘 실패"], root=td)
-    ck("끝까지 실패하면 ok=False(워크플로가 실패로 끝난다)", not info["ok"] and info["tries"] == PA.TRIES)
+    PA.MODEL = _m
+    ck("PULSE_MODEL 이 대신 묻기 모델과 같으면(Opus 로 되돌림) 한 번 더 묻지 않는다", not info["ok"] and info["tries"] == PA.TRIES
+       and not info["fallback_used"])
+    PA.MODEL, PA.FALLBACK = _keep
     fc = FakeClient(['{"fill": {"summary": "좋음", "pr": {"slug": "s"}}, "pr_edits": null}',
                      '{"fill": {"summary": "좋음", "pr": null}, "pr_edits": null}'])
     info = PA.write("2026-10-31", out_root, radar, client=fc, checker=checker, root=td)
@@ -169,6 +223,20 @@ with tempfile.TemporaryDirectory() as td:
     os.environ.pop("SCOUT_FILE")
     ck("웹 정찰(SCOUT_FILE)이 있으면 사용자 메시지 끝에 붙는다", "웹 정찰" in _um and "정찰 주제 표시" in _um
        and "https://x.example.com/a" in _um and "웹 정찰" not in PA.user_message("2026-10-31", out_root, radar, td))
+    _sd = os.path.join(td, "scoutdir")
+    os.makedirs(_sd)
+    for _d, _topic in (("2026-10-20", "너무 묵은 정찰"), ("2026-10-27", "나흘 전 정찰"), ("2026-11-02", "앞날 정찰")):
+        with open(os.path.join(_sd, f"{_d}.json"), "w", encoding="utf-8") as f:
+            json.dump({"date": _d, "note": _topic, "hot": [], "candidates": []}, f, ensure_ascii=False)
+    with open(os.path.join(_sd, "2026-10-28_api.json"), "w", encoding="utf-8") as f:
+        f.write("{}")
+    os.environ["SCOUT_FILE"] = os.path.join(_sd, "2026-10-31.json")
+    _um2 = PA.user_message("2026-10-31", out_root, radar, td)
+    _none = PA.scout_file("2026-11-30")
+    os.environ.pop("SCOUT_FILE")
+    ck("★12/17 정찰이 주 1회: 오늘 것이 없으면 7일 안 가장 최근 것(앞날·_api·묵은 것은 빼고) · 며칠 전 것인지 적는다 · 7일 넘으면 안 붙인다",
+       "나흘 전 정찰" in _um2 and "4일 전 것(정찰은 주 1회)" in _um2 and "너무 묵은" not in _um2 and "앞날" not in _um2
+       and _none is None, _um2[-300:])
     ck("API 절에 웹 정찰 쓰는 법(trends·actions 만 · evidence 금지)", "웹 정찰" in PA.API_NOTE and "evidence 에는 쓰지 않는다" in PA.API_NOTE)
 
 print()
