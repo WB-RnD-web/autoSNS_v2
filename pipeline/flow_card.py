@@ -73,8 +73,8 @@ EPISODES = [
      "hook": "warm golden light on traditional Korean hanji paper with old brass coins and a small wooden abacus, soft bokeh, calm lucky mood, no people"},
     {"id": "late_money10", "kind": "count", "ids": MONEY, "win": (2027, 2036), "at_least": 4,
      "l1": "말년에 재물복", "l2": "자주 드는 출생연도",
-     "head": "말년에 재물복 자주 드는 출생연도 {n}개", "ask": "앞으로 10년 중 네 번 넘게",
-     "say": "앞으로 10년 동안 재물 기운이 네 번 넘게 드는 출생연도예요. 옆에 적힌 건 열 해 중에 몇 번인지예요.",
+     "head": "말년에 재물복 자주 드는 출생연도 {n}개", "ask": "내 생년도 있나요?",
+     "say": "앞으로 10년 동안 재물 기운이 네 번 이상 드는 출생연도예요. 옆에 적힌 건 열 해 중에 몇 번인지예요.",
      "word": "재물 기운(큰 재물이나 차곡차곡 모이는 재물)",
      "hook": "a small traditional Korean wooden chest on a low table, warm lamp light, rice in a brass bowl, calm abundant mood, no people"},
     {"id": "helper3", "kind": "window", "ids": ("helper",), "win": (2027, 2029),
@@ -234,7 +234,7 @@ def description(ep: dict) -> str:
     how = (f"이렇게 골랐어요: {YEARS[0]}년생부터 {YEARS[-1]}년생까지, 태어난 해의 기운과 {span} 각 해의 기운을 맞춰 보고 "
            f"{ep['word']}이 드는 해를 찾았어요.")
     if ep["kind"] == "count":
-        how += f" 그중 열 해 동안 {ep['at_least']}번 넘게 드는 출생연도만 적었어요."
+        how += f" 그중 열 해 동안 {ep['at_least']}번 이상 드는 출생연도만 적었어요."
     lines = [f"{head}. 내 태어난 해를 찾아보세요 🙏", "", how,
              "띠가 정면으로 부딪히는 해(충)는 좋은 기운이 들어도 뺐어요." if _uses_god(ep) else None, ""]
     for r in rs:

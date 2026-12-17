@@ -67,8 +67,8 @@ for r in fmts[:keys.index("flow")]:
     ck(f"앞 규칙 '{r['key']}' 이 이 제목을 먼저 가로채지 않는다", not hit, str(hit[:1]))
 other = ["출생연도로 보는 재물이 쌓이는 나이 | 50~85년생 전부 · 12월 16일 #shorts", "오늘 띠별 운세 1위~12위 | 12월 17일 목요일 · 45~96년생 전부 #shorts"]
 ck("나이 표 · 매일 운세 제목은 flow 에 안 걸린다", not any(re.search(rule["title_re"], t) for t in other))
-ck("물음표나 '나는 어느 쪽'으로 끝난다 · 10년 편은 그 말", all(t.split(" | ")[1].replace(" #shorts", "") in
-   ("내 생년도 있나요?", "나는 어느 쪽?", "큰돈일까 차곡차곡일까?", "앞으로 10년 중 네 번 넘게") for t in titles), str(titles))
+ck("제목이 물음으로 끝난다", all(t.split(" | ")[1].replace(" #shorts", "") in
+   ("내 생년도 있나요?", "나는 어느 쪽?", "큰돈일까 차곡차곡일까?") for t in titles), str(titles))
 
 print("── 계산(지어내지 않는다 — age_card 엔진 그대로)")
 TH = {t["id"]: t for t in A.THEMES}
