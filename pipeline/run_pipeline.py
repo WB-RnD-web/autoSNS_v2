@@ -46,6 +46,7 @@ import outro
 import intro
 import readout
 import shorts_bgm
+import table_fx
 import upload_youtube
 from upload_from_storyboard import build_meta
 
@@ -641,6 +642,16 @@ def process(sb_path, args, led):
         if ib:
             spec["_intro"] = ib
             print(f"   ⭐ 첫 화면 도장: {ib['date_line']} · {ib['head']} {ib.get('seal') or '★'} {ib['big']}")
+        # 표 쇼츠 훅·이펙트(2026-12-17, table_fx.py) — 도장 판 대신 1위 칸에 도장 · 1위 칸 크게 · 목소리 맞춤 빛 · 끝인사 띠
+        #   (사용자 "지금 만들어지는 거에서 훅을 잘 잡는 방법이나 이펙트") · 12/20 부터 표 쇼츠 전부. 끄기: table_fx.FX_UNTIL
+        try:
+            fxb = table_fx.for_storyboard(sb, spec)
+        except Exception as e:  # noqa: BLE001 — 이펙트 때문에 표 쇼츠가 안 나가면 안 된다
+            print(f"::warning title=훅·이펙트 건너뜀::{str(e)[:200]}")
+            fxb = None
+        if fxb:
+            spec["_fx"] = fxb
+            print(f"   ✨ 훅·이펙트: 1위 칸 도장·빛·끝인사 띠 (table_fx {fxb['date']})")
         # 표 쇼츠 배경음 A/B(2026-12-02~12-15, shorts_bgm.py) — 날짜표대로 그날 표 쇼츠 전부. 곡이 없으면 목소리만으로 간다
         try:
             bg = shorts_bgm.for_storyboard(sb, spec)
