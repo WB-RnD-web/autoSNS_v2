@@ -13,18 +13,17 @@ name: 왕별이 표 트리거(루틴 대신) — 코드로 스토리보드 → r
 #   하루에 예약이 한 번만 와도 그 뒤 하루치가 예약된다. 손으로 돌릴 땐 which=catchup 한 번이면 된다.
 #   ★shorts.yml 은 실행 1 + 대기 1 — 대기가 있는데 또 push 하면 앞 대기가 취소된다(12/2 사고). 그래서 push 는
 #   쇼츠 대기 줄이 비었을 때 하나씩, 방금 push 한 실행이 보인 뒤에 다음 것을 넣는다.
-# 끄기: 레포 변수 WB_TRIGGERS=0 (전부) · WB_CATCHUP=0 (하루치 채우기만 — 예전처럼 자기 편만) · 창 길이 WB_CATCHUP_H(기본 24).
+# ★2026-12-17 밤 근무 창(tools/night_window.py) — 사용자 "00~08시쯤에 몰아서 만들고... 게시를 순차적으로".
+#   예약이 10~20시간씩 늦게 와서 편마다 cron 을 따로 걸어도 하루 종일 아무 때나 만들어졌다(12/16 13:16~18:20 · 12/17 04:24~10:36).
+#   이제 cron 은 두 시간마다 한 줄이고, 어느 cron 이든 똑같이 'auto' 로 깬다:
+#     밤(00~08시 KST)에 깨면 앞으로 32시간 안에 공개될 편을 전부 · 낮에 깨면 8시간 안에 공개될 편 중 아직 없는 것만(그물).
+#   공개는 예전처럼 편마다 정한 시각에 예약 공개다.
+# 끄기: 레포 변수 WB_TRIGGERS=0 (전부) · WB_NIGHT_ONLY=0 (밤 근무 창 끄기 — 언제 깨도 WB_CATCHUP_H 만큼 만든다)
+#   · WB_CATCHUP=0 (손으로 돌린 실행의 하루치 채우기만 — 자기 편만) · 창 길이 WB_CATCHUP_H(손으로 돌릴 때 · 기본 24).
 on:
   schedule:
-    # 깨우는 시각(UTC) = 공개 시각(KST) − 12시간 · 정각은 붐벼서 06:00·12:00 편은 7분 뒤에 깨운다
-    - cron: "7 9 * * *"      # 전날 18:07 KST → 06:00 KST 운세(오늘의 띠 표)          — 옛 루틴 trig_0149sZF2…
-    - cron: "40 10 * * *"    # 전날 19:40 KST → 07:40 KST 내 것 찾기 · 해 끝자리(year)   — 옛 루틴 trig_018otuZX…
-    - cron: "40 12 * * *"    # 전날 21:40 KST → 09:40 KST 내 것 찾기 · 이름 글자(am)
-    - cron: "40 13 * * *"    # 전날 22:40 KST → 10:40 KST 풀이형 표                    — 옛 루틴 trig_01B6fx3S…
-    - cron: "7 15 * * *"     # 00:07 KST → 12:00 KST 띠별 테마 표(이틀에 한 번)          — 옛 루틴 trig_01XPKrmN…
-    - cron: "40 16 * * *"    # 01:40 KST → 13:40 KST 내 것 찾기 · 성씨(surname)
-    - cron: "40 18 * * *"    # 03:40 KST → 15:40 KST 내 것 찾기 · 태어난 달(pm) — 음력 끝자리 날엔 lunar
-    - cron: "40 20 * * *"    # 05:40 KST → 17:40 KST 말년 지혜 표(2026-11-17~11-30 2주 시험 · wisdom_card) — 편 없는 날은 건너뜀
+    # ★12/17 두 시간마다(23분 · 정각은 붐빈다). 늦게 와도 그중 몇 개는 밤에 떨어진다 — 할 일은 깬 시각(밤/낮)이 정한다.
+    - cron: "23 */2 * * *"
   workflow_dispatch:
     inputs:
       which:
@@ -41,7 +40,8 @@ permissions:
   actions: read          # 쇼츠 대기 줄 보기(gh api …/shorts.yml/runs) — push 는 PAT
 
 concurrency:
-  group: wb-triggers-${{ github.event.schedule || inputs.which }}
+  # 예약 실행은 전부 한 줄(auto) — 늦게 몰려 도착해도 하나씩 돈다(대기 하나만 남고 나머진 취소돼도 하는 일이 같다)
+  group: wb-triggers-${{ github.event.schedule && 'auto' || inputs.which }}
   cancel-in-progress: false
 
 jobs:
@@ -60,25 +60,8 @@ jobs:
           WHICH: ${{ inputs.which }}
         run: |
           W="$WHICH"
-          case "$SCHED" in
-            "7 9 * * *")   W=fortune ;;
-            "40 10 * * *") W=name_year ;;
-            "40 12 * * *") W=name_am ;;
-            "40 13 * * *") W=pulli ;;
-            "7 15 * * *")  W=theme ;;
-            "40 16 * * *") W=name_surname ;;
-            "40 18 * * *") W=name_pm ;;
-            "40 20 * * *") W=wisdom ;;
-            # 옛 시각(2026-11-18 머지 전) — 그 전에 깨어 줄 서 있다 늦게 도착한 실행도 맞는 편을 만든다(편은 target 이 정한다)
-            "0 21 * * *")  W=fortune ;;
-            "40 22 * * *") W=name_year ;;
-            "40 0 * * *")  W=name_am ;;
-            "40 1 * * *")  W=pulli ;;
-            "0 3 * * *")   W=theme ;;
-            "40 4 * * *")  W=name_surname ;;
-            "40 6 * * *")  W=name_pm ;;
-            "40 8 * * *")  W=wisdom ;;
-          esac
+          # ★12/17 예약으로 깨면 어느 줄이든 auto(밤 근무 창) — 머지 전 옛 cron 이 늦게 도착해도 같다
+          if [ -n "$SCHED" ]; then W=auto; fi
           if [ -z "$W" ]; then echo "::error::어느 트리거인지 모름(schedule='$SCHED')"; exit 1; fi
           echo "which=$W" >> "$GITHUB_OUTPUT"
           echo "깨우는 것: $W (KST $(date '+%F %H:%M'))"
@@ -103,6 +86,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}        # 쇼츠 대기 줄 읽기만(actions: read)
           CATCHUP: ${{ vars.WB_CATCHUP || '1' }}
           CATCHUP_H: ${{ vars.WB_CATCHUP_H || '24' }}
+          NIGHT_ONLY: ${{ vars.WB_NIGHT_ONLY || '1' }}
         run: |
           set -euo pipefail
           if [ -z "$PAT" ] && [ -z "$DRY" ]; then
@@ -170,8 +154,17 @@ jobs:
             seen_run "$(git rev-parse HEAD)" || echo "::warning::$FILE 쇼츠 실행이 3분 안에 안 보인다"
           }
 
-          # ① 깨운 cron 이 맡은 편(예전과 같다 — 공개 시각이 지났어도 그날이면 만든다)
-          if [ "$WHICH" != "catchup" ]; then
+          # ★12/17 예약 실행(auto) — 밤이면 32시간 · 낮이면 8시간 안에 공개될 편 중 원격에 없는 것만
+          if [ "$WHICH" = "auto" ]; then
+            MODE="" AUTO_H=""
+            read -r MODE AUTO_H < <(python3 tools/night_window.py shorts) || true
+            if [ -z "$AUTO_H" ]; then MODE="?" AUTO_H=8; echo "::warning::밤 근무 창 계산 실패 — 낮처럼 8시간만"; fi
+            if [ "$NIGHT_ONLY" = "0" ]; then AUTO_H="$CATCHUP_H"; fi
+            echo "밤 근무 창: $MODE (KST $(date '+%H:%M')) → 앞으로 ${AUTO_H}시간 안에 공개될 편"
+            CATCHUP=1
+            CATCHUP_H="$AUTO_H"
+          # ① 손으로 깨운 편(예전과 같다 — 공개 시각이 지났어도 그날이면 만든다)
+          elif [ "$WHICH" != "catchup" ]; then
             python3 tools/wb_trigger.py "$WHICH" --env "$RUNNER_TEMP/t.env"
             push_one "$RUNNER_TEMP/t.env" own
           fi

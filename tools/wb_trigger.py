@@ -21,6 +21,9 @@ which: fortune · pulli · theme · name_year · name_am · name_surname · name
   공개 시각이 이미 지난 편은 채우지 않는다(밤에 '오늘의 운세'가 바로 공개되면 안 된다 — 그건 제 cron 몫).
 
     python tools/wb_trigger.py catchup --env-dir <폴더> [--hours 24]
+
+★2026-12-17 밤 근무 창(tools/night_window.py): 예약 실행은 이제 편마다 깨지 않고 두 시간마다 'auto' 로 깬다.
+  밤(00~08시 KST)이면 catchup --hours 32 · 낮이면 --hours 8(그물). target()·LEAD_H 는 손으로 편을 골라 돌릴 때만 쓴다.
 """
 from __future__ import annotations
 
@@ -49,7 +52,7 @@ SPECS = {
 }
 
 
-# 공개 시각(KST) — 예전 cron 시각 그대로. wb-triggers.yml 의 cron 은 이보다 LEAD_H 시간 먼저다(테스트가 맞춰 본다).
+# 공개 시각(KST) — 예전 cron 시각 그대로. (12/17까지는 cron 이 이보다 LEAD_H 시간 먼저 깨웠다 · 지금은 밤 근무 창)
 SLOT_KST = {"fortune": "06:00", "name_year": "07:40", "name_am": "09:40", "pulli": "10:40", "theme": "12:00",
             "name_surname": "13:40", "name_pm": "15:40", "wisdom": "17:40"}
 # ★2026-12-13 표 줄이기(사용자 "둘 다 해. 표 줄이기랑 기계 검사부터") — 이 날(공개일)부터 이 칸은 만들지 않는다.
