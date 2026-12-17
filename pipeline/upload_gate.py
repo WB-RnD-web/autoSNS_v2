@@ -12,6 +12,7 @@
      종교 · 명리 용어 · 한자 날짜(辛酉日) — knowledge/02 콘텐츠 규칙.
   ② 숫자 — 순위가 1위부터 빠짐없이 · 띠가 겹치지 않게 · 띠마다 출생연도가 맞게 · 점수가 아래로 갈수록 같거나 낮게 ·
      나이 표는 나이가 그럴듯하게(40~110세 · 이미 지난 나이 X · 같은 나이 도배 X).
+     출생연도 3년 복 표(12/17)는 칸이 계산(flow_card.rows)과 똑같게 — 빠진 해 · 더한 해 · 값 · 개수.
   ③ 말 맞음 — 목소리가 읽는 'N위 ○○'가 표와 같게 · 화면 날짜·도장 날짜가 그 편 날짜와 같게 ·
      같은 날 06:00 표와 테마 표가 엇갈리지 않게(06:00 끝 3띠는 테마 1~3위 X · 06:00 1~3위는 테마 9~12위 X).
      (12/13 말투) 말로 읽는 순위('일등은 소띠예요' · '김씨 분들 좋겠어요')도 표와 같게 · 목소리에 AI 말투(번역투 · 기호) X.
@@ -284,8 +285,16 @@ def same_day_problems(sb: dict, spec: dict) -> list[str]:
 
 
 # ── 묶음 ──────────────────────────────────────────────────
+# 끝인사·도장·읽어 주기가 안 붙는 표(outro.TABLE_TYPES 밖)도 검사는 한다 — 출생연도 3년 복 표(12/17 · flow_card)
+GATE_ONLY_TYPES = ("yearlist",)
+
+
+def _gate_only(spec: dict) -> bool:
+    return any(isinstance(sc, dict) and sc.get("type") in GATE_ONLY_TYPES for sc in spec.get("scenes") or [])
+
+
 def applies(sb: dict, spec: dict) -> bool:
-    return outro.is_table(sb, spec)
+    return outro.is_table(sb, spec) or _gate_only(spec)
 
 
 def problems(sb: dict, spec: dict) -> list[str]:
@@ -297,6 +306,10 @@ def problems(sb: dict, spec: dict) -> list[str]:
     for sc in spec.get("scenes") or []:
         if isinstance(sc, dict) and sc.get("type") in outro.TABLE_TYPES:
             out += number_problems(sc, d) + voice_problems(sc)
+        elif isinstance(sc, dict) and sc.get("type") == "yearlist":
+            import flow_card
+            n = str(sc.get("narration") or "")
+            out += flow_card.check_scene(sc) + [f"목소리 AI 말투 '{w}'" for w in VOICE_AI if w in n]
     return out
 
 
@@ -336,6 +349,9 @@ def day_specs(d: dt.date) -> dict:
            "theme": theme_card.storyboard(d)}
     if d < pulli_stop():
         sbs["pulli"] = pulli_card.storyboard(d)
+    import flow_card
+    if flow_card.is_post_day(d):
+        sbs["flow"] = flow_card.storyboard(d)
     for s in ("year", "am", "surname", "pm", "lunar"):
         try:
             sbs[f"name_{s}"] = name_card.storyboard(d, s)

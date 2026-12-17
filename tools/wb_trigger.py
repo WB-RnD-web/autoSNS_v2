@@ -2,7 +2,7 @@
 
     python tools/wb_trigger.py <which> --env <파일> [--date YYYY-MM-DD]
 
-which: fortune · pulli · theme · name_year · name_am · name_surname · name_pm · wisdom
+which: fortune · pulli · theme · name_year · name_am · name_surname · name_pm · wisdom · flow
 스토리보드를 레포 안 경로(FILE)에 만들고, 워크플로가 읽을 BRANCH·FILE·MSG·WHO 를 --env 파일에 쓴다.
 그날 차례가 아니면(띠별 테마 쉬는 날 · 내 것 찾기 하루 한 칸 순환) FILE 을 비워 둔다 = 건너뜀.
 "내 것 찾기" 칸은 cron 이 어느 줄로 깨웠는지로 정한다(루틴은 시각으로 골랐다 — Actions 는 cron 이 늦게 돌 수 있어서).
@@ -49,12 +49,14 @@ SPECS = {
     "name_pm": ("routine/fortune_name", "name-trigger", "pipeline/name_card.py", "pm", "chore: 내 것 찾기 표 {d} {s}"),
     # 2026-11-15 말년 지혜 표(11/17~11/30 2주 시험 · 17:40) — 운세 표에 더해 하루 한 편. 편이 없는 날은 make 가 안 쓴다 = 건너뜀
     "wisdom": ("routine/wisdom", "wisdom-trigger", "pipeline/wisdom_card.py", None, "chore: 말년 지혜 표 {d}"),
+    # 2026-12-17 출생연도 3년 복 표(12/19~1/1 14편 · 10:40 — 12/16 에 멈춘 풀이형 자리). 편이 없는 날은 make 가 안 쓴다 = 건너뜀
+    "flow": ("routine/fortune_flow", "flow-trigger", "pipeline/flow_card.py", None, "chore: 출생연도 3년 복 표 {d}"),
 }
 
 
 # 공개 시각(KST) — 예전 cron 시각 그대로. (12/17까지는 cron 이 이보다 LEAD_H 시간 먼저 깨웠다 · 지금은 밤 근무 창)
 SLOT_KST = {"fortune": "06:00", "name_year": "07:40", "name_am": "09:40", "pulli": "10:40", "theme": "12:00",
-            "name_surname": "13:40", "name_pm": "15:40", "wisdom": "17:40"}
+            "name_surname": "13:40", "name_pm": "15:40", "wisdom": "17:40", "flow": "10:40"}
 # ★2026-12-13 표 줄이기(사용자 "둘 다 해. 표 줄이기랑 기계 검사부터") — 이 날(공개일)부터 이 칸은 만들지 않는다.
 #   풀이형(10:40): 11/16~12/11 첫 48시간 중앙값 1,863 — 매일 나가는 칸 중 가장 낮고, 가장 길고(24초), 명리 말·같은 날 순위 어긋남이 나온 칸.
 #   말년 지혜(17:40, 특별한 날만): 1,242 — 가장 낮다. 시험(wisdom-trial)은 판정 없이 남아 있었다.

@@ -41,7 +41,7 @@ BGM_AB_ON = frozenset({D(2026, 12, 3), D(2026, 12, 4), D(2026, 12, 6), D(2026, 1
 BGM_DEFAULT = False               # A/B 뒤 기본. 판정이 '깐다'면 True 로(PR)
 
 # ── 대상 ──────────────────────────────────────────────────
-TABLE_TYPES = outro.TABLE_TYPES + ("wisdom",)   # 끝인사가 붙는 표 + 말년 지혜 표
+TABLE_TYPES = outro.TABLE_TYPES + ("wisdom", "yearlist")   # 끝인사가 붙는 표 + 말년 지혜 표 + 출생연도 3년 복 표
 
 # ── 소리 ──────────────────────────────────────────────────
 ASSETS = os.path.join(HERE, "assets", "bgm")

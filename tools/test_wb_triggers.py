@@ -84,9 +84,10 @@ ck("이미 원격에 올라간 적 있으면 다시 push 하지 않는다 — �
 ck("브랜치는 전부 routine/*", all(s[0].startswith("routine/") for s in T.SPECS.values()))
 
 # ── ★2026-12-03 하루치 채우기 — 12/2 몫 예약이 통째로 안 와서 12/3 표 쇼츠 0편 ──
-ORDER = ["fortune", "name_year", "name_am", "pulli", "theme", "name_surname", "name_pm", "wisdom"]
+# 12/17 출생연도 3년 복 표(flow)가 10:40 에 들어왔다 — 같은 시각 풀이형(12/16부터 멈춤)보다 앞(이름 순)
+ORDER = ["fortune", "name_year", "name_am", "flow", "pulli", "theme", "name_surname", "name_pm", "wisdom"]
 up = T.upcoming(at(2026, 12, 3, 1, 25))
-ck("하루치: 12/3 01:25(사고 날 마지막으로 온 예약)에 깨면 12/3 공개분 8편 전부 · 공개 순",
+ck("하루치: 12/3 01:25(사고 날 마지막으로 온 예약)에 깨면 12/3 공개분 9칸 전부 · 공개 순",
    [w for w, _ in up] == ORDER and all(s.date() == _dt.date(2026, 12, 3) for _, s in up), up)
 up = T.upcoming(at(2026, 12, 3, 18, 7))
 ck("하루치: 제때(18:07) 깨면 다음 날 06:00~17:40 전부 · 오늘 지난 편은 없다",
@@ -126,7 +127,7 @@ try:
 finally:
     T.make = _orig_make
 ck("catchup: 편마다 env 파일(공개 순 번호 → bash 글롭 순서 = 공개 순) · 차례 아닌 편은 파일 없음 · 한 편 실패해도 나머지",
-   _names == ["00_fortune.env", "03_pulli.env", "04_theme.env"] and [c[0] for c in _calls] == ORDER, _names)
+   _names == ["00_fortune.env", "03_flow.env", "04_pulli.env", "05_theme.env"] and [c[0] for c in _calls] == ORDER, _names)
 ck("catchup: 그 편의 공개 시각을 make 에 넘긴다(예약 공개) · env 는 워크플로가 '. 파일'로 읽는 꼴",
    _calls[0] == ("fortune", "2026-12-03", at(2026, 12, 3, 6, 0))
    and "BRANCH=routine/fortune\n" in _env and "FILE=output/news/2026-12-03_fortune_storyboard.json\n" in _env

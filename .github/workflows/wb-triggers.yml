@@ -29,7 +29,7 @@ on:
       which:
         description: "무엇을 깨울까"
         type: choice
-        options: [catchup, fortune, name_year, name_am, name_surname, name_pm, pulli, theme, wisdom]
+        options: [catchup, fortune, name_year, name_am, name_surname, name_pm, pulli, theme, wisdom, flow]
       dry:
         description: "push 하지 않고 만들기만(검증)"
         type: boolean

@@ -35,6 +35,7 @@ import newyear_card
 import newyear_series
 import name_card
 import wisdom_card
+import flow_card
 import upload_gate
 import news_card
 import ledger as ledgermod
@@ -131,6 +132,10 @@ NEWYEAR_PLAYLIST_DESC = ("2027년 정미년(丁未年), 내 띠와 태어난 해
 WISDOM_PLAYLIST = "말년 지혜 | 자식·부부·노후 이야기 다섯 줄"
 WISDOM_PLAYLIST_DESC = ("부부가 자주 하는 말, 자식이 찾아오는 부모의 말버릇, 노후에 돈이 새는 습관… 어르신들 이야기를 "
                         "다섯 줄로 모아 한 장에 정리했어요. 몇 번이 제일 와닿으세요?")
+# 출생연도 3년 복 표(2026-12-19~ 10:40 새 꼴 시험, flow_card.py). ★제목 바꾸지 않는다(새 목록이 생긴다).
+FLOW_PLAYLIST = "출생연도로 보는 앞으로 3년 복 | 내 생년도 있나요?"
+FLOW_PLAYLIST_DESC = ("2027년부터 3년 동안 재물복, 귀인, 자식 덕, 겹경사가 드는 출생연도를 모았어요. "
+                      "45년생부터 85년생까지, 내 태어난 해가 있는지 찾아보세요. 전통 명리 풀이를 재미로 정리한 운세예요.")
 AI_PLAYLIST = "AI 소식 | 매일 오전·저녁, 쉽게 듣는 AI 뉴스"
 AI_PLAYLIST_DESC = ("오늘 AI 세상에서 바뀐 것, 그리고 그게 내 일자리·돈·안전에 뭘 뜻하는지. "
                     "어려운 말은 쉽게 풀고, 출처는 설명란에 적어요.")
@@ -168,6 +173,8 @@ def playlist_for(topic: str) -> tuple[str, str] | None:
         return NAME_PLAYLIST, NAME_PLAYLIST_DESC
     if t == wisdom_card.TOPIC:
         return WISDOM_PLAYLIST, WISDOM_PLAYLIST_DESC
+    if t == flow_card.TOPIC:
+        return FLOW_PLAYLIST, FLOW_PLAYLIST_DESC
     if t.startswith(FORTUNE_TOPICS):
         return FORTUNE_PLAYLIST, FORTUNE_PLAYLIST_DESC
     if ai_news.is_ai(t):
@@ -582,7 +589,7 @@ def process(sb_path, args, led):
     # 테마 표는 문구가 전부 코드(theme_card.THEMES)에서 나온다 — 뉴스 카피 규칙(hook 수치 등)과 맞지 않아 건너뛴다.
     if not (theme_card.is_theme(sb) or name_card.is_name(sb) or pulli_card.is_pulli(sb) or tier_card.is_tier(sb)
             or gunghap_card.is_gunghap(sb) or newyear_card.is_newyear(sb) or newyear_series.use_slot(sb)
-            or wisdom_card.is_wisdom(sb)):
+            or wisdom_card.is_wisdom(sb) or flow_card.is_flow(sb)):
         news_copy_check.report(sb)
     try:
         spec = resolve_spec(sb_path, sb, args)
@@ -769,6 +776,14 @@ def process(sb_path, args, led):
         meta["title"] = f"{wm['title']} #shorts"
         meta["description"] = wm["description"] + credit
         meta["tags"] = wm["tags"]
+        meta["localizations"] = None
+    if flow_card.is_flow(sb):
+        # 출생연도 3년 복 표 — 제목(날짜 없이 물음으로)·설명(해마다 근거)·태그는 flow_card 가 정한다. 번역은 넣지 않는다.
+        fm = flow_card.meta(sb)
+        credit = meta["description"][len(build_meta(sb, False)["description"]):]
+        meta["title"] = f"{fm['title']} #shorts"
+        meta["description"] = fm["description"] + credit
+        meta["tags"] = fm["tags"]
         meta["localizations"] = None
     # 예약 공개(위 publish_at_for) — 손으로 돌린 비공개 시험(force_private)은 예약하지 않는다
     at = None if args.force_private else publish_at_for(sb)
