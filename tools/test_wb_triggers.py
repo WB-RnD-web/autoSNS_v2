@@ -33,35 +33,23 @@ def read(p: str) -> str:
 # ── wb-triggers.yml ↔ wb_trigger.py ──
 wf = read(".github/workflows/wb-triggers.yml")
 crons = re.findall(r'- cron: "([^"]+)"', wf)
-mapped = dict(re.findall(r'"([0-9* ,]+)"\)\s+W=(\w+)', wf))
-ck("cron 줄이 전부 case 에 있다(옛 시각 줄은 머지 전에 깬 실행용으로 더 있다)", set(crons) <= set(mapped), f"{crons} vs {mapped}")
-legacy = {c: w for c, w in mapped.items() if c not in crons}
-ck("옛 시각 줄 = 11/18 전 cron 8개 그대로(늦게 도착한 실행도 '어느 트리거인지 모름'으로 안 죽는다)",
-   legacy == {"0 21 * * *": "fortune", "40 22 * * *": "name_year", "40 0 * * *": "name_am", "40 1 * * *": "pulli",
-              "0 3 * * *": "theme", "40 4 * * *": "name_surname", "40 6 * * *": "name_pm", "40 8 * * *": "wisdom"}, legacy)
-mapped = {c: w for c, w in mapped.items() if c in crons}
-ck("case 가 고른 이름이 전부 SPECS 에 있다", set(mapped.values()) <= set(T.SPECS), str(set(mapped.values()) - set(T.SPECS)))
-ck("SPECS 가 전부 어느 cron 에 걸린다", set(T.SPECS) == set(mapped.values()))
+# ★2026-12-17 밤 근무 창 — 편마다 따로 걸던 cron 8줄(SLOT_KST − 12시간)을 두 시간마다 한 줄로. 예약은 전부 auto.
+ck("★12/17 cron 은 두 시간마다 한 줄(23분 · 정각을 피한다)", crons == ["23 */2 * * *"], crons)
+ck("…예약으로 깨면 어느 줄이든 auto(머지 전 옛 cron 이 늦게 도착해도 '어느 트리거인지 모름'으로 안 죽는다)",
+   'if [ -n "$SCHED" ]; then W=auto; fi' in wf and 'case "$SCHED"' not in wf)
+ck("…auto 는 밤 근무 창(tools/night_window.py shorts)이 정한 시간만큼 하루치 채우기 · 끄기 WB_NIGHT_ONLY",
+   "python3 tools/night_window.py shorts" in wf and 'CATCHUP_H="$AUTO_H"' in wf and "vars.WB_NIGHT_ONLY" in wf
+   and wf.index('if [ "$WHICH" = "auto" ]') < wf.index("tools/wb_trigger.py catchup --env-dir"))
+ck("…밤 근무 창 계산이 실패해도 멈추지 않는다(낮처럼 8시간)", '|| true' in wf and "AUTO_H=8" in wf)
+ck("…예약 실행은 한 줄로 줄 선다(늦게 몰려 와도 하나씩)",
+   "group: wb-triggers-${{ github.event.schedule && 'auto' || inputs.which }}" in wf)
 ck("수동 실행 선택지 = SPECS + catchup(하루치 채우기만)",
    set(re.search(r"options: \[([^\]]+)\]", wf).group(1).replace(" ", "").split(",")) == set(T.SPECS) | {"catchup"})
 ck("공개 시각은 옛 루틴 시각 그대로(운세 06:00 · 풀이형 10:40 · 테마 12:00 · 말년 지혜 17:40 KST)",
    T.SLOT_KST["fortune"] == "06:00" and T.SLOT_KST["pulli"] == "10:40" and T.SLOT_KST["theme"] == "12:00"
    and T.SLOT_KST["wisdom"] == "17:40" and set(T.SLOT_KST) == set(T.SPECS))
-
-
-def _lead_min(cron: str, which: str) -> int:
-    """cron(UTC) 이 공개 시각(KST)보다 몇 분 먼저 깨우나."""
-    mm, hh = (int(x) for x in cron.split()[:2])
-    fire = (hh * 60 + mm + 9 * 60) % 1440
-    sh, sm = (int(x) for x in T.SLOT_KST[which].split(":"))
-    return (sh * 60 + sm - fire) % 1440
-
-
-leads = {w: _lead_min(c, w) for c, w in mapped.items()}
-ck("★11/18 cron 은 공개 시각보다 12시간 먼저 깨운다(정각 편만 7분 늦게 — 11시간 53분)",
-   all(T.LEAD_H * 60 - 10 <= m <= T.LEAD_H * 60 for m in leads.values()) and T.LEAD_H == 12, leads)
-ck("말년 지혜 표: 05:40 KST 에 깨워 17:40 KST 공개 → routine/wisdom · wisdom_card",
-   mapped.get("40 20 * * *") == "wisdom" and T.SPECS["wisdom"][:3] == ("routine/wisdom", "wisdom-trigger", "pipeline/wisdom_card.py"))
+ck("말년 지혜 표 → routine/wisdom · wisdom_card",
+   T.SPECS["wisdom"][:3] == ("routine/wisdom", "wisdom-trigger", "pipeline/wisdom_card.py"))
 
 import datetime as _dt  # noqa: E402
 K = T.KST
@@ -96,9 +84,10 @@ ck("이미 원격에 올라간 적 있으면 다시 push 하지 않는다 — �
 ck("브랜치는 전부 routine/*", all(s[0].startswith("routine/") for s in T.SPECS.values()))
 
 # ── ★2026-12-03 하루치 채우기 — 12/2 몫 예약이 통째로 안 와서 12/3 표 쇼츠 0편 ──
-ORDER = ["fortune", "name_year", "name_am", "pulli", "theme", "name_surname", "name_pm", "wisdom"]
+# 12/17 출생연도 3년 복 표(flow)가 10:40 에 들어왔다 — 같은 시각 풀이형(12/16부터 멈춤)보다 앞(이름 순)
+ORDER = ["fortune", "name_year", "name_am", "flow", "pulli", "theme", "name_surname", "name_pm", "wisdom"]
 up = T.upcoming(at(2026, 12, 3, 1, 25))
-ck("하루치: 12/3 01:25(사고 날 마지막으로 온 예약)에 깨면 12/3 공개분 8편 전부 · 공개 순",
+ck("하루치: 12/3 01:25(사고 날 마지막으로 온 예약)에 깨면 12/3 공개분 9칸 전부 · 공개 순",
    [w for w, _ in up] == ORDER and all(s.date() == _dt.date(2026, 12, 3) for _, s in up), up)
 up = T.upcoming(at(2026, 12, 3, 18, 7))
 ck("하루치: 제때(18:07) 깨면 다음 날 06:00~17:40 전부 · 오늘 지난 편은 없다",
@@ -138,7 +127,7 @@ try:
 finally:
     T.make = _orig_make
 ck("catchup: 편마다 env 파일(공개 순 번호 → bash 글롭 순서 = 공개 순) · 차례 아닌 편은 파일 없음 · 한 편 실패해도 나머지",
-   _names == ["00_fortune.env", "03_pulli.env", "04_theme.env"] and [c[0] for c in _calls] == ORDER, _names)
+   _names == ["00_fortune.env", "03_flow.env", "04_pulli.env", "05_theme.env"] and [c[0] for c in _calls] == ORDER, _names)
 ck("catchup: 그 편의 공개 시각을 make 에 넘긴다(예약 공개) · env 는 워크플로가 '. 파일'로 읽는 꼴",
    _calls[0] == ("fortune", "2026-12-03", at(2026, 12, 3, 6, 0))
    and "BRANCH=routine/fortune\n" in _env and "FILE=output/news/2026-12-03_fortune_storyboard.json\n" in _env
@@ -176,7 +165,11 @@ ck("…12/15까지는 그대로(배경음 A/B 기간) · 06:00·12:00·내 것 �
 
 # ── lf27-api.yml ──
 lw = read(".github/workflows/lf27-api.yml")
-ck("롱폼: 옛 루틴 시각(월·수·토 01:07 UTC)", '"7 1 * * 1,3,6"' in lw)
+ck("★12/17 롱폼: 매일 세 시간마다 깨고 밤 근무 창이 쓸지 정한다(낮엔 공개 14시간 안 남은 편만)",
+   re.findall(r'- cron: "([^"]+)"', lw) == ["47 */3 * * *"] and "python tools/night_window.py mode" in lw
+   and "python tools/night_window.py lf27" in lw and "HOURS_LEFT=" in lw
+   and "if: steps.when.outputs.go == '1'" in lw and lw.index("id: when") < lw.index("tools/lf27_api.py write")
+   and "vars.WB_NIGHT_ONLY" in lw)
 ck("롱폼: GH_PAT 로 push · 강제 push 없음", "secrets.GH_PAT" in lw and not re.search(r"push\s+(-f|--force)", lw))
 ck("롱폼: 끄기 변수 LF27_API", "vars.LF27_API" in lw)
 

@@ -435,20 +435,31 @@ CSS_AGE = """
 """
 
 
-def age_layout(n, cols):
-    """칸 n개 · cols 열 → 줄 높이·글자 크기·[(x, y)…]. 출생연도와 나이가 한 칸(너비 900/cols)을 넘지 않게."""
+def age_layout(n, cols, values=None, fy_max=44, fa_max=50):
+    """칸 n개 · cols 열 → 줄 높이·글자 크기·[(x, y)…]. 출생연도와 나이가 한 칸(너비 900/cols)을 넘지 않게.
+    values(값 글자들)를 주면 가장 긴 값으로 폭을 잰다(출생연도 3년 복 표 '3년 내내' · '10년 중 6번')."""
     cols = max(1, int(cols))
     rows = max(1, -(-n // cols))
     rh = (AGE_BOTTOM - AGE_TOP) / rows
     cw = AGE_W / cols
-    fy = min(44, rh * 0.52)
-    fa = min(50, rh * 0.6)
+    fy = min(fy_max, rh * 0.52)
+    fa = min(fa_max, rh * 0.6)
     # '60년생'(숫자 둘 + 한글 둘) + 틈 + '74세'(숫자 둘 + 한글 하나) — 칸 안쪽 여백 36px
-    k = (cw - 36) / (fy * (0.56 * 2 + 2) + 10 + fa * (0.56 * 2 + 1))
+    va = max((_bless_em(v) for v in values), default=0.0) if values else 0.56 * 2 + 1
+    k = (cw - 36) / (fy * (0.56 * 2 + 2) + 10 + fa * va)
     if k < 1:
         fy, fa = fy * k, fa * k
     xy = [(AGE_X0 + (i % cols) * cw, AGE_TOP + (i // cols) * rh) for i in range(n)]
     return {"rows": rows, "rh": rh, "cw": cw, "fy": int(fy), "fa": int(fa), "xy": xy}
+
+
+# 출생연도 3년 복 표(2026-12-17, flow_card.py) — 나이 표와 같은 판, 칸 수가 적어(15~32) 글자를 더 크게(두 줄이면 최대 56 · 60px)
+YEAR_FY_MAX, YEAR_FA_MAX = 56, 60
+
+
+def year_layout(sc):
+    items = sc.get("cells", [])
+    return age_layout(len(items), sc.get("cols", 2), [c.get("age", "") for c in items], YEAR_FY_MAX, YEAR_FA_MAX)
 
 
 # ── '띠별 아침 덕담표'(2026-10-10, blessing_card.py) — 12띠 표 틀(두 칸 × 여섯 줄) 그대로, 칸마다 덕담 한 줄 ──────────
@@ -1226,9 +1237,9 @@ def scene_html(i, sc, acc):
                 f'<div class="gtitle" id="{gid}-title"><span class="l1">{esc(sc.get("title",""))}</span>'
                 f'<span class="l2">{esc(sc.get("title2",""))}</span></div>' + "".join(cells) + bas
                 + f'<div class="gfoot" style="top:{foot_y:.0f}px">{esc(sc.get("foot",""))}</div>')
-    elif t == "agetable":
+    elif t in ("agetable", "yearlist"):
         items = sc.get("cells", [])
-        lay = age_layout(len(items), sc.get("cols", 3))
+        lay = year_layout(sc) if t == "yearlist" else age_layout(len(items), sc.get("cols", 3))
         rh, cw = lay["rh"], lay["cw"]
         parts = [f'<div class="apanel" style="left:{AGE_X0 - 6}px;top:{AGE_TOP - 10}px;width:{AGE_W + 12}px;'
                  f'height:{AGE_BOTTOM - AGE_TOP + 20}px"></div>']
@@ -1456,7 +1467,7 @@ def scene_js(i, sc, acc, bar_h=560, presenter=False):
         hi = [k for k, c in enumerate(sc.get("cells", [])) if c.get("hi")][:3]
         for j, k in enumerate(hi):
             out.append(f'tl.to("#{gid}-c{k}",{{scale:1.05,duration:0.22,ease:"sine.inOut",yoyo:true,repeat:1}},{S + 0.5 + j * 0.35:.2f});')
-    elif t == "agetable":
+    elif t in ("agetable", "yearlist"):
         out.append(f'tl.fromTo("#{gid}-pill",{{scale:0.92}},{{scale:1,duration:0.35,ease:"back.out(2)",transformOrigin:"left center"}},{S:.2f});')
         n_rows = -(-len(sc.get("cells", [])) // max(1, int(sc.get("cols", 3))))
         for r in range(n_rows):
@@ -1541,7 +1552,7 @@ def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=No
         css += CSS_GUNGHAP
     if any(sc.get("type") == "news" for sc in scenes):
         css += CSS_NEWS
-    if any(sc.get("type") == "agetable" for sc in scenes):
+    if any(sc.get("type") in ("agetable", "yearlist") for sc in scenes):
         css += CSS_AGE
     if any(sc.get("type") == "bless" for sc in scenes):
         css += CSS_BLESS
@@ -1718,7 +1729,7 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
     os.environ["PATH"] = os.environ.get("PATH", "") + os.pathsep + os.path.dirname(FFMPEG)
     scenes = spec["scenes"]
     # 한 장 표는 화면 전체를 쓴다 → 진행자 자리 없음
-    pr_on = presenter_on(spec.get("topic", "")) and not any(sc.get("type") in ("card", "grid", "news", "tier", "gunghap", "bless", "agetable", "wisdom") for sc in scenes)
+    pr_on = presenter_on(spec.get("topic", "")) and not any(sc.get("type") in ("card", "grid", "news", "tier", "gunghap", "bless", "agetable", "yearlist", "wisdom") for sc in scenes)
     duo = pr_on and os.environ.get("PRESENTER_DUO", "1") not in ("0", "false", "False")
     assign_speakers(scenes, duo=duo)
     if scenes and scenes[0].get("type") == "hook" and top_hook_on(spec.get("topic", "")):

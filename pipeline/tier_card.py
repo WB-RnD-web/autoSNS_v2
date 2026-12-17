@@ -148,7 +148,7 @@ def use_ab(sb: dict) -> bool:
         return False
     t = str(sb.get("topic") or "").lower()
     if not t.startswith("fortune") or t.startswith(("fortune_theme", "fortune_name", "fortune_pulli", "fortune_tier", "fortune_gunghap",
-                                                    "fortune_newyear")):
+                                                    "fortune_newyear", "fortune_flow")):
         return False
     if scope_of(sb) != "오늘":
         return False
