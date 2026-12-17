@@ -40,6 +40,7 @@ COMPARE = (D(2026, 12, 13), D(2026, 12, 26))
 FULL_TYPES = ("card", "grid")        # 도장 · 1~3위 꾸밈 · 목소리 맞춤 빛 · 물결
 SHINE_EVERY = 2.5                    # 1위 칸 빛줄기 간격(초)
 SEAL_AT = 0.14                       # 도장이 찍히는 때(초) — 띵(0초)과 거의 같이
+SHAKE = ((-9, 4), (7, -3), (-4, 2), (0, 0))   # 도장이 찍힐 때 표가 흔들리는 자리(px) — 0.05초씩
 
 # 띠 순위표(card · 12칸) 칸 자리: 1위 한 칸(맨 위 · 화면 폭) / 2~3위 두 칸 / 4~12위 세 칸 × 세 줄.
 #   오른쪽 끝(x 960~ 버튼 열)과 아래(y 1460~ 쇼츠 제목 자리)는 비운다 — 지금 표(아래 끝 1498)보다 위에서 끝난다.
@@ -224,20 +225,24 @@ def overlay(sc: dict, boxes: list[tuple[int, int, int, int, int]], total: float,
             d = rnd.uniform(130, 230) * (1.0 if big else 0.8)
             js.append(f'tl.fromTo("#fxsp{j}",{{x:0,y:0,scale:1.1,opacity:1}},{{x:{d * math.cos(a):.0f},y:{d * math.sin(a):.0f},'
                       f'scale:0.3,opacity:0,rotation:{rnd.randint(-120, 120)},duration:0.75,ease:"power2.out"}},{SEAL_AT:.2f});')
-        js.append(f'tl.to("#{gid},#fxseal",{{keyframes:[{{x:-9,y:4,duration:0.05}},{{x:7,y:-3,duration:0.05}},'
-                  f'{{x:-4,y:2,duration:0.05}},{{x:0,y:0,duration:0.06}}]}},{SEAL_AT:.2f});')
+        # 쾅 하고 표가 살짝 흔들린다 — ★keyframes 를 쓰지 않는다(HyperFrames 0.7.9 가 timeline 전체를 못 돌린다 · 12/17 렌더로 확인)
+        for sel in (f"#{gid}", "#fxseal"):
+            for j, (dx, dy) in enumerate(SHAKE):
+                js.append(f'tl.to("{sel}",{{x:{dx},y:{dy},duration:0.045,ease:"none"}},{SEAL_AT + j * 0.05:.2f});')
         t = SEAL_AT + 0.3
-        while t < end_at - 0.5:
+        while t + 0.85 <= end_at:
             js.append(f'tl.fromTo("#{gid}-c{top}-sh",{{xPercent:-160}},{{xPercent:380,duration:0.85,ease:"power1.inOut"}},{t:.2f});')
             t += SHINE_EVERY
     if full:
         for t, k in mentions(sc, narration, vo_t0, vo_dur):
+            t = min(t, total - 0.8)                  # 빛(0.75초)이 영상 안에서 끝나게
             x, y, w, h = bx[k]
             html.append(f'<div class="fxglow" id="fxg{k}" style="left:{x - 8}px;top:{y - 8}px;width:{w + 16}px;height:{h + 16}px"></div>')
             js.append(f'tl.to("#{gid}-c{k}",{{scale:1.07,duration:0.22,ease:"power2.out",yoyo:true,repeat:1}},{t:.2f});')
             js.append(f'tl.fromTo("#fxg{k}",{{opacity:0}},{{opacity:1,duration:0.2,yoyo:true,repeat:1,repeatDelay:0.35}},{t:.2f});')
         tw = find_at(narration, vo_t0, vo_dur)
         if tw is not None:
+            tw = min(tw, total - 1.4)                # 물결(0.9 + 0.08 + 0.36초)이 영상 안에서 끝나게
             y0 = min(b[2] for b in boxes)
             span = max(1, max(b[2] for b in boxes) - y0)
             for k, x, y, w, h in boxes:
@@ -247,12 +252,14 @@ def overlay(sc: dict, boxes: list[tuple[int, int, int, int, int]], total: float,
     for j in range(18):
         x, y = rnd.randint(40, 1000), rnd.randint(300, 1500)
         html.append(f'<div class="fxdust" id="fxd{j}" style="left:{x}px;top:{y}px;transform:scale({rnd.uniform(0.8, 1.8):.2f})"></div>')
-        p = rnd.uniform(2.6, 4.2)
-        t = rnd.uniform(0, p)
-        while t < total:
-            js.append(f'tl.fromTo("#fxd{j}",{{y:0,opacity:0}},{{keyframes:[{{opacity:.95,duration:{p * .35:.2f}}},'
-                      f'{{opacity:0,duration:{p * .65:.2f}}}],y:-170,duration:{p:.2f},ease:"none"}},{t:.2f});')
-            t += p
+        p = round(rnd.uniform(2.6, 4.2), 2)
+        t0 = round(rnd.uniform(0, p), 2)
+        n = max(0, int((total - t0) // p))          # 영상 안에서 끝나는 바퀴 수(넘치면 timeline 이 영상보다 길어진다)
+        if n:
+            # 위로 떠오르기 · 나타났다 사라지기를 따로(같은 속성 겹침 없음 · keyframes 안 씀)
+            js.append(f'tl.fromTo("#fxd{j}",{{y:0}},{{y:-170,duration:{p:.2f},ease:"none",repeat:{n - 1}}},{t0:.2f});')
+            js.append(f'tl.fromTo("#fxd{j}",{{opacity:0}},{{opacity:.95,duration:{p / 2:.3f},ease:"sine.inOut",yoyo:true,'
+                      f'repeat:{2 * n - 1}}},{t0:.2f});')
     if top is not None and end_at < total:          # 끝인사 동안 1위 칸이 두근
         js.append(f'tl.to("#{gid}-c{top}",{{scale:1.05,duration:0.3,ease:"sine.inOut",yoyo:true,repeat:3}},{end_at + 0.2:.2f});')
     return "".join(html) + "\n", "\n".join(js)

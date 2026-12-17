@@ -119,6 +119,11 @@ ck("끝인사 띠 아래 끝(84+260)이 1위 칸 위(360)보다 위", M.BANNER_T
 fx_js = page[page.index("tl.fromTo(\"#fxseal\""):]
 ck("이펙트 움직임은 CSS filter 를 안 쓴다(렌더 느려짐 · 09-27) · 표를 투명에서 시작하지 않는다",
    "filter" not in fx_js.split("tl.fromTo(\"#prog\"")[0] and 'tl.from("#s0' not in page)
+ck("keyframes 를 안 쓴다(HyperFrames 0.7.9 가 timeline 전체를 못 돌린다 · 12/17 렌더로 확인)", "keyframes" not in page)
+_ends = []
+for m in re.finditer(r'tl\.fromTo\("#fxd\d+",\{y:0\},\{y:-170,duration:([\d.]+),ease:"none",repeat:(\d+)\},([\d.]+)\)', page):
+    _ends.append(float(m.group(3)) + float(m.group(1)) * (int(m.group(2)) + 1))
+ck("금가루는 영상 안에서 끝난다(timeline 이 영상보다 길어지지 않게)", _ends and max(_ends) <= 14.0 + 1e-6, str(max(_ends or [0])))
 ck("도장은 0초에 시작해 띵(0초)과 거의 같이 찍힌다", 'tl.fromTo("#fxseal",{scale:2.1,rotation:-26},{scale:1,rotation:-10,duration:0.14' in page
    and F.SEAL_AT <= 0.2)
 ms = F.mentions(sc, narr, 0.0, 10.5)
