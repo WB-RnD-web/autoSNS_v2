@@ -422,7 +422,23 @@ def story_bg(plan: dict, wd: str) -> str | None:
 
 
 def draw_thumbnail(plan: dict, bg_path: str | None, wd: str):
-    """1280×720 — ★11/29 이야기 제목이 주인공(조사: 사람을 데려오는 건 이야기다). 위 작은 줄 · 큰 제목 · 아래 알약."""
+    """1280×720 밝은 썸네일(2026-12-18 · bright_thumb) — 이야기 제목이 주인공은 그대로(11/29 조사) ·
+    오른쪽에 내일 1위 띠 캐릭터. 배경 그림은 안 쓴다. THUMB_DARK=1 이면 예전 어두운 꼴."""
+    if os.environ.get("THUMB_DARK") == "1":
+        return draw_thumbnail_dark(plan, bg_path, wd)
+    try:
+        import bright_thumb as BT
+        top = (plan.get("top") or [None])[0]
+        foot = f"{plan.get('for_short', '')} 띠별 운세 · 빗소리 {int(RAIN_MIN)}분".strip()
+        return BT.draw_radio(plan.get("story", ""), plan.get("story_kind", "이야기"), top, foot,
+                             seed=sum(map(ord, str(plan.get("date", "")))))
+    except Exception as e:  # noqa: BLE001  — 썸네일 때문에 업로드가 막히면 안 된다
+        print(f"   ⚠️ 밝은 썸네일 실패(예전 꼴로): {str(e)[:160]}")
+        return draw_thumbnail_dark(plan, bg_path, wd)
+
+
+def draw_thumbnail_dark(plan: dict, bg_path: str | None, wd: str):
+    """예전(~12/20) 어두운 썸네일 — ★11/29 이야기 제목이 주인공(조사: 사람을 데려오는 건 이야기다). 위 작은 줄 · 큰 제목 · 아래 알약."""
     from PIL import Image, ImageDraw, ImageEnhance, ImageOps
     if bg_path and os.path.exists(bg_path):
         bg = ImageOps.fit(Image.open(bg_path).convert("RGB"), (TW, TH), Image.Resampling.LANCZOS)

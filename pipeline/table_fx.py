@@ -15,7 +15,13 @@
   ④ 화면에 금가루가 천천히 떠오른다(CSS filter 를 안 써서 렌더가 느려지지 않는다).
   ⑤ 끝인사는 표를 덮지 않고 제목 자리에만 띠로 내려온다(07 12절 다음 후보 ②).
   - 순위 없는 표(나이 · 출생연도 · 등급 · 궁합)는 ①②③ 없이 도장 판만 빼고(07 12절 다음 후보 ①) ④⑤만.
-끄기: FX_UNTIL = 마지막 날. 판정: tools/pulse_experiments.json 'table-fx'.
+  ⑥ (12/18 더함) **밝은 판** — 사용자 12/18 "이미지처럼 아예 하지 말고 획기적이고 눈을 사로잡게" · "색상이 어두워서 그런가??".
+     바깥 운세 쇼츠 첫 화면을 받아 나란히 보니(07 18절) 잘 되는 채널은 전부 밝은 바탕(흰 · 한지 · 하늘)에 출생연도 숫자가
+     우리보다 서너 배 컸고, 검은 바탕은 우리뿐이었다. 그래서 켜는 날엔 표 쇼츠 전부를 밝은 판으로 그린다:
+     밝은 노랑~흰 바탕 · 햇살 · 빨간 테두리 · 남색/빨강 큰 글자 · 띠 순위표는 칸마다 한복 입은 3D 띠 캐릭터
+     (`motion/assets/zodiac/*.webp` · 우리 채널이 그린 것) · 위에 묻는 말 두 줄("오늘 복 들어오는 띠 / 내 띠는 몇 등?").
+     Spark 배경 그림은 깔지 않는다(밝은 판이 바탕).
+끄기: FX_UNTIL = 마지막 날(밝은 판 · 이펙트 같이). 판정: tools/pulse_experiments.json 'table-fx'.
 """
 from __future__ import annotations
 
@@ -34,63 +40,221 @@ import outro  # noqa: E402
 D = dt.date
 FX_FROM = D(2026, 12, 20)
 FX_UNTIL: dt.date | None = None       # 마지막으로 붙는 날 · None = 끝 없음
-# 판정(pulse_experiments 'table-fx'): 붙기 전 7일(12/13~12/19 · 짧게 읽기·말투 뒤) vs 붙은 뒤 7일(12/20~12/26). 앞뒤 비교(추측 수준).
-COMPARE = (D(2026, 12, 13), D(2026, 12, 26))
+# 판정(pulse_experiments 'table-fx'): 붙기 전 7일(12/13~12/19 · 짧게 읽기·말투 뒤) vs 밝은 판 7일(12/21~12/27). 앞뒤 비교(추측 수준).
+#   12/20 은 빼고 본다 — 밤사이(12/19 0~8시) 검은 판에 이펙트만 붙은 채 만들어졌다(밝은 판 PR 은 12/19 에 나옴).
+OFF_DAYS = (D(2026, 12, 13), D(2026, 12, 19))
+ON_DAYS = (D(2026, 12, 21), D(2026, 12, 27))
+COMPARE = (OFF_DAYS[0], ON_DAYS[1])
 
 FULL_TYPES = ("card", "grid")        # 도장 · 1~3위 꾸밈 · 목소리 맞춤 빛 · 물결
 SHINE_EVERY = 2.5                    # 1위 칸 빛줄기 간격(초)
 SEAL_AT = 0.14                       # 도장이 찍히는 때(초) — 띵(0초)과 거의 같이
 SHAKE = ((-9, 4), (7, -3), (-4, 2), (0, 0))   # 도장이 찍힐 때 표가 흔들리는 자리(px) — 0.05초씩
 
-# 띠 순위표(card · 12칸) 칸 자리: 1위 한 칸(맨 위 · 화면 폭) / 2~3위 두 칸 / 4~12위 세 칸 × 세 줄.
-#   오른쪽 끝(x 960~ 버튼 열)과 아래(y 1460~ 쇼츠 제목 자리)는 비운다 — 지금 표(아래 끝 1498)보다 위에서 끝난다.
-PODIUM = ([(60, 360, 900, 228, "hero")]
-          + [(60, 602, 443, 172, "mid"), (517, 602, 443, 172, "mid")]
-          + [(60 + c * 305, 788 + r * 228, 290, 214, "sm") for r in range(3) for c in range(3)])
-SM_TEXT_W = 290 - 34                 # 작은 칸 안 글자 폭(왼쪽 18 · 오른쪽 16)
+# 띠 순위표(card · 12칸) 칸 자리(밝은 판 · 12/18): 1위 한 칸(맨 위 · 판 폭) / 2~3위 두 칸 / 4~12위 세 칸 × 세 줄.
+#   판은 x 44~964(오른쪽 버튼 열 960~ 은 거의 비운다) · 아래 끝 1458(쇼츠 제목 자리 1460~ 바로 위).
+#   위(50~390)는 날짜 알약 · 기준 줄 · 묻는 말 두 줄.
+BX0, BW = 44, 920
+HERO_Y, HERO_H = 402, 268
+MID_Y, MID_H, MID_W = 686, 196, 450
+SM_Y, SM_H, SM_W, SM_GAP = 896, 178, 296, 16
+PODIUM = ([(BX0, HERO_Y, BW, HERO_H, "hero")]
+          + [(BX0, MID_Y, MID_W, MID_H, "mid"), (BX0 + BW - MID_W, MID_Y, MID_W, MID_H, "mid")]
+          + [(BX0 + c * (SM_W + SM_GAP), SM_Y + r * (SM_H + 14), SM_W, SM_H, "sm") for r in range(3) for c in range(3)])
+SM_TEXT_W = SM_W - 24                # 작은 칸 안 출생연도 폭(왼쪽 12 · 오른쪽 12)
+HERO_SEAL = (368, 102, 150)          # 1위 칸 안 도장 자리(칸 왼쪽 위에서 x · y · 지름) — 캐릭터와 띠 이름 사이
+
+# ── 밝은 판(12/18) ─────────────────────────────────────────
+ZODIAC = {"쥐": "01_rat", "소": "02_ox", "호랑이": "03_tiger", "토끼": "04_rabbit", "용": "05_dragon", "뱀": "06_snake",
+          "말": "07_horse", "양": "08_sheep", "원숭이": "09_monkey", "닭": "10_rooster", "개": "11_dog", "돼지": "12_pig"}
+ZODIAC_DIR = os.path.join(HERE, "motion", "assets", "zodiac")
+# 4~12위 작은 칸 색(바탕 · 테두리 · 순위 딱지) — 바깥 잘 되는 표처럼 칸마다 다른 고운 색
+PASTEL = (("#FFE3E3", "#F28B82"), ("#E3F2FF", "#7FB2F0"), ("#E5F7E1", "#7CCB72"), ("#FFF1D6", "#F0A93A"),
+          ("#F1E6FF", "#B892F0"), ("#FFE6F2", "#F08DB8"), ("#E0F7F5", "#4DBFB3"), ("#FFF5CC", "#E2B92E"),
+          ("#EAEAFF", "#9DA3F0"))
+NAVY, RED, INK = "#1B2A6B", "#E0301E", "#2B2B2B"
+LINE2 = "내 띠는 몇 등?"
+
+
+def char_src(animal: str) -> str | None:
+    """HyperFrames 프로젝트(motion/) 안 경로 — 그림이 없으면 None(그 칸은 캐릭터 없이)."""
+    f = ZODIAC.get(str(animal or ""))
+    if not f or not os.path.exists(os.path.join(ZODIAC_DIR, f + ".webp")):
+        return None
+    return f"assets/zodiac/{f}.webp"
+
+
+def hook_title(sc: dict) -> str:
+    """위 큰 줄 — '오늘(이번 주) 띠별 운세 순위' → '오늘(이번 주) 복 들어오는 띠' · 테마 '… 순위' → 순위를 뗀다
+    (두 번째 줄이 '내 띠는 몇 등?')."""
+    t = str(sc.get("title") or "").strip()
+    m = re.match(r"^(.*?)\s*띠별 운세 순위$", t)
+    if m or not t:
+        scope = re.sub(r"의$", "", (m.group(1) if m else "").strip()) or "오늘"
+        return f"{scope} 복 들어오는 띠"
+    return re.sub(r"\s*순위\s*$", "", t) or t
+
+
+def _out(col: str, w: int) -> str:
+    """글자 테두리(text-shadow 여러 겹) — CSS filter·-webkit-text-stroke 없이(렌더 느려짐 · 글꼴 겹침 없음)."""
+    st = (-w, -w // 2, 0, w // 2, w)
+    return ",".join(f"{x}px {y}px 0 {col}" for x in st for y in st if x or y)
+
+
+def card_head_html(gid: str, sc: dict) -> str:
+    """밝은 판 띠 순위표 머리 — 날짜 알약 · 묻는 말 두 줄(가운데 · 판 폭에 맞춰 줄인다)."""
+    l1 = hook_title(sc)
+    f1 = fit(l1, 104, BW - 20, 60)
+    f2 = fit(LINE2, 100, BW - 60, 60)
+    return (f'<div class="bpill"><span class="pill" id="{gid}-pill"><span class="dot"></span>{esc(sc.get("pill", ""))}</span></div>'
+            f'<div class="bhead" id="{gid}-title"><div class="l1" style="font-size:{f1}px">{esc(l1)}</div>'
+            f'<div class="l2" style="font-size:{f2}px"><span class="hl">{esc(LINE2)}</span></div></div>')
+
+
+def card_cell_html(gid: str, k: int, r: dict) -> str:
+    """밝은 판 띠 순위표 칸 하나(칸 자리는 PODIUM) — 캐릭터 · 순위 딱지 · 띠 이름 · 점수 · 출생연도 · 한 줄."""
+    x, y, w, h, size = card_box(k)
+    rank = int(r.get("rank", k + 1))
+    name = f'{r.get("animal", "")}띠'
+    yrs = "·".join(f"{v % 100:02d}" for v in r.get("years", [])) + "년생"
+    sc_txt = f'{int(r.get("score", 0))}점'
+    ln = str(r.get("line", ""))
+    src = char_src(r.get("animal", ""))
+    style = f"left:{x}px;top:{y}px;width:{w}px;height:{h}px"
+    if size == "sm":
+        bgc, bd = PASTEL[(k - 3) % len(PASTEL)]
+        style += f";background:{bgc};border-color:{bd}"
+    img = f'<img class="ch" src="{src}" alt="">' if src else ""
+    if size == "hero":
+        lw = max(120, BW - 22 - 620)                         # 점수(…~610) 오른쪽 남은 폭
+        inner = (img + f'<div class="nm" style="font-size:{fit(name, 112, BW - 456 - 20, 60)}px">{esc(name)}</div>'
+                 f'<div class="sc">{esc(sc_txt)}</div>'
+                 + (f'<div class="ln" style="font-size:{fit(ln, 40, lw - 44, 22)}px">{esc(ln)}</div>' if ln else "")
+                 + f'<div class="yr" style="font-size:{fit(yrs, 44, BW - 300 - 24, 26)}px">{esc(yrs)}</div>')
+    elif size == "mid":
+        room = MID_W - 164 - 14
+        scw = int(em(sc_txt) * 40) + 10
+        inner = (img + f'<div class="rk">{rank}위</div>'
+                 f'<div class="nm" style="font-size:{fit(name, 58, room, 34)}px">{esc(name)}</div>'
+                 f'<div class="row"><span class="sc">{esc(sc_txt)}</span>'
+                 + (f'<span class="ln" style="font-size:{fit(ln, 26, room - scw - 24, 16)}px">{esc(ln)}</span>' if ln else "")
+                 + f'</div><div class="yr" style="font-size:{fit(yrs, 28, room, 18)}px">{esc(yrs)}</div>')
+    else:
+        inner = (img + f'<div class="rk" style="background:{PASTEL[(k - 3) % len(PASTEL)][1]}">{rank}위</div>'
+                 f'<div class="nm" style="font-size:{fit(name, 50, SM_W - 128 - 10, 28)}px">{esc(name)}</div>'
+                 f'<div class="sc">{esc(sc_txt)}</div>'
+                 f'<div class="yr" style="font-size:{fit(yrs, 26, SM_TEXT_W, 18)}px">{esc(yrs)}</div>')
+    cls = f"bc {size}" + rank_cls(rank)
+    return (f'<div class="{cls}" id="{gid}-c{k}" style="{style}">' + inner
+            + cell_inner(f"{gid}-c{k}", rank) + '</div>')
+
+
+def esc(s) -> str:
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;"))
+
+
+CSS_BRIGHT = (r"""
+html,body,.scene{background:transparent !important;}
+#bright{position:absolute;inset:0;z-index:0;overflow:hidden;
+  background:radial-gradient(ellipse 900px 760px at 50% 560px,#FFF1A6 0%,#FFFAE6 55%,#FFFFFF 100%);}
+#bright .rays{position:absolute;left:-460px;top:-420px;width:2000px;height:2000px;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,200,40,.22) 0deg 7deg,rgba(255,255,255,0) 7deg 15deg);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,#000 28%,transparent 62%);
+  mask:radial-gradient(circle at 50% 50%,#000 0,#000 28%,transparent 62%);}
+#bright .frame{position:absolute;inset:16px;border:10px solid #E53935;border-radius:44px;}
+.glow,.grain,.ghost,.brand{display:none !important;}
+.pill{background:{NAVY} !important;color:#FFFFFF !important;font-size:38px;padding:10px 30px;letter-spacing:0;}
+.pill .dot{background:#FFD54A !important;}
+.basis{color:#5A4320 !important;text-shadow:none !important;}
+.basis b{background:{NAVY} !important;color:#FFFFFF !important;}
+.bpill{position:absolute;left:0;right:0;top:46px;text-align:center;}
+.bhead{position:absolute;left:{BX0}px;width:{BW}px;top:150px;text-align:center;font-weight:800;line-height:1.08;letter-spacing:-2px;}
+.bhead .l1{color:{NAVY};white-space:nowrap;text-shadow:{OUTW},0 10px 18px rgba(0,0,0,.16);}
+.bhead .l2{color:{RED};white-space:nowrap;margin-top:6px;text-shadow:{OUTW};}
+.bhead .hl{background:linear-gradient(transparent 60%,#FFE14D 60%);padding:0 10px;}
+.bc{position:absolute;font-weight:800;will-change:transform;border-radius:30px;border:5px solid #E6E6E6;background:#FFFFFF;}
+.bc .ch{position:absolute;pointer-events:none;}
+.bc .nm{position:absolute;white-space:nowrap;line-height:1;letter-spacing:-2px;color:{NAVY};}
+.bc .sc{position:absolute;white-space:nowrap;line-height:1;color:{RED};}
+.bc .yr{position:absolute;white-space:nowrap;line-height:1;color:#333333;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.bc .ln{white-space:nowrap;line-height:1.15;color:#FFFFFF;background:{RED};border-radius:999px;}
+.bc .rk{position:absolute;white-space:nowrap;line-height:1.15;color:#FFFFFF;border-radius:14px;padding:2px 14px;}
+.bc.hero{border:0;border-radius:40px;background:linear-gradient(135deg,#FFE27A 0%,#FFC21A 55%,#F2A900 100%);
+  box-shadow:0 12px 0 #C98A00,0 22px 36px rgba(201,138,0,.32);}
+.bc.hero .ch{left:-6px;top:-34px;height:300px;}
+.bc.hero .nm{left:456px;top:18px;color:#7A1B10;text-shadow:{OUTS};}
+.bc.hero .sc{left:462px;top:150px;font-size:64px;text-shadow:{OUTS};}
+.bc.hero .ln{position:absolute;right:22px;top:160px;padding:6px 22px;}
+.bc.hero .yr{left:300px;top:214px;color:#3B2500;}
+.bc.mid{background:linear-gradient(180deg,#FFFFFF,#EEF2F7);border-color:#9AA6B8;}
+.bc.mid.r3{background:linear-gradient(180deg,#FFFFFF,#FBEEDF);border-color:#D08A4E;}
+.bc.mid .ch{left:-8px;top:-26px;height:200px;}
+.bc.mid .rk{left:164px;top:12px;font-size:34px;background:#6B7A90;}
+.bc.mid.r3 .rk{background:#B5651D;}
+.bc.mid .nm{left:164px;top:56px;}
+.bc.mid .row{position:absolute;left:166px;top:120px;display:flex;align-items:center;gap:10px;white-space:nowrap;}
+.bc.mid .row .sc{position:static;font-size:40px;}
+.bc.mid .row .ln{padding:3px 12px;}
+.bc.mid .yr{left:164px;top:166px;}
+.bc.sm{border-radius:26px;}
+.bc.sm .ch{left:-2px;top:8px;height:136px;}
+.bc.sm .rk{right:10px;top:10px;font-size:26px;padding:1px 10px;border-radius:12px;}
+.bc.sm .nm{left:128px;top:44px;}
+.bc.sm .sc{left:130px;top:100px;font-size:36px;}
+.bc.sm .yr{left:12px;top:144px;}
+.bfoot{position:absolute;left:0;right:0;top:1468px;text-align:center;font-weight:700;font-size:30px;color:#7A6A40;}
+/* 내 것 찾기 표(grid) · 나이 표 · 출생연도 표 — 같은 자리 · 밝은 색 */
+.gtitle .l1,.atitle .l1{color:{NAVY} !important;text-shadow:{OUTW} !important;}
+.gtitle .l2,.atitle .l2{color:{RED} !important;text-shadow:{OUTW} !important;}
+.gtitle,.atitle{text-shadow:none !important;}
+.gcell{border:4px solid #E6E6E6;background:#FFFFFF;}
+.gcell .gb{color:{NAVY} !important;}
+.gcell .gs{color:{RED} !important;}
+.gcell .gn{color:#3A3A3A !important;}
+.gcell.hi{border:5px solid #F0A93A;background:#FFF5D6;}
+.gfoot,.afoot{color:#7A6A40 !important;}
+.apanel{background:#FFFFFF !important;border:5px solid #F2C94C !important;box-shadow:0 10px 0 rgba(201,138,0,.25);}
+.arow.z{background:rgba(255,214,102,.22) !important;}
+.acell .y{color:{NAVY} !important;}
+.acell .a{color:{RED} !important;}
+.cell{background:#FFFFFF !important;border:4px solid #E6E6E6 !important;}
+.cell .nm{color:{NAVY} !important;}
+.cell .yr,.cell .ln{color:#333333 !important;}
+#outro.banner .opanel{background:{RED} !important;border-color:#FFFFFF !important;box-shadow:0 10px 0 #8E1A10;}
+#outro.banner .o1{color:#FFFFFF !important;}
+#outro.banner .o2{color:#FFE14D !important;}
+""")
+for _k, _v in {"NAVY": NAVY, "RED": RED, "BX0": BX0, "BW": BW, "OUTW": _out("#FFFFFF", 7), "OUTS": _out("#FFFFFF", 5)}.items():
+    CSS_BRIGHT = CSS_BRIGHT.replace("{" + _k + "}", str(_v))
+
+
+BRIGHT_HTML = '<div id="bright"><div class="rays"></div><div class="frame"></div></div>\n'
+# 4~12 위 말고 그리드 칸(내 것 찾기 표)도 칸마다 다른 고운 색 — motion_short 가 grid 칸에 붙인다
+GRID_PASTEL = PASTEL
 
 CSS = """
-.cell.r1,.gcell.r1{background:linear-gradient(135deg,#FFE9A8 0%,#F6C653 52%,#E5A034 100%);
-  border:4px solid #FFF4C9;box-shadow:0 0 0 3px #B97A1C,0 12px 44px rgba(246,198,83,.45);}
-.cell.r1 .rk{background:#C8102E;color:#FFFFFF;}
-.cell.r1 .nm,.gcell.r1 .gb{color:#2A1606;text-shadow:none;}
-.cell.r1 .sc,.gcell.r1 .gs{color:#A3140F;}
-.cell.r1 .yr,.gcell.r1 .gn{color:rgba(42,22,6,.86);}
-.cell.r1 .ln{color:#3A2008;}
-.cell.r2,.gcell.r2{border:3px solid #DDE2E7;}
-.cell.r2 .rk{background:linear-gradient(180deg,#FFFFFF,#AEB6BD);color:#1A1A1A;}
-.cell.r3,.gcell.r3{border:3px solid #E2A877;}
-.cell.r3 .rk{background:linear-gradient(180deg,#F8D3AE,#B87444);color:#1A0E06;}
-.gcell.r2 .gs{color:#E9EDF1;}
-.gcell.r3 .gs{color:#F0B98A;}
-.cell.hero{border-radius:34px;}
-.cell.hero .rk{left:28px;top:30px;width:92px;height:92px;font-size:54px;}
-.cell.hero .nm{left:140px;top:10px;font-size:98px;letter-spacing:-3px;}
-.cell.hero .sc{font-size:64px;margin-left:20px;}
-.cell.hero .yr{left:142px;top:128px;font-size:38px;}
-.cell.hero .ln{left:142px;top:172px;font-size:42px;}
-.cell.mid .ln{top:122px;}
-.cell.sm{border-radius:24px;}
-.cell.sm .rk{left:auto;right:14px;top:14px;width:50px;height:50px;font-size:28px;}
-.cell.sm .nm{left:16px;top:12px;font-size:52px;}
-.cell.sm .sc{display:block;margin-left:0;margin-top:4px;font-size:40px;}
-.cell.sm .yr{left:17px;top:135px;font-size:26px;letter-spacing:-.3px;}
-.cell.sm .ln{left:18px;top:172px;font-size:30px;}
+.cell.r1,.gcell.r1{background:linear-gradient(135deg,#FFE9A8 0%,#F6C653 52%,#E5A034 100%) !important;
+  border:4px solid #FFF4C9 !important;box-shadow:0 0 0 3px #B97A1C,0 12px 44px rgba(246,198,83,.45);}
+.gcell.r1 .gb{color:#2A1606 !important;}
+.gcell.r1 .gs{color:#A3140F !important;}
+.gcell.r1 .gn{color:rgba(42,22,6,.86) !important;}
+.gcell.r2{border:5px solid #9AA6B8 !important;}
+.gcell.r3{border:5px solid #D08A4E !important;}
 .fxclip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;}
 .fxshine{position:absolute;top:-30%;left:0;width:34%;height:160%;will-change:transform;
-  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.8) 50%,rgba(255,255,255,0) 100%);
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 100%);
   transform:translateX(-160%) skewX(-18deg);}
-.fxwave{position:absolute;inset:0;background:rgba(255,236,170,.34);opacity:0;}
-.fxglow{position:absolute;z-index:6;border-radius:32px;border:5px solid #FFE08A;pointer-events:none;opacity:0;
-  box-shadow:0 0 40px 12px rgba(255,210,90,.8),inset 0 0 26px rgba(255,210,90,.55);}
-.fxseal{position:absolute;z-index:9;border-radius:50%;background:#C8102E;color:#FFFFFF;font-weight:900;
+.fxwave{position:absolute;inset:0;background:rgba(255,196,30,.38);opacity:0;}
+.fxglow{position:absolute;z-index:6;border-radius:34px;border:7px solid #FFB300;pointer-events:none;opacity:0;
+  box-shadow:0 0 36px 10px rgba(255,170,0,.7),inset 0 0 22px rgba(255,190,40,.5);}
+.fxseal{position:absolute;z-index:9;border-radius:50%;background:#E0301E;color:#FFFFFF;font-weight:900;
   display:flex;align-items:center;justify-content:center;line-height:1;letter-spacing:-2px;white-space:nowrap;
-  border:5px solid #FFE3E3;box-shadow:0 0 0 6px #C8102E,0 14px 30px rgba(0,0,0,.5);will-change:transform;}
-.fxring{position:absolute;z-index:8;border-radius:50%;border:8px solid rgba(255,222,120,.95);opacity:0;}
-.fxspark{position:absolute;z-index:8;width:26px;height:26px;background:#FFE69A;opacity:0;
+  border:7px solid #FFFFFF;box-shadow:0 7px 0 #8E1A10,0 14px 26px rgba(0,0,0,.28);will-change:transform;}
+.fxring{position:absolute;z-index:8;border-radius:50%;border:9px solid rgba(255,170,0,.95);opacity:0;}
+.fxspark{position:absolute;z-index:8;width:30px;height:30px;background:#FFC21A;opacity:0;
   clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);}
-.fxdust{position:absolute;z-index:3;width:14px;height:14px;border-radius:50%;opacity:0;pointer-events:none;
-  background:radial-gradient(circle,#FFF6D0 0%,rgba(255,214,102,.55) 35%,rgba(255,214,102,0) 70%);}
+.fxdust{position:absolute;z-index:3;width:16px;height:16px;opacity:0;pointer-events:none;background:#FFC21A;
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);}
 """
 
 
@@ -100,9 +264,11 @@ def is_on(d: dt.date) -> bool:
 
 def arm(d: dt.date) -> str | None:
     """비교 기간이면 붙기 전 'off' · 붙은 뒤 'on', 밖이면 None. 채널 맥박(tools/pulse.py ARMS 'fx')이 게시일(KST)로 부른다."""
-    if not (COMPARE[0] <= d <= COMPARE[1]):
-        return None
-    return "on" if is_on(d) else "off"
+    if OFF_DAYS[0] <= d <= OFF_DAYS[1]:
+        return "off"
+    if ON_DAYS[0] <= d <= ON_DAYS[1] and is_on(d):
+        return "on"
+    return None
 
 
 def for_storyboard(sb: dict, spec: dict | None = None, now: dt.datetime | None = None) -> dict | None:
@@ -208,8 +374,8 @@ def overlay(sc: dict, boxes: list[tuple[int, int, int, int, int]], total: float,
     if top is not None:
         x, y, w, h = bx[top]
         big = w >= 800
-        dia = 168 if big else int(max(72, min(136, h * 0.66, w * 0.42)))     # 작은 칸(성씨 4열)은 작게 — 큰 글자를 덜 가린다
-        cx, cy = (x + w - 116, y + h // 2) if big else (x + w - dia // 2 - 10, y + min(h // 2, dia // 2 + 6))
+        dia = HERO_SEAL[2] if big else int(max(72, min(136, h * 0.66, w * 0.42)))   # 작은 칸(성씨 4열)은 작게 — 큰 글자를 덜 가린다
+        cx, cy = (x + HERO_SEAL[0], y + HERO_SEAL[1]) if big else (x + w - dia // 2 - 10, y + min(h // 2, dia // 2 + 6))
         fs = int(dia * 0.42 * min(1.0, 2.0 / max(1.0, em(seal))))
         html.append(f'<div class="fxseal" id="fxseal" style="left:{cx - dia // 2}px;top:{cy - dia // 2}px;'
                     f'width:{dia}px;height:{dia}px;font-size:{fs}px">{seal}</div>')

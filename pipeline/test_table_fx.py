@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""table_fx.py — 표 쇼츠 훅·이펙트(2026-12-17 사용자 "지금 만들어지는 거에서 훅을 잘 잡는 방법이나 이펙트").
+"""table_fx.py — 표 쇼츠 훅·이펙트(2026-12-17 사용자 "지금 만들어지는 거에서 훅을 잘 잡는 방법이나 이펙트")
++ 밝은 판(2026-12-18 사용자 "이미지처럼 아예 하지말고 … 색상이 어두워서 그런가??" → "둘 다 바꿔줘").
 실행: python pipeline/test_table_fx.py"""
 from __future__ import annotations
 import datetime as dt
@@ -38,16 +39,17 @@ _u = F.FX_UNTIL
 F.FX_UNTIL = D(2026, 12, 30)
 ck("끄려면 FX_UNTIL = 마지막 날", F.is_on(D(2026, 12, 30)) and not F.is_on(D(2026, 12, 31)))
 F.FX_UNTIL = _u
-ck("판정 비교: 12/13~12/19 붙기 전(off) · 12/20~12/26 붙은 뒤(on) · 밖은 None",
-   F.arm(D(2026, 12, 13)) == "off" and F.arm(D(2026, 12, 19)) == "off" and F.arm(D(2026, 12, 20)) == "on"
-   and F.arm(D(2026, 12, 26)) == "on" and F.arm(D(2026, 12, 12)) is None and F.arm(D(2026, 12, 27)) is None)
+ck("판정 비교: 12/13~12/19 붙기 전(off) · 12/20(검은 판 이펙트만 나간 날)은 빼고 · 12/21~12/27 밝은 판(on) · 밖은 None",
+   F.arm(D(2026, 12, 13)) == "off" and F.arm(D(2026, 12, 19)) == "off" and F.arm(D(2026, 12, 20)) is None
+   and F.arm(D(2026, 12, 21)) == "on" and F.arm(D(2026, 12, 27)) == "on" and F.arm(D(2026, 12, 12)) is None
+   and F.arm(D(2026, 12, 28)) is None)
 src_pulse = open(os.path.join(ROOT, "tools", "pulse.py"), encoding="utf-8").read()
 ck("채널 맥박이 'fx' arms 를 table_fx.arm 으로 나눈다", '"fx": "table_fx"' in src_pulse)
 E = json.load(open(os.path.join(ROOT, "tools", "pulse_experiments.json"), encoding="utf-8"))
 E = E if isinstance(E, list) else E.get("experiments", E)
 ex = next((e for e in E if isinstance(e, dict) and e.get("id") == "table-fx"), None)
-ck("실험 'table-fx' 등록(arms fx · 12/13~12/26 · 판정 12/29 · flow 는 빼고)", ex is not None and ex.get("arms") == "fx"
-   and ex.get("start") == "2026-12-13" and ex.get("end") == "2026-12-26" and ex.get("judge") == "2026-12-29"
+ck("실험 'table-fx' 등록(arms fx · 12/13~12/27 · 판정 12/30 · flow 는 빼고)", ex is not None and ex.get("arms") == "fx"
+   and ex.get("start") == "2026-12-13" and ex.get("end") == "2026-12-27" and ex.get("judge") == "2026-12-30"
    and "daily" in ex.get("formats", []) and "flow" not in ex.get("formats", []), str(ex)[:200])
 
 print("── 어떤 편에 붙나")
@@ -64,12 +66,25 @@ ck("10:40 출생연도 3년 복 표(yearlist)도 붙음(금가루만)", F.for_st
 ck("운세가 아닌 토픽은 안 붙음", F.for_storyboard({"topic": "news", "date": "2026-12-21",
                                                   "scenes": [{"type": "card", "rows": []}]}, now=noon) is None)
 
+print("── 밝은 판 띠 캐릭터")
+ck("띠 12개 모두 캐릭터 그림(투명 webp · 한 장 60KB 아래)", all(F.char_src(a) for a in F.ZODIAC)
+   and all(os.path.getsize(os.path.join(F.ZODIAC_DIR, f + ".webp")) < 60_000 for f in F.ZODIAC.values()),
+   str([a for a in F.ZODIAC if not F.char_src(a)]))
+ck("그림 경로는 HyperFrames 프로젝트(motion/) 안 · 모르는 띠는 None", F.char_src("원숭이") == "assets/zodiac/09_monkey.webp"
+   and F.char_src("고양이") is None and F.char_src("") is None)
+ck("그림 출처 README(우리 Spark 3D 캐릭터에서 오려 냄)", os.path.exists(os.path.join(F.ZODIAC_DIR, "README.md")))
+ck("묻는 말: '오늘 띠별 운세 순위' → '오늘 복 들어오는 띠' · 테마는 '순위'를 뗀다",
+   F.hook_title({"title": "오늘 띠별 운세 순위"}) == "오늘 복 들어오는 띠"
+   and F.hook_title({"title": "이번 주 띠별 운세 순위"}) == "이번 주 복 들어오는 띠"
+   and F.hook_title({"title": "오늘의 띠별 운세 순위"}) == "오늘 복 들어오는 띠" and F.hook_title({}) == "오늘 복 들어오는 띠"
+   and F.hook_title({"title": "귀인 만나는 띠 순위"}) == "귀인 만나는 띠" and F.LINE2 == "내 띠는 몇 등?")
+
 print("── 띠 순위표 칸 자리(1위 크게 · 2~3위 · 4~12위)")
 P = F.PODIUM
-ck("칸 12개 · 1위 = 화면 폭 한 칸 · 2~3위 둘 · 4~12위 아홉", len(P) == 12 and P[0][4] == "hero" and P[0][2] == 900
+ck("칸 12개 · 1위 = 판 폭 한 칸 · 2~3위 둘 · 4~12위 아홉", len(P) == 12 and P[0][4] == "hero" and P[0][2] == F.BW
    and [p[4] for p in P[1:3]] == ["mid", "mid"] and all(p[4] == "sm" for p in P[3:]))
-ck("오른쪽 버튼 열(x 960~)·아래 쇼츠 제목 자리(y 1460~)를 비운다 · 위는 기준 줄 아래(360~)",
-   all(x >= 60 and x + w <= 960 and y >= 360 and y + h <= 1460 for x, y, w, h, _ in P), str(P[-1]))
+ck("오른쪽 버튼 열은 거의 비우고(~970) · 아래 쇼츠 제목 자리(1460~)는 비운다 · 위는 묻는 말 아래(390~)",
+   all(x >= 40 and x + w <= 970 and y >= 390 and y + h <= 1460 for x, y, w, h, _ in P), str(P[-1]))
 
 
 def _overlap(a, b):
@@ -77,26 +92,42 @@ def _overlap(a, b):
 
 
 ck("칸끼리 겹치지 않는다", not any(_overlap(P[i], P[j]) for i in range(12) for j in range(i + 1, 12)))
-ck("1위 칸 이름+점수는 도장(오른쪽 200px)에 안 닿는다 — 가장 긴 띠·두 자리 점수(1위 88~97)",
-   140 + F.em("원숭이띠") * 98 + 20 + F.em("99점") * 64 <= 900 - 200)
+hx, hy, hd = F.HERO_SEAL
+ck("1위 칸 도장은 칸 안 · 띠 이름(왼쪽 456~)에 안 닿는다", hx - hd // 2 >= 0 and hx + hd // 2 < 456
+   and hy - hd // 2 >= 0 and hy + hd // 2 <= F.HERO_H)
+
+# 칸 안 글자 폭(card_cell_html 과 같은 자리) — 글자 크기 × 글자 폭이 자리 안에 들어가야 한다
+_lw = max(120, F.BW - 22 - 620)
+ROOM = {("hero", "nm"): F.BW - 456 - 20, ("hero", "ln"): _lw - 44, ("hero", "yr"): F.BW - 300 - 24,
+        ("mid", "nm"): F.MID_W - 178, ("mid", "yr"): F.MID_W - 178, ("sm", "nm"): F.SM_W - 138, ("sm", "yr"): F.SM_TEXT_W}
+TXT = re.compile(r'<(?:div|span) class="(nm|ln|yr)" style="font-size:(\d+)px">([^<]*)</')
+
+
+def _cell_bad(k, r):
+    out = []
+    h = F.card_cell_html("s0", k, r)
+    size = F.card_box(k)[4]
+    for cls, fs, txt in TXT.findall(h):
+        txt = txt.replace("&amp;", "&")
+        room = ROOM.get((size, cls))
+        if size == "mid" and cls == "ln":
+            room = F.MID_W - 178 - (int(F.em(f'{int(r.get("score", 0))}점') * 40) + 10) - 24
+        if room and int(fs) * F.em(txt) > room + 1:
+            out.append((size, cls, txt, fs, room))
+    return out
+
+
 bad = []
 for k in range(60):
-    dd = D(2026, 12, 20) + dt.timedelta(days=k)
-    for sb in (fortune_card.make_storyboard(dd),):
-        sp = fortune_card.build_spec(sb)
-        for r in sp["scenes"][0]["rows"][3:]:
-            yrs = "·".join(f"{v % 100:02d}" for v in r.get("years", [])) + "년생"
-            fy, fl = F.fit(yrs, 26), F.fit(r.get("line", ""), 30)
-            if fy * F.em(yrs) > F.SM_TEXT_W or fl * F.em(r.get("line", "")) > F.SM_TEXT_W or fy < 22 or fl < 22:
-                bad.append((str(dd), r.get("animal"), yrs, fy, r.get("line"), fl))
+    dd = D(2026, 12, 21) + dt.timedelta(days=k)
+    scs = [fortune_card.build_spec(fortune_card.make_storyboard(dd))["scenes"][0]]
     if not theme_card.is_age_day(dd):
-        for sc in theme_card.storyboard(dd).get("scenes", []):
-            if sc.get("type") == "card":
-                for r in sc["rows"][3:]:
-                    fl = F.fit(r.get("line", ""), 30)
-                    if fl * F.em(r.get("line", "")) > F.SM_TEXT_W or fl < 22:
-                        bad.append((str(dd), "theme", r.get("line"), fl))
-ck("60일: 작은 칸(4~12위) 출생연도·한 줄이 칸을 안 넘고 22px 이상", not bad, str(bad[:3]))
+        scs += [x for x in theme_card.storyboard(dd).get("scenes", []) if x.get("type") == "card"]
+    for x in scs:
+        if F.podium_ok(x):
+            for kk, r in enumerate(x["rows"]):
+                bad += [(str(dd),) + b for b in _cell_bad(kk, r)]
+ck("60일: 띠 순위표 칸마다 띠 이름·한 줄·출생연도가 자리를 안 넘는다", not bad, str(bad[:3]))
 
 print("── 화면(06:00 표 · 12/21)")
 narr = "왕별이 운세! 오늘은 원숭이띠가 일등이에요. 하는 일이 술술 풀린대요. 이등은 닭띠, 삼등은 소띠고요. 내 띠도 한번 찾아보세요."
@@ -109,13 +140,18 @@ fx = dict(F.for_storyboard(sb_f, sp_f, now=noon), narration=narr, vo_t0=0.0, vo_
 page = M.build_html([sc], 14.0, sp_f["accent"], intro=st, outro=oo, fx=fx)
 base = M.build_html([sc], 14.0, sp_f["accent"], intro=st, outro=oo)
 top_animal = sorted(sc["rows"], key=lambda r: r["rank"])[0]["animal"]
-ck("칸 12개 · 1위 칸 = 금빛 큰 칸(r1 hero) · 2·3위 은·동", page.count('class="cell') == 12
-   and 'class="cell top3 r1 hero"' in page and 'class="cell top3 r2 mid"' in page and 'class="cell top3 r3 mid"' in page)
+ck("칸 12개 · 1위 칸 = 금빛 큰 칸(hero r1) · 2·3위 은·동(mid)", page.count('class="bc ') == 12
+   and 'class="bc hero r1"' in page and 'class="bc mid r2"' in page and 'class="bc mid r3"' in page)
+ck("밝은 판: 배경판이 표 앞에 깔린다 · 배경 그림(어두운 막)은 안 깐다 · 칸마다 띠 캐릭터 12개",
+   'id="bright"' in page and page.index('id="bright"') < page.index('id="s0-c0"') and 'id="bg"' not in page
+   and page.count('<img class="ch" src="assets/zodiac/') == 12 and f'assets/zodiac/{F.ZODIAC[top_animal]}.webp' in page)
+ck("위 묻는 말 두 줄 '(12/21 월요일) 이번 주 복 들어오는 띠 / 내 띠는 몇 등?' · 아래 '재미로 보는 운세예요'",
+   "이번 주 복 들어오는 띠" in page and "내 띠는 몇 등?" in page and "재미로 보는 운세예요" in page)
 ck("도장 판(어두운 막)은 안 그린다 — 1위 칸에 도장 · 금가루 · 빛줄기", 'id="intro"' not in page and 'id="fxseal"' in page
    and page.count('class="fxdust"') == 18 and 'id="s0-c0-sh"' in page and 'id="intro"' in base)
 ck("끝인사는 표를 덮지 않는 띠(제목 자리) · 어두운 막 없음", 'id="outro" class="banner"' in page and 'class="ov"' not in page
    and "내일 1위는 누굴까요?" in page and 'class="ov"' in base)
-ck("끝인사 띠 아래 끝(84+260)이 1위 칸 위(360)보다 위", M.BANNER_TOP + M.BANNER_H < F.PODIUM[0][1])
+ck("끝인사 띠 아래 끝(84+260)이 1위 칸 위(402)보다 위", M.BANNER_TOP + M.BANNER_H < F.PODIUM[0][1])
 fx_js = page[page.index("tl.fromTo(\"#fxseal\""):]
 ck("이펙트 움직임은 CSS filter 를 안 쓴다(렌더 느려짐 · 09-27) · 표를 투명에서 시작하지 않는다",
    "filter" not in fx_js.split("tl.fromTo(\"#prog\"")[0] and 'tl.from("#s0' not in page)
@@ -137,7 +173,11 @@ ck("'내 띠도 찾아보세요'에서 물결이 칸을 훑는다(마지막 말 
 ck("한 글자 이름은 안 찾는다(이름 글자 표 '경'·'달' 오인 방지)",
    F.mentions({"type": "grid", "cells": [{"big": "경", "small": "1위"}]}, "경사 경, 통달할 달", 0, 5) == [])
 ck("빛줄기는 끝인사 전까지만", all(float(t) < 11.7 for t in re.findall(r'-sh",\{xPercent:-160\},\{xPercent:380,duration:0\.85,ease:"power1\.inOut"\},([\d.]+)\)', page)))
-ck("이펙트가 없으면 예전 화면 그대로(fxseal·r1 없음)", "fxseal" not in base and " r1" not in base and "hero" not in base)
+ck("이펙트가 없으면 예전 화면 그대로(fxseal·r1·밝은 판 없음)", "fxseal" not in base and " r1" not in base
+   and "hero" not in base and 'id="bright"' not in base and "assets/zodiac/" not in base)
+m = re.search(r'id="fxseal" style="left:(\d+)px;top:(\d+)px;width:(\d+)px', page)
+ck("06:00 표 도장 = 1위 칸 안 캐릭터와 띠 이름 사이(HERO_SEAL)", m is not None
+   and int(m.group(1)) == F.BX0 + hx - hd // 2 and int(m.group(2)) == F.HERO_Y + hy - hd // 2 and int(m.group(3)) == hd)
 
 print("── 내 것 찾기 표(grid) · 순위 없는 표")
 for slot in ("year", "surname", "lunar", "pm", "am"):
@@ -153,6 +193,7 @@ for slot in ("year", "surname", "lunar", "pm", "am"):
            and int(m.group(3)) <= h and x + w // 2 <= int(m.group(1)) and int(m.group(1)) + int(m.group(3)) <= x + w)
     else:
         ck(f"{slot}: 순위 없는 칸 표는 도장 없음", 'id="fxseal"' not in gp)
+    ck(f"{slot}: 밝은 판 · 4위 아래 칸은 고운 색 바탕", 'id="bright"' in gp and any(f"background:{c};border-color:{b}" in gp for c, b in F.GRID_PASTEL))
 asb = age_card.storyboard(d, "fortune_theme")
 if asb:
     asc = dict(asb["scenes"][0], start=0.0, clip=12.0)
@@ -168,6 +209,9 @@ ck("build_motion: spec['_fx'] 면 목소리 길이·대본을 넘긴다 · 도�
    'spec.get("_fx")' in bm and "None if fx_st else intro_st" in bm and "fx=fx_st" in bm
    and 'spec["_fx_applied"] = bool(fx_st)' in bm and "intro=intro_st" in bm)
 rp = open(os.path.join(HERE, "run_pipeline.py"), encoding="utf-8").read()
+ck("build_motion: 밝은 판 날은 배경 그림을 안 깐다", "_stage_bg(None if fx_st else spec.get(\"_bg\"))" in bm)
+ck("run_pipeline: 밝은 판 날은 배경 그림을 안 만든다(Spark 시간 아낌)",
+   'if not spec.get("_fx"):' in rp and rp.index('if not spec.get("_fx"):') < rp.index("_prepare_bg(sb, spec, wd)", rp.index("def _prepare_bg") + 30))
 ck("run_pipeline: 도장 다음에 table_fx.for_storyboard · 실패해도 쇼츠는 나간다",
    "table_fx.for_storyboard(sb, spec)" in rp and "훅·이펙트 건너뜀" in rp
    and rp.index("intro.for_storyboard(sb, spec)") < rp.index("table_fx.for_storyboard(sb, spec)"))
