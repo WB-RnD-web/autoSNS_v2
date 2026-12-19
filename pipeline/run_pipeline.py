@@ -651,7 +651,7 @@ def process(sb_path, args, led):
             fxb = None
         if fxb:
             spec["_fx"] = fxb
-            print(f"   ✨ 훅·이펙트: 1위 칸 도장·빛·끝인사 띠 (table_fx {fxb['date']})")
+            print(f"   ✨ 밝은 판 + 훅·이펙트: 띠 캐릭터·1위 칸 도장·빛·끝인사 띠 (table_fx {fxb['date']})")
         # 표 쇼츠 배경음 A/B(2026-12-02~12-15, shorts_bgm.py) — 날짜표대로 그날 표 쇼츠 전부. 곡이 없으면 목소리만으로 간다
         try:
             bg = shorts_bgm.for_storyboard(sb, spec)
@@ -667,7 +667,8 @@ def process(sb_path, args, led):
         out_mp4 = str(config.RENDERS_DIR / f"{sb.get('date','out')}{suffix}_final.mp4")
         wd = str(config.OUTPUT / "_work" / f"{sb.get('date','')}{suffix}")
         config.ensure_dirs()
-        _prepare_bg(sb, spec, wd)
+        if not spec.get("_fx"):                  # 밝은 판 날(table_fx · 12/18)은 배경 그림을 깔지 않는다 — Spark 그림 시간도 아낀다
+            _prepare_bg(sb, spec, wd)
         res["video"] = motion_short.build_motion(spec, out_mp4, wd, quality=args.quality)
         if outro.is_table(sb, spec):
             res["outro"] = bool(spec.get("_outro_applied"))

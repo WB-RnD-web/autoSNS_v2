@@ -447,7 +447,40 @@ def draw_slide(plan: dict, sp: dict, wd=None):
 
 
 # ── 썸네일(1280×720 · 어르신 눈높이: 큰 글자 · 굵은 테두리 · 영어·한자 없이) ────────
+def thumb_parts(ep: dict) -> dict:
+    """밝은 썸네일 글자 — 위 흰 줄 '2027년 ○띠' · 큰 노랑 = thumb.sub · 빨간 상자 = thumb.pill · 아래 알약 = 출생연도."""
+    import re
+    import bright_thumb as BT
+    th = ep["thumb"]
+    anim = list(ep.get("animals") or [])
+    head = re.sub(r"^2027\s+", "2027년 ", str(th.get("big", "")).strip())
+    if anim and not head.endswith("띠") and all(a in head for a in anim):
+        head += "띠"
+    big, red = str(th.get("sub", "")), str(th.get("pill", ""))
+    foot = BT.years_label(anim[0]) if len(anim) == 1 else "출생연도별 풀이"
+    if re.search(r"년생$", big):                       # 예전 단독 편(sub 가 출생연도) — 큰 줄은 pill
+        big, red, foot = red, "", big
+    text = " ".join([str(ep.get("title", "")), big, red])
+    return {"animals": anim, "head": head, "big": big, "red": red, "foot": foot,
+            "coins": any(k in text for k in ("재물", "돈", "금전"))}
+
+
 def draw_thumbnail(plan: dict, bg_path: str | None = None, wd=None):
+    """1280×720 밝은 썸네일(2026-12-18 · bright_thumb) — 배경 그림은 안 쓴다. THUMB_DARK=1 이면 예전 어두운 꼴."""
+    if os.environ.get("THUMB_DARK") == "1":
+        return draw_thumbnail_dark(plan, bg_path, wd)
+    try:
+        import bright_thumb as BT
+        p = thumb_parts(plan["ep"])
+        return BT.draw_episode(p["animals"], p["head"], p["big"], p["red"], p["foot"],
+                               seed=int(hashlib.sha1(plan["ep"]["id"].encode()).hexdigest()[:6], 16), coins=p["coins"])
+    except Exception as e:  # noqa: BLE001  — 썸네일 때문에 업로드가 막히면 안 된다
+        print(f"   ⚠️ 밝은 썸네일 실패(예전 꼴로): {str(e)[:160]}")
+        return draw_thumbnail_dark(plan, bg_path, wd)
+
+
+def draw_thumbnail_dark(plan: dict, bg_path: str | None = None, wd=None):
+    """예전(~12/20) 어두운 썸네일 — 남색 막 · 금빛 글자 · 띠 동그라미."""
     from PIL import Image, ImageDraw, ImageEnhance, ImageOps
     ep = plan["ep"]
     th = ep["thumb"]

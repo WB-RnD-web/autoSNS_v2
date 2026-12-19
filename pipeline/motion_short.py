@@ -1164,33 +1164,32 @@ def scene_html(i, sc, acc):
                 + f'<div class="wrap topwrap" style="top:{TOP_PAD}px">' + "".join(lhtml) + "</div>" + pill)
     elif t == "card":
         cells = []
-        fx = bool(sc.get("_fx"))                     # 표 쇼츠 훅·이펙트(table_fx · 12/20~) — 1위 칸을 맨 위에 크게
+        fx = bool(sc.get("_fx"))                     # 표 쇼츠 훅·이펙트 + 밝은 판(table_fx · 12/20~) — 1위 칸을 맨 위에 크게
         if fx:
             import table_fx
-        pod = fx and table_fx.podium_ok(sc)
-        for k, r in enumerate(sc.get("rows", [])):
-            x, y = card_cell_xy(k)
-            w, h, size = CARD_W, CARD_H, ""
-            if pod:
-                x, y, w, h, size = table_fx.card_box(k)
-            yrs = "·".join(f"{v % 100:02d}" for v in r.get("years", [])) + "년생"
-            rank = int(r.get("rank", k + 1))
-            cls = "cell top3" if r.get("rank", 99) <= 3 else "cell"
-            if fx:
-                cls += table_fx.rank_cls(rank) + (f" {size}" if size else "")
-            ys = ls = ""
-            if size == "sm":                         # 작은 칸(4~12위)은 글자가 칸을 넘지 않게 줄인다
-                ys = f' style="font-size:{table_fx.fit(yrs, 26)}px"'
-                ls = f' style="font-size:{table_fx.fit(r.get("line", ""), 30)}px"'
-            cells.append(
-                f'<div class="{cls}" id="{gid}-c{k}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px">'
-                f'<div class="rk">{rank}</div>'
-                f'<div class="nm">{esc(r.get("animal", ""))}띠<span class="sc">{int(r.get("score", 0))}점</span></div>'
-                f'<div class="yr"{ys}>{esc(yrs)}</div><div class="ln"{ls}>{esc(r.get("line", ""))}</div>'
-                + (table_fx.cell_inner(f"{gid}-c{k}", rank) if fx else "") + '</div>')
-        body = (f'<div class="cpill"><span class="pill" id="{gid}-pill"><span class="dot"></span>{esc(sc.get("pill",""))}</span></div>'
-                f'<div class="ctitle" id="{gid}-title">{esc(sc.get("title",""))}</div>' + "".join(cells)
-                + basis_html(gid, sc.get("basis"), CARD_TOP - 50))     # 순위 카드는 아래가 꽉 차서 제목과 칸 사이에
+        if fx and table_fx.podium_ok(sc):
+            # 밝은 판(12/18 사용자 "눈을 사로잡게"): 묻는 말 두 줄 · 칸마다 띠 캐릭터 · 1위 금빛 큰 칸 · 4~12위 고운 색 칸
+            cells = [table_fx.card_cell_html(gid, k, r) for k, r in enumerate(sc.get("rows", []))]
+            body = (table_fx.card_head_html(gid, sc) + "".join(cells)
+                    + basis_html(gid, sc.get("basis"), 112)
+                    + '<div class="bfoot">재미로 보는 운세예요</div>')
+        else:
+            for k, r in enumerate(sc.get("rows", [])):
+                x, y = card_cell_xy(k)
+                yrs = "·".join(f"{v % 100:02d}" for v in r.get("years", [])) + "년생"
+                rank = int(r.get("rank", k + 1))
+                cls = "cell top3" if r.get("rank", 99) <= 3 else "cell"
+                if fx:
+                    cls += table_fx.rank_cls(rank)
+                cells.append(
+                    f'<div class="{cls}" id="{gid}-c{k}" style="left:{x}px;top:{y}px;width:{CARD_W}px;height:{CARD_H}px">'
+                    f'<div class="rk">{rank}</div>'
+                    f'<div class="nm">{esc(r.get("animal", ""))}띠<span class="sc">{int(r.get("score", 0))}점</span></div>'
+                    f'<div class="yr">{esc(yrs)}</div><div class="ln">{esc(r.get("line", ""))}</div>'
+                    + (table_fx.cell_inner(f"{gid}-c{k}", rank) if fx else "") + '</div>')
+            body = (f'<div class="cpill"><span class="pill" id="{gid}-pill"><span class="dot"></span>{esc(sc.get("pill",""))}</span></div>'
+                    f'<div class="ctitle" id="{gid}-title">{esc(sc.get("title",""))}</div>' + "".join(cells)
+                    + basis_html(gid, sc.get("basis"), CARD_TOP - 50))     # 순위 카드는 아래가 꽉 차서 제목과 칸 사이에
     elif t == "gunghap":
         rows = sc.get("rows", [])
         lay = gunghap_layout(rows, GH_BOTTOM - (BASIS_H if sc.get("basis") else 0))
@@ -1281,10 +1280,14 @@ def scene_html(i, sc, acc):
             x, y = xy[k]
             cls = "gcell hi" if c.get("hi") else "gcell"
             rank = table_fx.rank_of(sc, k) if fx else None
+            col = ""
             if fx:
                 cls += table_fx.rank_cls(rank)
+                if not c.get("hi") and rank not in (1, 2, 3):      # 밝은 판: 칸마다 고운 색(1~3위·찾기 칸은 금·은·동)
+                    bgc, bd = table_fx.GRID_PASTEL[k % len(table_fx.GRID_PASTEL)]
+                    col = f";background:{bgc};border-color:{bd}"
             cells.append(
-                f'<div class="{cls}" id="{gid}-c{k}" style="left:{x:.0f}px;top:{y:.0f}px;width:{cw:.0f}px;height:{ch:.0f}px">'
+                f'<div class="{cls}" id="{gid}-c{k}" style="left:{x:.0f}px;top:{y:.0f}px;width:{cw:.0f}px;height:{ch:.0f}px{col}">'
                 f'<div class="gb" style="top:{ch * 0.10:.0f}px;font-size:{fb}px">{esc(c.get("big", ""))}</div>'
                 f'<div class="gs" style="top:{ch * 0.12:.0f}px;font-size:{fs}px">{esc(c.get("small", ""))}</div>'
                 f'<div class="gn" style="bottom:{ch * 0.09:.0f}px;font-size:{fn}px">{esc(c.get("note", ""))}</div>'
@@ -1658,13 +1661,16 @@ def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=No
         css += CSS_OUTRO
         out_html = outro_html(outro, light=bool(scenes) and scenes[-1].get("type") == "bless")
         js += "\n" + outro_js(outro)
-    fx_html = ""
+    fx_html = bright_html = ""
     if fx and scenes:
         import table_fx
-        css += table_fx.CSS
-        fx_html, fx_js = table_fx.overlay(scenes[0], table_boxes(scenes[0]), total, fx.get("narration", ""),
+        css += table_fx.CSS_BRIGHT + table_fx.CSS                # 밝은 판(12/18) — 배경 그림 대신 밝은 바탕(장면 밑)
+        bg = False
+        bright_html = table_fx.BRIGHT_HTML
+        ov_html, fx_js = table_fx.overlay(scenes[0], table_boxes(scenes[0]), total, fx.get("narration", ""),
                                           float(fx.get("vo_t0") or 0.0), fx.get("vo_dur"),
                                           end_at=(float(outro["start"]) if outro else total), seal=fx.get("seal") or "1위")
+        fx_html = ov_html
         js += "\n" + fx_js
     in_html = ""
     if intro and fx:
@@ -1691,7 +1697,7 @@ def build_html(scenes, total, acc="#D97757", bg=False, presenter=False, outro=No
 <style>{css}</style></head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{total:.2f}" data-width="1080" data-height="1920">
-{bg_html}{''.join(parts)}
+{bg_html}{bright_html}{''.join(parts)}
 {pr_html}{fx_html}{out_html}{in_html}<div id="progbase"></div><div id="prog"></div>
 <div id="fade"></div>
 </div>
@@ -1899,7 +1905,7 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
             sys.stderr.write(f"[warn] 띵 소리 만들기 실패 → 소리 없이: {e}\n")
     spec["_intro_applied"] = intro_st
     # ③ HTML
-    has_bg = _stage_bg(spec.get("_bg"))
+    has_bg = _stage_bg(None if fx_st else spec.get("_bg"))     # 밝은 판 날은 배경 그림을 깔지 않는다(table_fx)
     with open(os.path.join(PROJ, "index.html"), "w", encoding="utf-8") as f:
         acc = spec.get("accent") or topic_accent(spec.get("topic", ""))
         f.write(build_html(scenes, total, acc, bg=has_bg, presenter=pr_on, outro=outro, intro=intro_st, fx=fx_st))
@@ -1920,7 +1926,7 @@ def build_motion(spec, out_mp4, workdir, quality="standard"):
     if intro_st:
         ot += f", 첫 화면 도장 '{intro_st.get('big', '')}'"
     if fx_st:
-        ot += ", 훅·이펙트(1위 칸 도장·빛·끝인사 띠)"
+        ot += ", 밝은 판 + 훅·이펙트(1위 칸 도장·빛·끝인사 띠)"
     if spec.get("_bgm_applied"):
         ot += f", 배경음 '{spec['_bgm_applied']['title']}' {spec['_bgm_applied']['db']}dB"
     print(f"✅ {out_mp4}  ({total:.1f}s, {len(scenes)} scenes{ot})")
