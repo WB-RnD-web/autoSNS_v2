@@ -454,6 +454,8 @@ def thumb_parts(ep: dict) -> dict:
     th = ep["thumb"]
     anim = list(ep.get("animals") or [])
     head = re.sub(r"^2027\s+", "2027년 ", str(th.get("big", "")).strip())
+    if not head.startswith("2027"):                    # E33~ 묶음 편은 big 이 '돼지·토끼·양'(2027 없음)
+        head = "2027년 " + head
     if anim and not head.endswith("띠") and all(a in head for a in anim):
         head += "띠"
     big, red = str(th.get("sub", "")), str(th.get("pill", ""))

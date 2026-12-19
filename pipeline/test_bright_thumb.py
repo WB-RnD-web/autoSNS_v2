@@ -70,6 +70,9 @@ ck("E22: '2027년 원숭이띠 / 건강운 / 환절기엔 목 감싸기 / 44·56
 p24 = LR.thumb_parts(next(e for e in E if e["id"] == "E24"))
 ck("E24(묶음): '2027년 돼지·토끼·양띠' · 알약 '출생연도별 풀이' · 캐릭터 셋", p24["head"] == "2027년 돼지·토끼·양띠"
    and p24["foot"] == "출생연도별 풀이" and len(p24["animals"]) == 3)
+p33 = LR.thumb_parts(dict(E[0], thumb={"big": "돼지·토끼·양", "sub": "나들이 달력", "pill": "모여 걷기"},
+                          animals=["돼지", "토끼", "양"], kind="group"))
+ck("big 에 2027 이 없는 묶음 편(E33~)도 '2027년 돼지·토끼·양띠'", p33["head"] == "2027년 돼지·토끼·양띠", p33["head"])
 ck("돈 얘기 편에만 금화", LR.thumb_parts(next(e for e in E if e["id"] == "E21"))["coins"] and not p22["coins"])
 old = dict(E[0], thumb={"big": "2027 쥐띠", "sub": "48~08년생", "pill": "천살 겸손하게"}, animals=["쥐"], kind="single")
 po = LR.thumb_parts(old)
