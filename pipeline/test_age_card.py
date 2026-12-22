@@ -40,10 +40,13 @@ def hangul(s: str) -> int:
 print("── 나이 계산(해시가 아니라 십신·띠 관계)")
 ck("테마 10개 · id 겹치지 않음 · 둘째 줄 11자 이내", len(A.THEMES) == 10 and len({t["id"] for t in A.THEMES}) == 10
    and all(hangul(t["l2"]) <= 11 for t in A.THEMES), [t["l2"] for t in A.THEMES if hangul(t["l2"]) > 11])
+Y0 = A.from_year(dt.date(2026, 12, 22))
+ck("보는 첫 해: 9월까지는 그해 · 10월부터 다음 해 · 2027 이면 50~85년생 36칸", Y0 == 2027 == A.from_year(dt.date(2027, 9, 30))
+   and A.from_year(dt.date(2027, 10, 1)) == 2028 and A.born_years(2027) == list(range(1950, 1986)))
 for th in A.THEMES:
-    rs = A.rows(th)
-    ok = [r["born"] for r in rs] == A.YEARS and all(r["year"] >= A.FROM_YEAR and r["age"] == r["year"] - r["born"] for r in rs)
-    ok &= all(A.fits(th, r["born"], r["year"]) and not any(A.fits(th, r["born"], y) for y in range(A.FROM_YEAR, r["year"]))
+    rs = A.rows(th, Y0)
+    ok = [r["born"] for r in rs] == A.born_years(Y0) and all(r["year"] >= Y0 and r["age"] == r["year"] - r["born"] for r in rs)
+    ok &= all(A.fits(th, r["born"], r["year"]) and not any(A.fits(th, r["born"], y) for y in range(Y0, r["year"]))
               for r in rs)                                   # 그 기운이 '처음' 드는 해
     if "god" in th:
         ok &= all(th["god"] in (ten_god(A.stem_of(r["born"]), A.stem_of(r["year"])),
@@ -54,17 +57,28 @@ for th in A.THEMES:
     ck(f"{th['id']}: 36칸 · 해마다 규칙대로 · 처음 드는 해", ok)
 import itertools  # noqa: E402
 for th in A.THEMES:
-    ages = [r["age"] for r in A.rows(th)]
+    ages = [r["age"] for r in A.rows(th, Y0)]
     run = max(len(list(g)) for _, g in itertools.groupby(ages))
     ck(f"{th['id']}: 같은 나이 도배 없음(값 10개 이상 · 같은 값 연달아 5칸 이하 · 12/12 '64세 스무 칸' 사고)",
        len(set(ages)) >= 10 and run <= 5, (len(set(ages)), run))
+ck("2027년엔 열 주제가 다 읽힌다(고르는 순서 그대로)", all(A.readable(t["id"], 2027) for t in A.THEMES))
+for y in range(2027, 2037):                                 # 해가 바뀌어도 그대로 돈다(12/22 — 예전엔 2027 로 박혀 있었다)
+    bad, used = [], set()
+    for k in range(0, 364, 6):                              # 사흘째 쉬는 날마다 — 열 주제를 다 지난다
+        d = dt.date(y, 1, 3) + dt.timedelta(days=k)
+        th, y0 = A.theme_for(d), A.from_year(d)
+        rs = A.rows(th, y0)
+        used.add(th["id"])
+        if len(rs) != 36 or min(r["year"] for r in rs) < y0 or not A.readable(th["id"], y0):
+            bad.append((str(d), th["id"]))
+    ck(f"{y}년: 고른 주제마다 36칸 · 지난 해 없음 · 도배 없음 · 주제 여섯 이상", not bad and len(used) >= 6, (bad[:3], len(used)))
 ck("손 계산: 1963 계묘생 큰돈(편재 = 정) → 2027 정미년 64세 · 1967 정미생(편재 = 신) → 2029 기유년(유 본기 신) 62세",
-   {r["born"]: r["age"] for r in A.rows(next(t for t in A.THEMES if t["id"] == "bigmoney"))}.get(1963) == 64
-   and {r["born"]: (r["year"], r["age"]) for r in A.rows(next(t for t in A.THEMES if t["id"] == "bigmoney"))}.get(1967) == (2029, 62))
+   {r["born"]: r["age"] for r in A.rows(next(t for t in A.THEMES if t["id"] == "bigmoney"), Y0)}.get(1963) == 64
+   and {r["born"]: (r["year"], r["age"]) for r in A.rows(next(t for t in A.THEMES if t["id"] == "bigmoney"), Y0)}.get(1967) == (2029, 62))
 ck("손 계산: 1960 경자생 큰돈(편재 = 갑) → 2034 갑인년 74세",
-   next(r for r in A.rows(next(t for t in A.THEMES if t["id"] == "bigmoney")) if r["born"] == 1960)["age"] == 74)
+   next(r for r in A.rows(next(t for t in A.THEMES if t["id"] == "bigmoney"), Y0) if r["born"] == 1960)["age"] == 74)
 ck("손 계산: 1960 경자생 노후 편안(자축 육합) → 2033 계축년 73세",
-   next(r for r in A.rows(next(t for t in A.THEMES if t["id"] == "comfort")) if r["born"] == 1960)["year"] == 2033)
+   next(r for r in A.rows(next(t for t in A.THEMES if t["id"] == "comfort"), Y0) if r["born"] == 1960)["year"] == 2033)
 ck("간지: 1960 경자 · 1984 갑자 · 2027 정미", A.ganji(1960) == "경자" and A.ganji(1984) == "갑자" and A.ganji(2027) == "정미")
 
 print("── 편성(띠 테마 쉬는 날 낮 12시)")

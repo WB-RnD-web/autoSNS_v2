@@ -60,7 +60,8 @@ for k in range(120):
         r = T.speak({"topic": sp.get("topic"), "slot": sp.get("slot")}, dict(sc), d)
         kind = T.kind_of({"topic": sp.get("topic"), "slot": sp.get("slot")}, sc)
         if r is None:
-            nontalk.append((d, nm))
+            if nm != "flow":                             # 출생연도 표는 제 문장(flow_card 의 say)을 쓴다 — talk 대본이 아니다(12/22부터 매일)
+                nontalk.append((d, nm))
         else:
             templ[kind].add(r[1])
             seen[kind].append(r[1])

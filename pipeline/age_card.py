@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
+import itertools
 import json
 import os
 import sys
@@ -28,8 +30,18 @@ from fortune_card import WEEKDAY  # noqa: E402
 from newyear_card import ten_god  # noqa: E402
 from pulli_card import ANIMALS, STEMS, relation  # noqa: E402
 
-YEARS = list(range(1950, 1986))   # 36칸 = 3열 × 12줄(경쟁 표와 같은 밀도). 55세 이상이 80%(10/9 스튜디오)
-FROM_YEAR = 2027                  # 내년부터 — 이미 지난 해는 적지 않는다
+
+
+def from_year(d: dt.date) -> int:
+    """이 표가 보는 첫 해 — 10월부터는 다음 해. 이미 지난 해는 적지 않는다(★12/22 예전엔 2027 로 박혀 있어 2028 년부터 지난 나이가 나올 뻔했다)."""
+    return d.year + (1 if d.month >= 10 else 0)
+
+
+def born_years(y0: int) -> list[int]:
+    """36칸 = 3열 × 12줄(경쟁 표와 같은 밀도). 첫 해가 2027 이면 50~85년생 · 해마다 한 살씩 옮긴다. 55세 이상이 80%(10/9 스튜디오)."""
+    return list(range(y0 - 77, y0 - 41))
+
+
 BAD_REL = ("충",)                 # 십신이 맞아도 띠가 정면으로 부딪히는(충) 해는 건너뛴다 — 원진·형까지 빼면 24년 안에 없는 해가 생긴다(1955 을미 정인)
 BRAND = "왕별이 · 출생연도로 보는 나이"
 SCREEN_BASIS = "나이는 그해 만 나이 · 양력 1월~2월 3일생은 앞 해 칸으로"
@@ -86,17 +98,17 @@ def fits(th: dict, born: int, year: int) -> bool:
     return rel in th["rel"]
 
 
-def first_year(th: dict, born: int) -> int:
-    for year in range(FROM_YEAR, FROM_YEAR + 24):
+def first_year(th: dict, born: int, y0: int) -> int:
+    for year in range(y0, y0 + 24):
         if fits(th, born, year):
             return year
     raise ValueError(f"{th['id']}: {born}년생 기운이 24년 안에 없음")
 
 
-def rows(th: dict) -> list[dict]:
+def rows(th: dict, y0: int) -> list[dict]:
     out = []
-    for y in YEARS:
-        year = first_year(th, y)
+    for y in born_years(y0):
+        year = first_year(th, y, y0)
         out.append({"born": y, "year": year, "age": year - y, "label": f"{y % 100:02d}년생", "age_label": f"{year - y}세",
                     "ganji": ganji(y), "year_ganji": ganji(year), "animal": ANIMALS[branch_of(y)]})
     return out
@@ -104,35 +116,47 @@ def rows(th: dict) -> list[dict]:
 
 def theme_for(d: dt.date) -> dict:
     """쉬는 날(이틀에 하루)마다 하나씩 — 같은 테마는 20일에 한 번."""
-    k = (d - EPOCH).days // 2
-    return THEMES[k % len(THEMES)]
+    k, y0 = (d - EPOCH).days // 2, from_year(d)
+    return next((THEMES[(k + j) % len(THEMES)] for j in range(len(THEMES)) if readable(THEMES[(k + j) % len(THEMES)]["id"], y0)),
+                THEMES[k % len(THEMES)])
+
+
+@functools.lru_cache(maxsize=None)
+def readable(tid: str, y0: int) -> bool:
+    """같은 나이로 도배되지 않는가(upload_gate 기준: 값 8가지 이상 · 같은 값 연달아 5칸 이하). 해에 따라 몇 주제가 걸린다 → 그해엔 다음 주제로."""
+    ages = [r["age"] for r in rows(next(t for t in THEMES if t["id"] == tid), y0)]
+    return len(set(ages)) >= 8 and max(len(list(g)) for _, g in itertools.groupby(ages)) <= 5
 
 
 def title(d: dt.date, th: dict) -> str:
     # 같은 테마가 20일 뒤 다시 와도 제목이 똑같지 않게 날짜를 붙인다(경쟁 채널 재탕 편 5편 중 3편이 1천 회대로 꺼졌다)
-    return f"출생연도로 보는 {th['l2']} | {YEARS[0] % 100}~{YEARS[-1] % 100}년생 전부 · {d.month}월 {d.day}일"
+    ys = born_years(from_year(d))
+    return f"출생연도로 보는 {th['l2']} | {ys[0] % 100}~{ys[-1] % 100}년생 전부 · {d.month}월 {d.day}일"
 
 
 def description(d: dt.date, th: dict) -> str:
-    rs = rows(th)
+    y0 = from_year(d)
+    rs, ys = rows(th, y0), born_years(y0)
     if "god" in th:
-        how = (f"이렇게 정했어요: 태어난 해의 기운에게 다가오는 해({FROM_YEAR}년부터)의 천간이나 지지에 {th['word']}이 "
+        how = (f"이렇게 정했어요: 태어난 해의 기운에게 다가오는 해({y0}년부터)의 천간이나 지지에 {th['word']}이 "
                "처음 드는 해를 찾아, 그해의 만 나이를 적었어요. 내 띠와 정면으로 부딪히는 해(충)는 건너뛰었어요.")
     else:
-        how = f"이렇게 정했어요: 다가오는 해({FROM_YEAR}년부터) 가운데 처음 오는 {th['word']}를 찾아, 그해의 만 나이를 적었어요."
-    lines = [f"출생연도로 보는 {th['l2']} — {YEARS[0] % 100}년생부터 {YEARS[-1] % 100}년생까지 한 장에 모았어요. "
+        how = f"이렇게 정했어요: 다가오는 해({y0}년부터) 가운데 처음 오는 {th['word']}를 찾아, 그해의 만 나이를 적었어요."
+    lines = [f"출생연도로 보는 {th['l2']} — {ys[0] % 100}년생부터 {ys[-1] % 100}년생까지 한 장에 모았어요. "
              "내 태어난 해를 찾아보세요 🙏", "", how, ""]
     lines += [f"· {r['born']}년생({r['ganji']}생 {r['animal']}띠) → {r['year']}년({r['year_ganji']}년) {r['age']}세" for r in rs]
-    lines += ["", birth_basis.year_note(YEARS[0], YEARS[-1]), "",
+    lines += ["", birth_basis.year_note(ys[0], ys[-1]), "",
               "※ 전통 명리의 십신·띠 관계를 재미로 정리한 풀이입니다.", "",
               "#출생연도 #나이운세 #운세 #띠별운세 #shorts"]
     return "\n".join(lines)
 
 
 def scene(d: dt.date, th: dict) -> dict:
-    return {"type": "agetable", "pill": f"{d.month}월 {d.day}일 {WEEKDAY[d.weekday()]}요일 · {YEARS[0] % 100}~{YEARS[-1] % 100}년생",
+    y0 = from_year(d)
+    ys = born_years(y0)
+    return {"type": "agetable", "pill": f"{d.month}월 {d.day}일 {WEEKDAY[d.weekday()]}요일 · {ys[0] % 100}~{ys[-1] % 100}년생",
             "title": "출생연도로 보는", "title2": th["l2"], "cols": 3,
-            "cells": [{"label": r["label"], "age": r["age_label"]} for r in rows(th)],
+            "cells": [{"label": r["label"], "age": r["age_label"]} for r in rows(th, y0)],
             "basis": SCREEN_BASIS, "foot": "※ 태어난 해와 다가오는 해의 기운으로 본 풀이 · 재미로 보세요",
             "brand": BRAND, "narration": f"출생연도로 보는 {th['l2']}예요. 내 태어난 해를 찾아보세요."}
 

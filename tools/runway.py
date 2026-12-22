@@ -106,10 +106,10 @@ def wangbyul(today: dt.date) -> list[dict]:
                     refill="없음 — 날짜 순환(되살리기: tools/wb_trigger.py STOP_FROM 에서 지움)",
                     note=(f"{p_stop:%m/%d}부터 멈춤(12/13 표 줄이기) · " if p_stop and not p_off else "")
                     + f"덕담표(blessing_card)는 {pu.BLESS_TO:%m/%d} 로 끝"))
-    fl = _mod("flow_card")                                 # ★12/17 10:40 새 꼴 시험(풀이형 자리)
-    out.append(_row(ch, "wb_flow", f"10:40 출생연도 3년 복 표 2주 시험(flow_card · {len(fl.EPISODES)}편 · 제목에 날짜 없음)",
-                    "trial", fl.last_day(), _count(today, fl.last_day(), fl.is_post_day), judge=fl.JUDGE,
-                    refill="pipeline/flow_card.py EPISODES 끝에 새 편(같은 제목 X) — 판정(pulse_experiments 'flow-trial')이 '이어 간다'일 때만"))
+    fl = _mod("flow_card")                                 # ★12/22 끝없이(그전엔 12/19~1/1 2주 시험)
+    out.append(_row(ch, "wb_flow", f"10:40 출생연도 복 표(flow_card · 표 {len(fl.pool(fl.base_year(today)))}가지 · 해가 바뀌면 새로 생김)", "open",
+                    refill="없음 — 코드가 짜고 flow_learn 이 성적을 보고 고른다",
+                    note="다른 표의 0.8배에 못 미치면 스스로 하루 걸러 낸다(12/22 사용자 '영구적으로 돌게')"))
     g_last = gh.last_day()
     out.append(_row(ch, "wb_gunghap", f"띠 궁합표(화·금 18:13 · {len(gh.THEMES)}편 시리즈)",
                     "off" if GUNGHAP_STOPPED else "catalog", g_last,

@@ -49,7 +49,7 @@ SPECS = {
     "name_pm": ("routine/fortune_name", "name-trigger", "pipeline/name_card.py", "pm", "chore: 내 것 찾기 표 {d} {s}"),
     # 2026-11-15 말년 지혜 표(11/17~11/30 2주 시험 · 17:40) — 운세 표에 더해 하루 한 편. 편이 없는 날은 make 가 안 쓴다 = 건너뜀
     "wisdom": ("routine/wisdom", "wisdom-trigger", "pipeline/wisdom_card.py", None, "chore: 말년 지혜 표 {d}"),
-    # 2026-12-17 출생연도 3년 복 표(12/19~1/1 14편 · 10:40 — 12/16 에 멈춘 풀이형 자리). 편이 없는 날은 make 가 안 쓴다 = 건너뜀
+    # 2026-12-19~ 출생연도 복 표(10:40 · 끝없음). 1/2 부터는 flow_learn 이 성적을 보고 고른다 — 쉬는 날은 make 가 안 쓴다 = 건너뜀
     "flow": ("routine/fortune_flow", "flow-trigger", "pipeline/flow_card.py", None, "chore: 출생연도 3년 복 표 {d}"),
 }
 
