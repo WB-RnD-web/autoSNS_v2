@@ -423,7 +423,7 @@ def story_bg(plan: dict, wd: str) -> str | None:
 
 def draw_thumbnail(plan: dict, bg_path: str | None, wd: str):
     """1280×720 밝은 썸네일(2026-12-18 · bright_thumb) — 이야기 제목이 주인공은 그대로(11/29 조사) ·
-    오른쪽에 내일 1위 띠 캐릭터. 배경 그림은 안 쓴다. THUMB_DARK=1 이면 예전 어두운 꼴."""
+    아래에 '내일 1위 ○띠'. 그림은 안 쓴다(12/22 AI 캐릭터 뺌). THUMB_DARK=1 이면 예전 어두운 꼴."""
     if os.environ.get("THUMB_DARK") == "1":
         return draw_thumbnail_dark(plan, bg_path, wd)
     try:

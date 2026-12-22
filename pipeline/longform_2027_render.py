@@ -463,7 +463,7 @@ def thumb_parts(ep: dict) -> dict:
     if re.search(r"년생$", big):                       # 예전 단독 편(sub 가 출생연도) — 큰 줄은 pill
         big, red, foot = red, "", big
     text = " ".join([str(ep.get("title", "")), big, red])
-    return {"animals": anim, "head": head, "big": big, "red": red, "foot": foot,
+    return {"head": head, "big": big, "red": red, "foot": foot,
             "coins": any(k in text for k in ("재물", "돈", "금전"))}
 
 
@@ -474,7 +474,7 @@ def draw_thumbnail(plan: dict, bg_path: str | None = None, wd=None):
     try:
         import bright_thumb as BT
         p = thumb_parts(plan["ep"])
-        return BT.draw_episode(p["animals"], p["head"], p["big"], p["red"], p["foot"],
+        return BT.draw_episode(p["head"], p["big"], p["red"], p["foot"],
                                seed=int(hashlib.sha1(plan["ep"]["id"].encode()).hexdigest()[:6], 16), coins=p["coins"])
     except Exception as e:  # noqa: BLE001  — 썸네일 때문에 업로드가 막히면 안 된다
         print(f"   ⚠️ 밝은 썸네일 실패(예전 꼴로): {str(e)[:160]}")

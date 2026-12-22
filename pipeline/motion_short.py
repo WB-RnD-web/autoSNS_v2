@@ -1168,7 +1168,7 @@ def scene_html(i, sc, acc):
         if fx:
             import table_fx
         if fx and table_fx.podium_ok(sc):
-            # 밝은 판(12/18 사용자 "눈을 사로잡게"): 묻는 말 두 줄 · 칸마다 띠 캐릭터 · 1위 금빛 큰 칸 · 4~12위 고운 색 칸
+            # 밝은 판(12/18 사용자 "눈을 사로잡게"): 묻는 말 두 줄 · 1위 금빛 큰 칸 · 4~12위 고운 색 칸 · 큰 출생연도(12/22 캐릭터 뺌)
             cells = [table_fx.card_cell_html(gid, k, r) for k, r in enumerate(sc.get("rows", []))]
             body = (table_fx.card_head_html(gid, sc) + "".join(cells)
                     + basis_html(gid, sc.get("basis"), 112)
