@@ -142,6 +142,10 @@ ck("첫 24시간 = 앞뒤 스냅숏 보간(12시간 100 · 36시간 300 → 24�
 ck("스냅숏 간격이 1.6일보다 넓으면 믿지 않는다", PU.views_at({"pub": rec["pub"], "views": {"2026-10-04T00": 900}}, 1.0) is None)
 ck("한국식 숫자", PU.man(186810) == "18.7만" and PU.man(4200) == "4,200" and PU.man(None) == "–")
 
+_z = [{"d": f"2026-12-{i:02d}", "views": 0} for i in range(9, 23)]
+ck("★12/22 14일 내내 조회 0인 채널(쉬는 채널)도 그래프가 그려진다 — 12/21~22 맥박이 여기서 멈춰 하루치를 못 썼다",
+   PU.spark(_z).startswith("<svg") and PU.spark([dict(_z[0]), {"d": "2026-12-10", "views": 5}]).startswith("<svg"))
+
 print("── build(가짜 레이더) ──")
 with tempfile.TemporaryDirectory() as td:
     radar, out = os.path.join(td, "radar"), os.path.join(td, "out")

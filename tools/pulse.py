@@ -861,7 +861,7 @@ def spark(series: list[dict], w: int = 320, h: int = 64) -> str:
     ys = [h - pad - v / hi * (h - 2 * pad) for v in vals]
     pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
     area = f"{xs[0]:.1f},{h - pad} " + pts + f" {xs[-1]:.1f},{h - pad}"
-    pk = vals.index(hi)
+    pk = vals.index(max(vals))          # ★12/22 hi 로 찾으면 14일 내내 0인 채널(쉬는 채널)에서 '1 is not in list' 로 보고서 전체가 멈췄다
     first, last = series[0]["d"][5:], series[-1]["d"][5:]
     return (f'<svg class="spark" viewBox="0 0 {w} {h + 16}" role="img" aria-label="하루 조회 {len(vals)}일 추이">'
             f'<polygon points="{area}" fill="var(--accent-soft)"/>'
@@ -1089,7 +1089,7 @@ def page_html(P: dict, F: dict) -> str:
     if P.get("history"):
         out.append('<section class="panel"><h2>지난 날</h2><ul class="plain small">' + "".join(
             f'<li><span class="num">{e(h["date"][5:])}</span> {e(h["summary"])}</li>' for h in reversed(P["history"]) if h.get("summary")) + "</ul></section>")
-    out.append(f'<footer><span>숫자는 tools/pulse.py 가 냈고(근거), 해석은 분석 루틴(Opus 5.5)이 썼다(근거/추측 구분). '
+    out.append(f'<footer><span>숫자는 tools/pulse.py 가 냈고(근거), 해석은 Claude API 가 썼다(근거/추측 구분). '
                f'하루 조회 추세 = 3일 이동평균이 전날보다 5% 넘게 오르면 상승, 내리면 하락 · 며칠째 = 반대 방향이 나온 다음 날부터.</span>'
                f'<span>원본: github.com/{REPO}/tree/routine/pulse/output/pulse/{e(P["date"])} · 만든 시각 {e(parse_t(P["generated"]).astimezone(KST).strftime("%m-%d %H:%M"))} KST</span></footer>')
     out.append("</main>")

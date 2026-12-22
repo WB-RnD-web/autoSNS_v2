@@ -18,10 +18,11 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODEL = os.environ.get("LF27_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("LF27_MODEL", "claude-opus-5-6")
 EFFORT = os.environ.get("LF27_EFFORT", "high")
 TRIES = 4
-PRICE = {"claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.20)}
+PRICE = {"claude-opus-5-6": (4.0, 20.0, 0.20), "claude-sonnet-5-6": (2.0, 10.0, 0.10),
+         "claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.10)}
 WRITING = os.path.join(ROOT, "pipeline", "LONGFORM_2027_WRITING.md")
 SAMPLE = os.path.join(ROOT, "docs", "samples", "longform_2027_E01.json")
 
@@ -121,7 +122,7 @@ def write_script(next_text: str, write_to: str, client=None, checker=check) -> d
         messages += [{"role": "assistant", "content": text},
                      {"role": "user", "content": "코드 검사(longform_2027.py check)에서 오류가 났다. 고쳐서 대본 JSON 전체를 다시 내라.\n"
                                                  + "\n".join(f"- {x}" for x in errs[:30])}]
-    pi, po, pc = PRICE.get(MODEL, PRICE["claude-opus-5-5"])
+    pi, po, pc = PRICE.get(MODEL, PRICE["claude-opus-5-6"])
     usd = (tok["input"] * pi + tok["cache_write"] * pi * 1.25 + tok["cache_read"] * pc + tok["output"] * po) / 1e6
     return {"ok": not errs, "tries": n, "usd": round(usd, 3), "tokens": tok, "errors": errs}
 

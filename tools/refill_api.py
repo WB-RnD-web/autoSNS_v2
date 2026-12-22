@@ -29,14 +29,15 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 KST = dt.timezone(dt.timedelta(hours=9))
-MODEL = os.environ.get("REFILL_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("REFILL_MODEL", "claude-opus-5-6")
 EFFORT = os.environ.get("REFILL_EFFORT", "high")
 TRIES = 3
 # ★2026-11-17 첫 자동 실행이 "출력이 max_tokens 에서 잘렸다"로 멈췄다 — 12편 명세 + 생각(effort high)이 32,000 을 넘었다.
-#   Opus 5.5 는 출력 128K 까지 된다. 쓴 만큼만 값이 든다(한도를 올려도 값은 그대로).
+#   Opus 5.6 는 출력 128K 까지 된다. 쓴 만큼만 값이 든다(한도를 올려도 값은 그대로).
 MAX_TOKENS = int(os.environ.get("REFILL_MAX_TOKENS", "128000"))
 LEAD = 21            # 남은 날이 이보다 적으면 채운다 — runway 경고(14일)보다 일주일 먼저(사람이 머지할 틈)
-PRICE = {"claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.20)}   # 입력·출력·캐시 읽기($/M)
+PRICE = {"claude-opus-5-6": (4.0, 20.0, 0.20), "claude-sonnet-5-6": (2.0, 10.0, 0.10),
+         "claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.10)}   # 입력·출력·캐시 읽기($/M)
 STREAMS = {
     "wb_lf27": {"name": "2027 정미년 깊이 보기 롱폼", "n": 12, "min_keep": 4,
                 "files": ["pipeline/longform_2027_more.json", "pipeline/longform_2027_catalog.json"]},
@@ -276,7 +277,7 @@ def write_specs(LF, n: int, from_: dt.date, client=None, min_keep: int = 4) -> d
         messages += [{"role": "assistant", "content": text},
                      {"role": "user", "content": "코드 검사에서 오류가 났다. 고쳐서 명세 전체({\"episodes\": […]})를 다시 내라.\n"
                                                  + "\n".join(lines)}]
-    pi, po, pc = PRICE.get(MODEL, PRICE["claude-opus-5-5"])
+    pi, po, pc = PRICE.get(MODEL, PRICE["claude-opus-5-6"])
     usd = (tok["input"] * pi + tok["cache_write"] * pi * 1.25 + tok["cache_read"] * pc + tok["output"] * po) / 1e6
     errors = [f"{i}: {x}" for i, es in bad for x in es]
     if bad and specs:
