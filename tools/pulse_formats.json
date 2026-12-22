@@ -20,6 +20,7 @@
     {"key": "lunar", "label": "음력 생일 끝자리 표", "title_prefix": "음력 생일 끝자리로 보는"},
     {"key": "flow", "label": "출생연도 3년 복 표", "title_re": "출생연도 (\\d+개|vs)", "after": "2026-12-18"},
     {"key": "age", "label": "출생연도 나이 표", "title_prefix": "출생연도로 보는"},
+    {"key": "noon", "label": "출생연도 두 번째 표(12시)", "title_re": "출생연도", "after": "2026-12-31"},
     {"key": "year", "label": "해 끝자리 표", "title_prefix": "태어난 해 끝자리"},
     {"key": "surname", "label": "성씨 표", "title_prefix": "성씨로 보는"},
     {"key": "bless", "label": "띠별 아침 덕담표", "title_prefix": "띠별 아침 덕담"},

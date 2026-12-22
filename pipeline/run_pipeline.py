@@ -36,6 +36,7 @@ import newyear_series
 import name_card
 import wisdom_card
 import flow_card
+import noon_card
 import upload_gate
 import news_card
 import ledger as ledgermod
@@ -745,6 +746,7 @@ def process(sb_path, args, led):
         credit = meta["description"][len(build_meta(sb, False)["description"]):]
         meta["title"] = f"{tm['title']} #shorts"
         meta["description"] = tm["description"] + credit
+        meta["tags"] = tm.get("tags") or meta.get("tags")          # 출생연도 두 번째 편(noon_card · 12/31~)은 태그도 정한다
         meta["localizations"] = None
     if pulli_card.is_pulli(sb):
         # 풀이형 표 — 제목·설명(12띠 이유 전부)은 pulli_card 가 정한다(목소리 출처 줄은 유지). 번역은 넣지 않는다.
@@ -821,6 +823,7 @@ def process(sb_path, args, led):
             vid = upload_with_retry(res["video"], meta)
             res["uploaded"] = f"https://youtu.be/{vid} ({meta['privacy']})"
             pl = ((NEWYEAR_PLAYLIST, NEWYEAR_PLAYLIST_DESC) if newyear_series.use_slot(sb)
+                  else (FLOW_PLAYLIST, FLOW_PLAYLIST_DESC) if noon_card.is_noon(sb)      # 12시 출생연도 두 번째 편 — 출생연도 목록에
                   else playlist_for(sb.get("topic", "")))
             if pl and (meta["privacy"] == "public" or meta.get("publish_at")):     # 예약 공개 편도(공개되면 목록에 보인다)
                 add_playlist(vid, *pl)

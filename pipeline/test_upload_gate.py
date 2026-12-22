@@ -109,9 +109,9 @@ print("── 테마 표 고침(theme_card.agree)")
 bad, n = [], 0
 for i in range(400):
     d = D(2026, 12, 14) + dt.timedelta(days=i)
-    sc = theme_card.storyboard(d)["scenes"][0]
-    if sc.get("type") != "card":
+    if not theme_card.is_post_day(d):
         continue
+    sc = theme_card.rank_storyboard(d)["scenes"][0]      # 12/31부터 이 날은 출생연도 편(noon_card)이지만 성적이 약하면 이 표로 돌아간다
     n += 1
     m, t = theme_card.morning_order(d), [r["animal"] for r in sc["rows"]]
     if set(t[:3]) & set(m[-3:]) or set(t[8:]) & set(m[:3]) or sorted(t) != sorted(fortune_card.ANIMALS):

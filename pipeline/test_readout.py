@@ -75,6 +75,8 @@ lens, bad, empty = {}, [], []
 for k in range(60):
     dd = D(2026, 12, 8) + dt.timedelta(days=k)
     for nm, sb in tables(dd).items():
+        if sb["scenes"][0].get("type") == "yearlist":      # 12시 출생연도 두 번째 편(noon_card · 12/31~)은 제 문장을 쓴다
+            continue
         nn = R.narration(sb["scenes"][0])
         if not nn:
             empty.append((dd, nm))

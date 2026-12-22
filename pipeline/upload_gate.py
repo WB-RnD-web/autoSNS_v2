@@ -308,8 +308,10 @@ def problems(sb: dict, spec: dict) -> list[str]:
             out += number_problems(sc, d) + voice_problems(sc)
         elif isinstance(sc, dict) and sc.get("type") == "yearlist":
             import flow_card
+            import noon_card
             n = str(sc.get("narration") or "")
-            out += flow_card.check_scene(sc) + [f"목소리 AI 말투 '{w}'" for w in VOICE_AI if w in n]
+            card = noon_card if noon_card.mine(str(sc.get("ep") or "")) else flow_card      # 12시 두 번째 편(12/31~) · 10:40 표
+            out += card.check_scene(sc) + [f"목소리 AI 말투 '{w}'" for w in VOICE_AI if w in n]
     return out
 
 

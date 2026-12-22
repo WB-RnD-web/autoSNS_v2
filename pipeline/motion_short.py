@@ -428,6 +428,7 @@ CSS_AGE = """
 .apanel{position:absolute;border-radius:24px;background:rgba(10,8,8,.74);border:2px solid rgba(237,217,188,.14);}
 .arow{position:absolute;border-radius:12px;}
 .arow.z{background:rgba(237,217,188,.07);}
+.atile{position:absolute;border-radius:16px;will-change:transform;}
 .acell{position:absolute;display:flex;align-items:baseline;gap:10px;white-space:nowrap;line-height:1;}
 .acell .y{color:#FFFFFF;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;}
 .acell .a{color:var(--acc,#D97757);font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums;}
@@ -455,6 +456,9 @@ def age_layout(n, cols, values=None, fy_max=44, fa_max=50):
 
 # 출생연도 3년 복 표(2026-12-17, flow_card.py) — 나이 표와 같은 판, 칸 수가 적어(15~32) 글자를 더 크게(두 줄이면 최대 56 · 60px)
 YEAR_FY_MAX, YEAR_FA_MAX = 56, 60
+# 칸 색(2026-12-22 · noon_card 낮 12시 편) — 칸에 tone 이 있으면 값마다 다른 고운 바탕 + 짙은 글자(같은 복 · 같은 해가 한눈에 모인다). 없으면 예전 그대로
+YEAR_TONES = [("#FFE3DC", "#C62412"), ("#DDEBFF", "#1450B8"), ("#DDF5E1", "#13702F"), ("#FFE0EE", "#B3125F"), ("#D9F4F4", "#066A73"),
+              ("#ECE3FF", "#5F2DA8"), ("#FFEBCF", "#9A4B00"), ("#EEF3CF", "#4F6200"), ("#ECEFF3", "#44505F")]
 
 
 def year_layout(sc):
@@ -1311,9 +1315,15 @@ def scene_html(i, sc, acc):
         for k, c in enumerate(items):
             x, y = lay["xy"][k]
             top = y + (rh - max(lay["fy"], lay["fa"])) / 2
+            ink = ""
+            if c.get("tone") is not None:
+                bgc, fgc = YEAR_TONES[int(c["tone"]) % len(YEAR_TONES)]
+                ink = f";color:{fgc} !important"
+                parts.append(f'<div class="atile {gid}-t{int(c["tone"])}" style="left:{x + 4:.0f}px;top:{y + 4:.0f}px;width:{cw - 8:.0f}px;'
+                             f'height:{rh - 8:.0f}px;background:{bgc}"></div>')
             parts.append(f'<div class="acell" id="{gid}-c{k}" style="left:{x + 18:.0f}px;top:{top:.0f}px">'
                          f'<span class="y" style="font-size:{lay["fy"]}px">{esc(c.get("label", ""))}</span>'
-                         f'<span class="a" style="font-size:{lay["fa"]}px">{esc(c.get("age", ""))}</span></div>')
+                         f'<span class="a" style="font-size:{lay["fa"]}px{ink}">{esc(c.get("age", ""))}</span></div>')
         foot_y = AGE_BOTTOM + 18                          # 각주 28px → 아래 끝 약 1492(쇼츠 제목 자리 1500 위)
         body = (f'<div class="apill"><span class="pill" id="{gid}-pill"><span class="dot"></span>{esc(sc.get("pill",""))}</span></div>'
                 f'<div class="atitle" id="{gid}-title"><span class="l1">{esc(sc.get("title",""))}</span>'
@@ -1533,6 +1543,12 @@ def scene_js(i, sc, acc, bar_h=560, presenter=False):
         n_rows = -(-len(sc.get("cells", [])) // max(1, int(sc.get("cols", 3))))
         for r in range(n_rows):
             out.append(f'tl.to("#{gid}-r{r}",{{backgroundColor:"rgba(237,217,188,.22)",duration:0.16,yoyo:true,repeat:1}},{S + 0.5 + r * 0.14:.2f});')
+        # 색 칸(tone)이 있으면 같은 색끼리 한 번씩 톡 — '돈복 칸들 · 인복 칸들…' 이 차례로 눈에 들어온다. 끝까지 두 바퀴
+        tones = list(dict.fromkeys(int(c["tone"]) for c in sc.get("cells", []) if c.get("tone") is not None))
+        for j in range(2 * len(tones)):
+            at = S + 0.8 + j * 0.55
+            if at + 0.5 < S + sc["clip"]:
+                out.append(f'tl.to(".{gid}-t{tones[j % len(tones)]}",{{scale:1.07,duration:0.22,ease:"sine.inOut",yoyo:true,repeat:1}},{at:.2f});')
     elif t == "bless":
         # 덕담표는 0초부터 전부 떠 있다(찾기·캡처·반복 재생용). 칸이 쥐띠부터 차례로 살짝 숨 쉬고, 꽃은 천천히 돈다 — 차분하게.
         out.append(f'tl.fromTo("#{gid}-pill",{{scale:0.92}},{{scale:1,duration:0.35,ease:"back.out(2)",transformOrigin:"left center"}},{S:.2f});')
