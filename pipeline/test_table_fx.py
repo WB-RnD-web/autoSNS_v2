@@ -39,17 +39,17 @@ _u = F.FX_UNTIL
 F.FX_UNTIL = D(2026, 12, 30)
 ck("끄려면 FX_UNTIL = 마지막 날", F.is_on(D(2026, 12, 30)) and not F.is_on(D(2026, 12, 31)))
 F.FX_UNTIL = _u
-ck("판정 비교: 12/13~12/19 붙기 전(off) · 12/20(검은 판 이펙트만 나간 날)은 빼고 · 12/21~12/27 밝은 판(on) · 밖은 None",
-   F.arm(D(2026, 12, 13)) == "off" and F.arm(D(2026, 12, 19)) == "off" and F.arm(D(2026, 12, 20)) is None
-   and F.arm(D(2026, 12, 21)) == "on" and F.arm(D(2026, 12, 27)) == "on" and F.arm(D(2026, 12, 12)) is None
-   and F.arm(D(2026, 12, 28)) is None)
+ck("판정 비교: 12/13~12/19 붙기 전(off) · 12/20(검은 판 이펙트)~12/23(AI 캐릭터 판)은 빼고 · 12/24~12/30 밝은 판(on) · 밖은 None",
+   F.arm(D(2026, 12, 13)) == "off" and F.arm(D(2026, 12, 19)) == "off"
+   and all(F.arm(D(2026, 12, x)) is None for x in (12, 20, 21, 22, 23, 31))
+   and F.arm(D(2026, 12, 24)) == "on" and F.arm(D(2026, 12, 30)) == "on")
 src_pulse = open(os.path.join(ROOT, "tools", "pulse.py"), encoding="utf-8").read()
 ck("채널 맥박이 'fx' arms 를 table_fx.arm 으로 나눈다", '"fx": "table_fx"' in src_pulse)
 E = json.load(open(os.path.join(ROOT, "tools", "pulse_experiments.json"), encoding="utf-8"))
 E = E if isinstance(E, list) else E.get("experiments", E)
 ex = next((e for e in E if isinstance(e, dict) and e.get("id") == "table-fx"), None)
-ck("실험 'table-fx' 등록(arms fx · 12/13~12/27 · 판정 12/30 · flow 는 빼고)", ex is not None and ex.get("arms") == "fx"
-   and ex.get("start") == "2026-12-13" and ex.get("end") == "2026-12-27" and ex.get("judge") == "2026-12-30"
+ck("실험 'table-fx' 등록(arms fx · 12/13~12/30 · 판정 1/2 · flow 는 빼고)", ex is not None and ex.get("arms") == "fx"
+   and ex.get("start") == "2026-12-13" and ex.get("end") == "2026-12-30" and ex.get("judge") == "2027-01-02"
    and "daily" in ex.get("formats", []) and "flow" not in ex.get("formats", []), str(ex)[:200])
 
 print("── 어떤 편에 붙나")
@@ -66,13 +66,7 @@ ck("10:40 출생연도 3년 복 표(yearlist)도 붙음(금가루만)", F.for_st
 ck("운세가 아닌 토픽은 안 붙음", F.for_storyboard({"topic": "news", "date": "2026-12-21",
                                                   "scenes": [{"type": "card", "rows": []}]}, now=noon) is None)
 
-print("── 밝은 판 띠 캐릭터")
-ck("띠 12개 모두 캐릭터 그림(투명 webp · 한 장 60KB 아래)", all(F.char_src(a) for a in F.ZODIAC)
-   and all(os.path.getsize(os.path.join(F.ZODIAC_DIR, f + ".webp")) < 60_000 for f in F.ZODIAC.values()),
-   str([a for a in F.ZODIAC if not F.char_src(a)]))
-ck("그림 경로는 HyperFrames 프로젝트(motion/) 안 · 모르는 띠는 None", F.char_src("원숭이") == "assets/zodiac/09_monkey.webp"
-   and F.char_src("고양이") is None and F.char_src("") is None)
-ck("그림 출처 README(우리 Spark 3D 캐릭터에서 오려 냄)", os.path.exists(os.path.join(F.ZODIAC_DIR, "README.md")))
+print("── 밝은 판 묻는 말")
 ck("묻는 말: '오늘 띠별 운세 순위' → '오늘 복 들어오는 띠' · 테마는 '순위'를 뗀다",
    F.hook_title({"title": "오늘 띠별 운세 순위"}) == "오늘 복 들어오는 띠"
    and F.hook_title({"title": "이번 주 띠별 운세 순위"}) == "이번 주 복 들어오는 띠"
@@ -93,14 +87,15 @@ def _overlap(a, b):
 
 ck("칸끼리 겹치지 않는다", not any(_overlap(P[i], P[j]) for i in range(12) for j in range(i + 1, 12)))
 hx, hy, hd = F.HERO_SEAL
-ck("1위 칸 도장은 칸 안 · 띠 이름(왼쪽 456~)에 안 닿는다", hx - hd // 2 >= 0 and hx + hd // 2 < 456
+ck("1위 칸 도장은 칸 안 · 띠 이름에 안 닿는다", hx - hd // 2 >= 0 and hx + hd // 2 < F.HERO_NM[0]
    and hy - hd // 2 >= 0 and hy + hd // 2 <= F.HERO_H)
+ck("작은 칸 출생연도는 두 줄(앞 두 해 / 나머지) — 네 해·다섯 해", F.year_lines([1956, 1968, 1980, 1992]) == ("56·68", "80·92년생")
+   and F.year_lines([1945, 1957, 1969, 1981, 1993]) == ("45·57", "69·81·93년생"))
 
 # 칸 안 글자 폭(card_cell_html 과 같은 자리) — 글자 크기 × 글자 폭이 자리 안에 들어가야 한다
-_lw = max(120, F.BW - 22 - 620)
-ROOM = {("hero", "nm"): F.BW - 456 - 20, ("hero", "ln"): _lw - 44, ("hero", "yr"): F.BW - 300 - 24,
-        ("mid", "nm"): F.MID_W - 178, ("mid", "yr"): F.MID_W - 178, ("sm", "nm"): F.SM_W - 138, ("sm", "yr"): F.SM_TEXT_W}
-TXT = re.compile(r'<(?:div|span) class="(nm|ln|yr)" style="font-size:(\d+)px">([^<]*)</')
+ROOM = {("hero", "nm"): F.HERO_NM[1], ("hero", "ln"): F.HERO_R - 32, ("hero", "yr"): F.HERO_YR[1],
+        ("mid", "nm"): F.MID_NM[1], ("mid", "yr"): F.MID_YR[1], ("sm", "nm"): F.SM_NM[1], ("sm", "yr"): F.SM_YR[1]}
+TXT = re.compile(r'<(?:div|span) class="(nm|ln|yr)(?: y[12])?" style="font-size:(\d+)px">([^<]*)</')
 
 
 def _cell_bad(k, r):
@@ -111,8 +106,8 @@ def _cell_bad(k, r):
         txt = txt.replace("&amp;", "&")
         room = ROOM.get((size, cls))
         if size == "mid" and cls == "ln":
-            room = F.MID_W - 178 - (int(F.em(f'{int(r.get("score", 0))}점') * 40) + 10) - 24
-        if room and int(fs) * F.em(txt) > room + 1:
+            room = F.MID_NM[1] - (int(F.em(f'{int(r.get("score", 0))}점') * 38) + 10) - 24
+        if room and int(fs) * (F.yem if cls == "yr" else F.em)(txt) > room + 1:
             out.append((size, cls, txt, fs, room))
     return out
 
@@ -139,12 +134,15 @@ oo = dict(ob, start=11.7, dur=2.3, t2=1.2, tempo=1.0)
 fx = dict(F.for_storyboard(sb_f, sp_f, now=noon), narration=narr, vo_t0=0.0, vo_dur=10.5, seal=ib.get("seal") or "1위")
 page = M.build_html([sc], 14.0, sp_f["accent"], intro=st, outro=oo, fx=fx)
 base = M.build_html([sc], 14.0, sp_f["accent"], intro=st, outro=oo)
-top_animal = sorted(sc["rows"], key=lambda r: r["rank"])[0]["animal"]
 ck("칸 12개 · 1위 칸 = 금빛 큰 칸(hero r1) · 2·3위 은·동(mid)", page.count('class="bc ') == 12
    and 'class="bc hero r1"' in page and 'class="bc mid r2"' in page and 'class="bc mid r3"' in page)
-ck("밝은 판: 배경판이 표 앞에 깔린다 · 배경 그림(어두운 막)은 안 깐다 · 칸마다 띠 캐릭터 12개",
-   'id="bright"' in page and page.index('id="bright"') < page.index('id="s0-c0"') and 'id="bg"' not in page
-   and page.count('<img class="ch" src="assets/zodiac/') == 12 and f'assets/zodiac/{F.ZODIAC[top_animal]}.webp' in page)
+ck("밝은 판: 배경판이 표 앞에 깔린다 · 배경 그림(어두운 막)은 안 깐다",
+   'id="bright"' in page and page.index('id="bright"') < page.index('id="s0-c0"') and 'id="bg"' not in page)
+ck("★12/22 AI 캐릭터 그림은 안 넣는다(넣은 세 편만 기대의 0.03~0.06배) — 표 화면에 <img> 없음", "<img" not in page
+   and "assets/zodiac" not in page)
+ck("출생연도를 크게: 1위 70px 이상 · 2~3위 40px 이상 · 4~12위 38px 이상",
+   all(int(m.group(2)) >= {"hero": 70, "mid": 40, "sm": 38}[F.card_box(k)[4]]
+       for k, r in enumerate(sc["rows"]) for m in TXT.finditer(F.card_cell_html("s0", k, r)) if m.group(1) == "yr"))
 ck("위 묻는 말 두 줄 '(12/21 월요일) 이번 주 복 들어오는 띠 / 내 띠는 몇 등?' · 아래 '재미로 보는 운세예요'",
    "이번 주 복 들어오는 띠" in page and "내 띠는 몇 등?" in page and "재미로 보는 운세예요" in page)
 ck("도장 판(어두운 막)은 안 그린다 — 1위 칸에 도장 · 금가루 · 빛줄기", 'id="intro"' not in page and 'id="fxseal"' in page
@@ -176,7 +174,7 @@ ck("빛줄기는 끝인사 전까지만", all(float(t) < 11.7 for t in re.findal
 ck("이펙트가 없으면 예전 화면 그대로(fxseal·r1·밝은 판 없음)", "fxseal" not in base and " r1" not in base
    and "hero" not in base and 'id="bright"' not in base and "assets/zodiac/" not in base)
 m = re.search(r'id="fxseal" style="left:(\d+)px;top:(\d+)px;width:(\d+)px', page)
-ck("06:00 표 도장 = 1위 칸 안 캐릭터와 띠 이름 사이(HERO_SEAL)", m is not None
+ck("06:00 표 도장 = 1위 칸 안 띠 이름 왼쪽(HERO_SEAL)", m is not None
    and int(m.group(1)) == F.BX0 + hx - hd // 2 and int(m.group(2)) == F.HERO_Y + hy - hd // 2 and int(m.group(3)) == hd)
 
 print("── 내 것 찾기 표(grid) · 순위 없는 표")

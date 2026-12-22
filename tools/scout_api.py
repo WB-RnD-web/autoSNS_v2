@@ -5,7 +5,7 @@
   트렌드 레이더(trend_radar.py)는 참고 유튜브 채널의 ★숫자만 본다. 그 밖(기사·커뮤니티·검색 흐름)은 아무도 안 봤다.
   보고서를 하나 더 늘리지 않는다(10/11 '점검·정기 보고 불필요'): 결과는 data/scout 에 쌓이고 ★맥박(pulse_api)이 읽어
   trends·actions 에 반영한다. 소재 후보는 사실마다 출처 링크가 있는 것만 남긴다(2단계에서 카탈로그 PR 로 옮긴다).
-흐름: 우리 채널·꼴 요약 + 레이더 report.md + 재고(runway) + 이미 쓴 소재 목록 → Opus 5.5 + web_search·web_fetch
+흐름: 우리 채널·꼴 요약 + 레이더 report.md + 재고(runway) + 이미 쓴 소재 목록 → Opus 5.6 + web_search·web_fetch
   → JSON(hot·candidates) → 검사(링크·개수·꼴 이름) → 오류면 붙여 다시(최대 3번). 실제 토큰·검색 횟수·달러를 api 에 남긴다.
 비용: 10/31 첫 시험 = 검색 12번·읽기 2번·출력 1.1만 토큰 → 0.61달러. 검색을 20번으로 늘려 하루 0.7~1달러 추정. 결제 수단이 없어 크레딧이 바닥나면 거절될 뿐이다.
 ★12/17 주 1회로(EVERY_DAYS) — 하루 0.72~0.92달러(12/15~12/17)인데 읽는 곳은 맥박 하나였다(12/17 사용자 "둘 다 올려줘").
@@ -28,9 +28,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-MODEL = os.environ.get("SCOUT_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("SCOUT_MODEL", "claude-opus-5-6")
 EFFORT = os.environ.get("SCOUT_EFFORT", "high")
-PRICE = {"claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.20)}   # 입력, 출력, 캐시 읽기(달러/100만)
+PRICE = {"claude-opus-5-6": (4.0, 20.0, 0.20), "claude-sonnet-5-6": (2.0, 10.0, 0.10),
+         "claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.10)}   # 입력, 출력, 캐시 읽기(달러/100만)
 SEARCH_USD = 0.01                       # 웹 검색 한 번
 MAX_SEARCH, MAX_FETCH = 20, 8        # 10/31 첫 시험: 12번은 영어 쪽에서 다 써서 한국 쪽을 거의 못 봤다 → 20번 · 한국 먼저
 TRIES = 3
@@ -234,7 +235,7 @@ def write(day: dt.date, radar_dir: str, out_dir: str, client=None, root: str = R
         messages += [{"role": "assistant", "content": text},
                      {"role": "user", "content": "코드가 돌린 검사에서 오류가 났다. 필요하면 더 검색해서 고치고, JSON 전체를 다시 내라.\n"
                                                  + "\n".join(f"- {x}" for x in errs)}]
-    pi, po, pc = PRICE.get(MODEL, PRICE["claude-opus-5-5"])
+    pi, po, pc = PRICE.get(MODEL, PRICE["claude-opus-5-6"])
     usd = (tok["input"] * pi + tok["cache_write"] * pi * 1.25 + tok["cache_read"] * pc + tok["output"] * po) / 1e6 \
         + tok["web_search"] * SEARCH_USD
     info = {"date": day.isoformat(), "model": MODEL, "effort": EFFORT, "ok": not errs, "tries": n, "tokens": tok,

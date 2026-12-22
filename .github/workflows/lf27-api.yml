@@ -8,7 +8,7 @@ name: 2027 정미년 롱폼 대본(API) — 루틴 대신 Claude API 로 쓰기 
 #   렌더가 밤 9시·새벽 0시 반 등 아무 때나 돌았다. 이제 매일 세 시간마다 깨고:
 #   밤(00~08시 KST)이면 쓸 편을 쓴다(공개 3시간~3.5일 남은 편 — 없으면 그냥 끝) · 낮이면 공개까지 14시간 안 남은 편만(그물).
 #   공개는 예전처럼 그 편의 날 20:00 예약 공개다. 끄기: 레포 변수 WB_NIGHT_ONLY=0 (언제 깨도 바로 쓴다).
-# 끄기: 레포 변수 LF27_API=0. 모델: LF27_MODEL(기본 claude-opus-5-5).
+# 끄기: 레포 변수 LF27_API=0. 모델: LF27_MODEL(기본 claude-opus-5-6).
 on:
   schedule:
     - cron: "47 */3 * * *"      # ★12/17 매일 세 시간마다(47분) — 쓸지는 깬 시각(밤/낮)과 다음 편 공개까지 남은 시간이 정한다
@@ -34,7 +34,7 @@ jobs:
     env:
       TZ: Asia/Seoul
       PYTHONUTF8: "1"
-      LF27_MODEL: ${{ vars.LF27_MODEL || 'claude-opus-5-5' }}
+      LF27_MODEL: ${{ vars.LF27_MODEL || 'claude-opus-5-6' }}
       NIGHT_ONLY: ${{ vars.WB_NIGHT_ONLY || '1' }}
     steps:
       - uses: actions/checkout@v4

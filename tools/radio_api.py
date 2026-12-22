@@ -20,10 +20,11 @@ sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 
 import radio_night as N  # noqa: E402
 
-MODEL = os.environ.get("RADIO_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("RADIO_MODEL", "claude-opus-5-6")
 EFFORT = os.environ.get("RADIO_EFFORT", "high")
 TRIES = 4
-PRICE = {"claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.20)}
+PRICE = {"claude-opus-5-6": (4.0, 20.0, 0.20), "claude-sonnet-5-6": (2.0, 10.0, 0.10),
+         "claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.10)}
 WRITING = os.path.join(ROOT, "pipeline", "RADIO_NIGHT_WRITING.md")
 SAMPLE = os.path.join(ROOT, "docs", "samples", "radio_night_2026-11-28.json")
 
@@ -54,7 +55,7 @@ def system_prompt() -> str:
 
 
 # ★11/29 32000 → 64000: 이야기(4,500~6,000자)가 들어가자 첫 실행이 max_tokens 에서 잘렸다(생각 + 한국어 1만 자 넘는 JSON).
-#   Opus 5.5 출력 한도는 128K. 그래도 잘리면 멈추지 않고 처음부터 다시 쓰게 한다(write_script).
+#   Opus 5.6 출력 한도는 128K. 그래도 잘리면 멈추지 않고 처음부터 다시 쓰게 한다(write_script).
 MAX_TOKENS = int(os.environ.get("RADIO_MAX_TOKENS", "64000"))
 
 
@@ -108,7 +109,7 @@ def write_script(d: dt.date, out: str, client=None) -> dict:
         messages += [{"role": "assistant", "content": text},
                      {"role": "user", "content": "코드 검사(radio_night.check)에서 오류가 났다. 고쳐서 대본 JSON 전체를 다시 내라.\n"
                                                  + "\n".join(f"- {x}" for x in errs[:30])}]
-    pi, po, pc = PRICE.get(MODEL, PRICE["claude-opus-5-5"])
+    pi, po, pc = PRICE.get(MODEL, PRICE["claude-opus-5-6"])
     usd = (tok["input"] * pi + tok["cache_write"] * pi * 1.25 + tok["cache_read"] * pc + tok["output"] * po) / 1e6
     return {"ok": not errs, "tries": n, "usd": round(usd, 3), "tokens": tok, "errors": errs}
 

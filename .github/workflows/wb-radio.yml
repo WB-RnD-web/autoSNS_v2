@@ -11,7 +11,7 @@ name: 왕별이 라디오 밤 편 — 대본(Claude API) → 검사 → 목소�
 #   이제 세 시간마다 깨고: 밤(00~08시 KST)이면 오늘 20시 편을 만든다 · 낮이면 17시 전까지만 그물로(밤에 하나도 안 온 날).
 #   오늘 편을 이미 올렸으면 ledger 를 보고 대본(API)을 쓰기 전에 끝낸다 — 늦게 몰려 와도 크레딧·Spark 를 안 쓴다.
 #   공개는 예전처럼 그날 20:00 예약 공개다. 끄기: 레포 변수 WB_NIGHT_ONLY=0 (언제 깨도 바로 만든다).
-# 끄기: 레포 변수 RADIO_NIGHT=0. 모델: RADIO_MODEL(기본 claude-opus-5-5) · 빗소리 길이: RADIO_RAIN_MIN(기본 30).
+# 끄기: 레포 변수 RADIO_NIGHT=0. 모델: RADIO_MODEL(기본 claude-opus-5-6) · 빗소리 길이: RADIO_RAIN_MIN(기본 30).
 # ⚠️ 루프 가드: permissions read — 레포에 아무것도 커밋·push 하지 않는다(대본·영상은 아티팩트와 유튜브로만).
 on:
   schedule:
@@ -46,7 +46,7 @@ jobs:
       PYTHONUTF8: "1"
       WBSPARK_BASE: ${{ secrets.WBSPARK_BASE || vars.WBSPARK_BASE }}   # 집 장비 주소 — 시크릿(로그에 *** 로 가려진다 · 12/12)
       WBSPARK_TOKEN: ${{ secrets.WBSPARK_TOKEN }}
-      RADIO_MODEL: ${{ vars.RADIO_MODEL || 'claude-opus-5-5' }}
+      RADIO_MODEL: ${{ vars.RADIO_MODEL || 'claude-opus-5-6' }}
       RADIO_VOICE: ${{ vars.RADIO_VOICE || 'F2' }}
       RADIO_TEMPO: ${{ vars.RADIO_TEMPO || '0.9' }}
       RADIO_RAIN_MIN: ${{ vars.RADIO_RAIN_MIN || '30' }}

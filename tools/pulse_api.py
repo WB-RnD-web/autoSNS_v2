@@ -32,12 +32,13 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import pulse as PU  # noqa: E402
 
-MODEL = os.environ.get("PULSE_MODEL", "claude-sonnet-5-5")
-FALLBACK = os.environ.get("PULSE_FALLBACK_MODEL", "claude-opus-5-5")   # MODEL 이 TRIES 번 다 검사에 걸리면 이걸로 한 번 더(같으면 안 함)
+MODEL = os.environ.get("PULSE_MODEL", "claude-sonnet-5-6")
+FALLBACK = os.environ.get("PULSE_FALLBACK_MODEL", "claude-opus-5-6")   # MODEL 이 TRIES 번 다 검사에 걸리면 이걸로 한 번 더(같으면 안 함)
 EFFORT = os.environ.get("PULSE_EFFORT", "high")
 SCOUT_MAX_AGE = 7     # 웹 정찰(주 1회)이 오늘 것이 없으면 이 날 수 안의 가장 최근 것을 읽는다
 # 달러 / 100만 토큰(입력, 출력, 캐시 읽기) — 캐시 쓰기는 입력의 1.25배
-PRICE = {"claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.20)}
+PRICE = {"claude-opus-5-6": (4.0, 20.0, 0.20), "claude-sonnet-5-6": (2.0, 10.0, 0.10),
+         "claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.10)}
 EDITABLE = ("tools/pulse_experiments.json", "tools/pulse_formats.json")
 TRIES = 3
 PREV_DAYS = 3
@@ -263,7 +264,7 @@ def write(day: str, out_root: str, radar_dir: str, client=None, checker=None, ro
                      ("cache_read", "cache_read_input_tokens"), ("output", "output_tokens")):
             u[k] = getattr(usage, f, 0) or 0
             tok[k] += u[k]
-        pi, po, pc = PRICE.get(model, PRICE["claude-opus-5-5"])   # 시도마다 그 모델 값으로(대신 묻기는 Opus 값)
+        pi, po, pc = PRICE.get(model, PRICE["claude-opus-5-6"])   # 시도마다 그 모델 값으로(대신 묻기는 Opus 값)
         usd += (u["input"] * pi + u["cache_write"] * pi * 1.25 + u["cache_read"] * pc + u["output"] * po) / 1e6
         patch = os.path.join(day_dir, "pr.patch")
         if os.path.exists(patch):

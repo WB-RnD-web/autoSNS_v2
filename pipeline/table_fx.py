@@ -18,9 +18,12 @@
   ⑥ (12/18 더함) **밝은 판** — 사용자 12/18 "이미지처럼 아예 하지 말고 획기적이고 눈을 사로잡게" · "색상이 어두워서 그런가??".
      바깥 운세 쇼츠 첫 화면을 받아 나란히 보니(07 18절) 잘 되는 채널은 전부 밝은 바탕(흰 · 한지 · 하늘)에 출생연도 숫자가
      우리보다 서너 배 컸고, 검은 바탕은 우리뿐이었다. 그래서 켜는 날엔 표 쇼츠 전부를 밝은 판으로 그린다:
-     밝은 노랑~흰 바탕 · 햇살 · 빨간 테두리 · 남색/빨강 큰 글자 · 띠 순위표는 칸마다 한복 입은 3D 띠 캐릭터
-     (`motion/assets/zodiac/*.webp` · 우리 채널이 그린 것) · 위에 묻는 말 두 줄("오늘 복 들어오는 띠 / 내 띠는 몇 등?").
+     밝은 노랑~흰 바탕 · 햇살 · 빨간 테두리 · 남색/빨강 큰 글자 · 위에 묻는 말 두 줄("오늘 복 들어오는 띠 / 내 띠는 몇 등?").
      Spark 배경 그림은 깔지 않는다(밝은 판이 바탕).
+  ⑦ (12/22 고침) **AI 캐릭터를 뺐다** — 캐릭터가 든 띠 순위표 세 편만 무너졌다(12/21 06:00 28시간 107 · 12/21 12:00 22시간 124 ·
+     12/22 06:00 4시간 11 = 기대의 0.03~0.06배). 칸 배치가 같고 캐릭터가 없던 12/20 06:00 은 첫 24시간 4,189,
+     같은 밝은 판에 캐릭터가 없는 표는 5,786(음력 끝자리) · 43,573(출생연도)이었다. 사용자 12/22 "AI이미지를 쓴것들은
+     알고리즘에서 배제가 되는건지 빡시네". 그 자리에 띠 이름과 출생연도를 크게 넣는다(출생연도 표가 제일 잘 된다).
 끄기: FX_UNTIL = 마지막 날(밝은 판 · 이펙트 같이). 판정: tools/pulse_experiments.json 'table-fx'.
 """
 from __future__ import annotations
@@ -40,10 +43,11 @@ import outro  # noqa: E402
 D = dt.date
 FX_FROM = D(2026, 12, 20)
 FX_UNTIL: dt.date | None = None       # 마지막으로 붙는 날 · None = 끝 없음
-# 판정(pulse_experiments 'table-fx'): 붙기 전 7일(12/13~12/19 · 짧게 읽기·말투 뒤) vs 밝은 판 7일(12/21~12/27). 앞뒤 비교(추측 수준).
+# 판정(pulse_experiments 'table-fx'): 붙기 전 7일(12/13~12/19 · 짧게 읽기·말투 뒤) vs 밝은 판 7일(12/24~12/30). 앞뒤 비교(추측 수준).
 #   12/20 은 빼고 본다 — 밤사이(12/19 0~8시) 검은 판에 이펙트만 붙은 채 만들어졌다(밝은 판 PR 은 12/19 에 나옴).
+#   12/21~12/23 도 뺀다 — 띠 순위표 세 편과 12/23 06:00 이 AI 캐릭터 판으로 나갔다(위 ⑦ · 12/22 에 뺌).
 OFF_DAYS = (D(2026, 12, 13), D(2026, 12, 19))
-ON_DAYS = (D(2026, 12, 21), D(2026, 12, 27))
+ON_DAYS = (D(2026, 12, 24), D(2026, 12, 30))
 COMPARE = (OFF_DAYS[0], ON_DAYS[1])
 
 FULL_TYPES = ("card", "grid")        # 도장 · 1~3위 꾸밈 · 목소리 맞춤 빛 · 물결
@@ -61,27 +65,23 @@ SM_Y, SM_H, SM_W, SM_GAP = 896, 178, 296, 16
 PODIUM = ([(BX0, HERO_Y, BW, HERO_H, "hero")]
           + [(BX0, MID_Y, MID_W, MID_H, "mid"), (BX0 + BW - MID_W, MID_Y, MID_W, MID_H, "mid")]
           + [(BX0 + c * (SM_W + SM_GAP), SM_Y + r * (SM_H + 14), SM_W, SM_H, "sm") for r in range(3) for c in range(3)])
-SM_TEXT_W = SM_W - 24                # 작은 칸 안 출생연도 폭(왼쪽 12 · 오른쪽 12)
-HERO_SEAL = (368, 102, 150)          # 1위 칸 안 도장 자리(칸 왼쪽 위에서 x · y · 지름) — 캐릭터와 띠 이름 사이
+HERO_SEAL = (98, 86, 134)           # 1위 칸 안 도장 자리(칸 왼쪽 위에서 x · y · 지름) — 띠 이름 왼쪽
+# 칸 안 글자 자리(왼쪽 x · 폭) — 테스트가 같은 값으로 넘침을 본다
+HERO_NM = (196, 520)                 # 1위 띠 이름(오른쪽은 점수·한 줄)
+HERO_R = BW - HERO_NM[0] - HERO_NM[1] - 24     # 1위 점수·한 줄 폭(오른쪽 24 띄움)
+HERO_YR = (30, BW - 60)
+MID_NM = (112, MID_W - 112 - 14)
+MID_YR = (18, MID_W - 36)
+SM_NM = (102, SM_W - 102 - 12)
+SM_YR = (14, SM_W - 28)
 
 # ── 밝은 판(12/18) ─────────────────────────────────────────
-ZODIAC = {"쥐": "01_rat", "소": "02_ox", "호랑이": "03_tiger", "토끼": "04_rabbit", "용": "05_dragon", "뱀": "06_snake",
-          "말": "07_horse", "양": "08_sheep", "원숭이": "09_monkey", "닭": "10_rooster", "개": "11_dog", "돼지": "12_pig"}
-ZODIAC_DIR = os.path.join(HERE, "motion", "assets", "zodiac")
 # 4~12위 작은 칸 색(바탕 · 테두리 · 순위 딱지) — 바깥 잘 되는 표처럼 칸마다 다른 고운 색
 PASTEL = (("#FFE3E3", "#F28B82"), ("#E3F2FF", "#7FB2F0"), ("#E5F7E1", "#7CCB72"), ("#FFF1D6", "#F0A93A"),
           ("#F1E6FF", "#B892F0"), ("#FFE6F2", "#F08DB8"), ("#E0F7F5", "#4DBFB3"), ("#FFF5CC", "#E2B92E"),
           ("#EAEAFF", "#9DA3F0"))
 NAVY, RED, INK = "#1B2A6B", "#E0301E", "#2B2B2B"
 LINE2 = "내 띠는 몇 등?"
-
-
-def char_src(animal: str) -> str | None:
-    """HyperFrames 프로젝트(motion/) 안 경로 — 그림이 없으면 None(그 칸은 캐릭터 없이)."""
-    f = ZODIAC.get(str(animal or ""))
-    if not f or not os.path.exists(os.path.join(ZODIAC_DIR, f + ".webp")):
-        return None
-    return f"assets/zodiac/{f}.webp"
 
 
 def hook_title(sc: dict) -> str:
@@ -111,39 +111,56 @@ def card_head_html(gid: str, sc: dict) -> str:
             f'<div class="l2" style="font-size:{f2}px"><span class="hl">{esc(LINE2)}</span></div></div>')
 
 
+def year_lines(years: list[int]) -> tuple[str, str]:
+    """작은 칸 출생연도 두 줄 — 앞 두 해(옆에 점수) / 나머지('45·57' / '69·81·93년생'). 한 줄이면 글자가 너무 작다."""
+    ys = [f"{v % 100:02d}" for v in years]
+    return "·".join(ys[:2]), "·".join(ys[2:]) + "년생"
+
+
+def yem(s: str) -> float:
+    """출생연도 글자 폭(em) — 폭이 같은 숫자(tabular-nums)는 em() 어림(0.56)보다 넓다(12/22 화면에서 잰 값 0.635)."""
+    return sum(0.635 if c.isdigit() else 0.34 if c in "· " else 1.0 for c in str(s)) or 1.0
+
+
+def fit_years(text: str, size: int, width: float, least: int) -> int:
+    return int(max(least, min(size, width / yem(text))))
+
+
 def card_cell_html(gid: str, k: int, r: dict) -> str:
-    """밝은 판 띠 순위표 칸 하나(칸 자리는 PODIUM) — 캐릭터 · 순위 딱지 · 띠 이름 · 점수 · 출생연도 · 한 줄."""
+    """밝은 판 띠 순위표 칸 하나(칸 자리는 PODIUM) — 순위 · 띠 이름 · 점수 · 큰 출생연도 · (1~3위) 한 줄. 그림은 안 넣는다(12/22)."""
     x, y, w, h, size = card_box(k)
     rank = int(r.get("rank", k + 1))
     name = f'{r.get("animal", "")}띠'
-    yrs = "·".join(f"{v % 100:02d}" for v in r.get("years", [])) + "년생"
+    years = list(r.get("years", []))
+    yrs = "·".join(f"{v % 100:02d}" for v in years) + "년생"
     sc_txt = f'{int(r.get("score", 0))}점'
     ln = str(r.get("line", ""))
-    src = char_src(r.get("animal", ""))
     style = f"left:{x}px;top:{y}px;width:{w}px;height:{h}px"
     if size == "sm":
         bgc, bd = PASTEL[(k - 3) % len(PASTEL)]
         style += f";background:{bgc};border-color:{bd}"
-    img = f'<img class="ch" src="{src}" alt="">' if src else ""
     if size == "hero":
-        lw = max(120, BW - 22 - 620)                         # 점수(…~610) 오른쪽 남은 폭
-        inner = (img + f'<div class="nm" style="font-size:{fit(name, 112, BW - 456 - 20, 60)}px">{esc(name)}</div>'
+        inner = (f'<div class="nm" style="font-size:{fit(name, 130, HERO_NM[1], 80)}px">{esc(name)}</div>'
                  f'<div class="sc">{esc(sc_txt)}</div>'
-                 + (f'<div class="ln" style="font-size:{fit(ln, 40, lw - 44, 22)}px">{esc(ln)}</div>' if ln else "")
-                 + f'<div class="yr" style="font-size:{fit(yrs, 44, BW - 300 - 24, 26)}px">{esc(yrs)}</div>')
+                 + (f'<div class="ln" style="font-size:{fit(ln, 38, HERO_R - 32, 18)}px">{esc(ln)}</div>' if ln else "")
+                 + f'<div class="yr" style="font-size:{fit_years(yrs, 86, HERO_YR[1], 40)}px">{esc(yrs)}</div>')
     elif size == "mid":
-        room = MID_W - 164 - 14
-        scw = int(em(sc_txt) * 40) + 10
-        inner = (img + f'<div class="rk">{rank}위</div>'
-                 f'<div class="nm" style="font-size:{fit(name, 58, room, 34)}px">{esc(name)}</div>'
+        scw = int(em(sc_txt) * 38) + 10
+        inner = (f'<div class="rk">{rank}위</div>'
+                 f'<div class="nm" style="font-size:{fit(name, 74, MID_NM[1], 48)}px">{esc(name)}</div>'
                  f'<div class="row"><span class="sc">{esc(sc_txt)}</span>'
-                 + (f'<span class="ln" style="font-size:{fit(ln, 26, room - scw - 24, 16)}px">{esc(ln)}</span>' if ln else "")
-                 + f'</div><div class="yr" style="font-size:{fit(yrs, 28, room, 18)}px">{esc(yrs)}</div>')
+                 + (f'<span class="ln" style="font-size:{fit(ln, 28, MID_NM[1] - scw - 24, 16)}px">{esc(ln)}</span>' if ln else "")
+                 + f'</div><div class="yr" style="font-size:{fit_years(yrs, 48, MID_YR[1], 28)}px">{esc(yrs)}</div>')
     else:
-        inner = (img + f'<div class="rk" style="background:{PASTEL[(k - 3) % len(PASTEL)][1]}">{rank}위</div>'
-                 f'<div class="nm" style="font-size:{fit(name, 50, SM_W - 128 - 10, 28)}px">{esc(name)}</div>'
+        y1, y2 = year_lines(years)
+        scw = int(em(sc_txt) * 34) + 12
+        f1 = fit_years(y1, 46, SM_YR[1] - scw, 30)
+        f2 = fit_years(y2, 46, SM_YR[1], 30)
+        inner = (f'<div class="rk" style="background:{PASTEL[(k - 3) % len(PASTEL)][1]}">{rank}위</div>'
+                 f'<div class="nm" style="font-size:{fit(name, 58, SM_NM[1], 36)}px">{esc(name)}</div>'
                  f'<div class="sc">{esc(sc_txt)}</div>'
-                 f'<div class="yr" style="font-size:{fit(yrs, 26, SM_TEXT_W, 18)}px">{esc(yrs)}</div>')
+                 f'<div class="yr y1" style="font-size:{min(f1, f2)}px">{esc(y1)}</div>'
+                 f'<div class="yr y2" style="font-size:{min(f1, f2)}px">{esc(y2)}</div>')
     cls = f"bc {size}" + rank_cls(rank)
     return (f'<div class="{cls}" id="{gid}-c{k}" style="{style}">' + inner
             + cell_inner(f"{gid}-c{k}", rank) + '</div>')
@@ -173,7 +190,6 @@ html,body,.scene{background:transparent !important;}
 .bhead .l2{color:{RED};white-space:nowrap;margin-top:6px;text-shadow:{OUTW};}
 .bhead .hl{background:linear-gradient(transparent 60%,#FFE14D 60%);padding:0 10px;}
 .bc{position:absolute;font-weight:800;will-change:transform;border-radius:30px;border:5px solid #E6E6E6;background:#FFFFFF;}
-.bc .ch{position:absolute;pointer-events:none;}
 .bc .nm{position:absolute;white-space:nowrap;line-height:1;letter-spacing:-2px;color:{NAVY};}
 .bc .sc{position:absolute;white-space:nowrap;line-height:1;color:{RED};}
 .bc .yr{position:absolute;white-space:nowrap;line-height:1;color:#333333;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
@@ -181,27 +197,26 @@ html,body,.scene{background:transparent !important;}
 .bc .rk{position:absolute;white-space:nowrap;line-height:1.15;color:#FFFFFF;border-radius:14px;padding:2px 14px;}
 .bc.hero{border:0;border-radius:40px;background:linear-gradient(135deg,#FFE27A 0%,#FFC21A 55%,#F2A900 100%);
   box-shadow:0 12px 0 #C98A00,0 22px 36px rgba(201,138,0,.32);}
-.bc.hero .ch{left:-6px;top:-34px;height:300px;}
-.bc.hero .nm{left:456px;top:18px;color:#7A1B10;text-shadow:{OUTS};}
-.bc.hero .sc{left:462px;top:150px;font-size:64px;text-shadow:{OUTS};}
-.bc.hero .ln{position:absolute;right:22px;top:160px;padding:6px 22px;}
-.bc.hero .yr{left:300px;top:214px;color:#3B2500;}
+.bc.hero .nm{left:{HNX}px;top:18px;color:#7A1B10;text-shadow:{OUTS};}
+.bc.hero .sc{right:24px;top:22px;font-size:76px;text-shadow:{OUTS};}
+.bc.hero .ln{position:absolute;right:24px;top:108px;padding:5px 16px;}
+.bc.hero .yr{left:{HYX}px;right:{HYX}px;bottom:14px;text-align:center;color:#3B2500;text-shadow:{OUTS};}
 .bc.mid{background:linear-gradient(180deg,#FFFFFF,#EEF2F7);border-color:#9AA6B8;}
 .bc.mid.r3{background:linear-gradient(180deg,#FFFFFF,#FBEEDF);border-color:#D08A4E;}
-.bc.mid .ch{left:-8px;top:-26px;height:200px;}
-.bc.mid .rk{left:164px;top:12px;font-size:34px;background:#6B7A90;}
+.bc.mid .rk{left:12px;top:16px;font-size:40px;padding:4px 14px;background:#6B7A90;}
 .bc.mid.r3 .rk{background:#B5651D;}
-.bc.mid .nm{left:164px;top:56px;}
-.bc.mid .row{position:absolute;left:166px;top:120px;display:flex;align-items:center;gap:10px;white-space:nowrap;}
-.bc.mid .row .sc{position:static;font-size:40px;}
-.bc.mid .row .ln{padding:3px 12px;}
-.bc.mid .yr{left:164px;top:166px;}
+.bc.mid .nm{left:{MNX}px;top:10px;}
+.bc.mid .row{position:absolute;left:{MNX}px;top:88px;display:flex;align-items:center;gap:10px;white-space:nowrap;}
+.bc.mid .row .sc{position:static;font-size:38px;}
+.bc.mid .row .ln{padding:2px 12px;}
+.bc.mid .yr{left:{MYX}px;right:{MYX}px;bottom:10px;text-align:center;color:#1E1E1E;}
 .bc.sm{border-radius:26px;}
-.bc.sm .ch{left:-2px;top:8px;height:136px;}
-.bc.sm .rk{right:10px;top:10px;font-size:26px;padding:1px 10px;border-radius:12px;}
-.bc.sm .nm{left:128px;top:44px;}
-.bc.sm .sc{left:130px;top:100px;font-size:36px;}
-.bc.sm .yr{left:12px;top:144px;}
+.bc.sm .rk{left:8px;top:13px;font-size:31px;padding:2px 9px;border-radius:12px;}
+.bc.sm .nm{left:{SNX}px;top:10px;}
+.bc.sm .sc{right:12px;top:78px;font-size:34px;}
+.bc.sm .yr{left:{SYX}px;color:#1E1E1E;}
+.bc.sm .y1{top:74px;}
+.bc.sm .y2{top:120px;}
 .bfoot{position:absolute;left:0;right:0;top:1468px;text-align:center;font-weight:700;font-size:30px;color:#7A6A40;}
 /* 내 것 찾기 표(grid) · 나이 표 · 출생연도 표 — 같은 자리 · 밝은 색 */
 .gtitle .l1,.atitle .l1{color:{NAVY} !important;text-shadow:{OUTW} !important;}
@@ -224,7 +239,8 @@ html,body,.scene{background:transparent !important;}
 #outro.banner .o1{color:#FFFFFF !important;}
 #outro.banner .o2{color:#FFE14D !important;}
 """)
-for _k, _v in {"NAVY": NAVY, "RED": RED, "BX0": BX0, "BW": BW, "OUTW": _out("#FFFFFF", 7), "OUTS": _out("#FFFFFF", 5)}.items():
+for _k, _v in {"NAVY": NAVY, "RED": RED, "BX0": BX0, "BW": BW, "OUTW": _out("#FFFFFF", 7), "OUTS": _out("#FFFFFF", 5),
+               "HNX": HERO_NM[0], "HYX": HERO_YR[0], "MNX": MID_NM[0], "MYX": MID_YR[0], "SNX": SM_NM[0], "SYX": SM_YR[0]}.items():
     CSS_BRIGHT = CSS_BRIGHT.replace("{" + _k + "}", str(_v))
 
 
@@ -292,7 +308,7 @@ def em(s: str) -> float:
     return sum(0.32 if c in " ·.," else 0.56 if c.isdigit() else 0.6 if c.isascii() else 1.0 for c in str(s)) or 1.0
 
 
-def fit(text: str, size: int, width: float = SM_TEXT_W, least: int = 20) -> int:
+def fit(text: str, size: int, width: float, least: int = 20) -> int:
     """width 안에 들어가는 가장 큰 글자 크기(size 이하 · least 이상)."""
     return int(max(least, min(size, width / em(text))))
 

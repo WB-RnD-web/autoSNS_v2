@@ -156,12 +156,12 @@ with tempfile.TemporaryDirectory() as td:
     _src = open(os.path.join(ROOT, "tools", "pulse_api.py"), encoding="utf-8").read()
     _wf = open(os.path.join(ROOT, ".github", "workflows", "pulse-api.yml"), encoding="utf-8").read()
     ck("★12/17 기본 모델은 Sonnet(코드·워크플로 둘 다) · 대신 묻기는 Opus · 시도마다 쓴 모델을 남긴다",
-       'os.environ.get("PULSE_MODEL", "claude-sonnet-5-5")' in _src and "vars.PULSE_MODEL || 'claude-sonnet-5-5'" in _wf
-       and 'os.environ.get("PULSE_FALLBACK_MODEL", "claude-opus-5-5")' in _src
+       'os.environ.get("PULSE_MODEL", "claude-sonnet-5-6")' in _src and "vars.PULSE_MODEL || 'claude-sonnet-5-6'" in _wf
+       and 'os.environ.get("PULSE_FALLBACK_MODEL", "claude-opus-5-6")' in _src
        and _j["models"] == [PA.MODEL] * 3 and _j["fallback_used"] is False
        and all(c["model"] == PA.MODEL for c in fc.calls), str(_j.get("models")))
     _keep = (PA.MODEL, PA.FALLBACK)
-    PA.MODEL, PA.FALLBACK = "claude-sonnet-5-5", "claude-opus-5-5"
+    PA.MODEL, PA.FALLBACK = "claude-sonnet-5-6", "claude-opus-5-6"
     fc = FakeClient(['{"fill": {"summary": "좋음", "pr": null}, "pr_edits": null}'] * 3)
     seen.clear()
     PA.write("2026-10-31", out_root, radar, client=fc, checker=lambda d: [] if len(fc.calls) == 3 else ["한 번 더"], root=td)
@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory() as td:
     _real_ask = PA.ask
 
     def _ask(client, system, messages, model=None):
-        if (model or PA.MODEL) == "claude-sonnet-5-5":
+        if (model or PA.MODEL) == "claude-sonnet-5-6":
             client.calls.append({"model": model})
             raise RuntimeError("출력이 max_tokens 에서 잘렸다")
         return _real_ask(client, system, messages, model)
@@ -190,16 +190,16 @@ with tempfile.TemporaryDirectory() as td:
     fc = FakeClient(['{"fill": {"summary": "좋음", "pr": null}, "pr_edits": null}'])
     info = PA.write("2026-10-31", out_root, radar, client=fc, checker=checker, root=td)
     ck("Sonnet 이 답을 못 내면(max_tokens·거절) 남은 Sonnet 시도는 건너뛰고 바로 Opus 로 · 통과하면 ok",
-       info["ok"] and info["tries"] == 2 and [c["model"] for c in fc.calls] == ["claude-sonnet-5-5", "claude-opus-5-5"]
+       info["ok"] and info["tries"] == 2 and [c["model"] for c in fc.calls] == ["claude-sonnet-5-6", "claude-opus-5-6"]
        and "max_tokens" in info["history"][0][0] and info["fallback_used"], str(info))
     fc = FakeClient([])
     _boom = None
     try:
-        PA.MODEL, PA.FALLBACK = "claude-sonnet-5-5", "claude-sonnet-5-5"
+        PA.MODEL, PA.FALLBACK = "claude-sonnet-5-6", "claude-sonnet-5-6"
         PA.write("2026-10-31", out_root, radar, client=fc, checker=checker, root=td)
     except RuntimeError as e:
         _boom = str(e)
-    PA.MODEL, PA.FALLBACK = "claude-sonnet-5-5", "claude-opus-5-5"
+    PA.MODEL, PA.FALLBACK = "claude-sonnet-5-6", "claude-opus-5-6"
     PA.ask = _real_ask
     ck("대신 묻기가 없으면(같은 모델) 답을 못 낼 때 예전처럼 실패한다", _boom and "max_tokens" in _boom, _boom)
     _m, PA.MODEL = PA.MODEL, PA.FALLBACK
