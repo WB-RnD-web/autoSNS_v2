@@ -86,14 +86,18 @@ def _row(ch: str, id_: str, name: str, limit: str, last: dt.date | None = None, 
 # ── 왕별이 ──────────────────────────────────────────────
 def wangbyul(today: dt.date) -> list[dict]:
     th, ag, nm, pu = _mod("theme_card"), _mod("age_card"), _mod("name_card"), _mod("pulli_card")
+    nn = _mod("noon_card")
+    noon_on = nn.is_on(today)
     gh, nc, ns, lf, wf = _mod("gunghap_card"), _mod("newyear_card"), _mod("newyear_series"), _mod("longform_2027"), _mod("weekly_fortune")
     ch = "왕별이"
     out = [
         _row(ch, "wb_daily", "06:13 매일 운세(routine/fortune → run_pipeline · 월 = 이번 주 운세)", "open",
              refill="없음 — 매일 루틴이 그날 대본을 쓴다",
              note="신년운세 시리즈 날(화·토 · 12/8~ 화·금·토)은 그 편이 자리를 쓴다(newyear_series)"),
-        _row(ch, "wb_theme", f"12:00 띠 테마 표(격일 · 테마 {len(th.THEMES)}개 순환) + 쉬는 날 출생연도 나이 표(테마 {len(ag.THEMES)}개)",
-             "open", refill="없음 — 날짜 순환(theme_card · age_card)"),
+        _row(ch, "wb_theme", (f"12:00 출생연도 두 번째 표(격일 · noon_card) + 쉬는 날 출생연도 나이 표(테마 {len(ag.THEMES)}개)" if noon_on else
+                                f"12:00 띠 테마 표(격일 · 테마 {len(th.THEMES)}개 순환) + 쉬는 날 출생연도 나이 표(테마 {len(ag.THEMES)}개)"),
+             "open", refill="없음 — 코드가 짜고 flow_learn 이 고른다 · 나이 표는 날짜 순환" if noon_on else "없음 — 날짜 순환(theme_card · age_card)",
+             note="약하면 스스로 하루 걸러 띠 순위 표로 돌아간다" if noon_on else f"{nn.FROM:%m/%d}부터 띠 테마 자리에 출생연도 두 번째 표(noon_card)" if nn.FROM else ""),
         _row(ch, "wb_name", f"'내 것 찾기' 표(name_card · 하루 한 칸 {len(nm.ROTATION)}일 순환)", "open",
              refill="없음 — 날짜 순환"),
     ]

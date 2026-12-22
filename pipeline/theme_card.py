@@ -25,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fortune_card import ANIMALS, WEEKDAY, _h, years_of  # noqa: E402
 import age_card  # noqa: E402
+import noon_card  # noqa: E402
 import birth_basis  # noqa: E402
 
 TOPIC = "fortune_theme"
@@ -125,6 +126,13 @@ BANNED = ("치료", "완치", "처방", "복용", "수술", "진단", "약 ", "�
 AGE_FROM: dt.date | None = dt.date(2026, 10, 11)
 
 
+# ★2026-12-31부터 띠 순위 날에도 출생연도 표(noon_card — '나는 무슨 복일까' · '돈복이 많을까 자식복이 많을까' 같은 새 물음)가 이 자리에 나간다.
+#   12/22 사용자 "12시 칸 PR 만들어줘" — 띠 순위는 첫 48시간 1,600회 안팎, 출생연도 표는 4만 회대. 하루 편수는 그대로.
+#   성적이 약해지면 flow_learn.choose_noon 이 스스로 하루 걸러 띠 순위로 돌린다. 끄기 = noon_card.FROM 을 None 으로.
+def is_noon_day(d: dt.date) -> bool:
+    return is_post_day(d) and noon_card.is_on(d)
+
+
 def is_age_day(d: dt.date) -> bool:
     return AGE_FROM is not None and d >= AGE_FROM and not is_post_day(d)
 
@@ -201,8 +209,16 @@ def description(d: dt.date, th: dict) -> str:
 
 
 def storyboard(d: dt.date) -> dict:
+    """그날 낮 12시 편 — 나이 표 날 · 출생연도 두 번째 편 날(12/31~) · 띠 순위 날. 실제로 낼 출생연도 편은 make 가 성적을 보고 고른다."""
     if is_age_day(d):
         return age_card.storyboard(d, TOPIC)
+    if is_noon_day(d):
+        return noon_card.storyboard(d, TOPIC)
+    return rank_storyboard(d)
+
+
+def rank_storyboard(d: dt.date) -> dict:
+    """띠 순위 표(이 파일이 원래 만들던 것)."""
     th = theme_for(d)
     pill = f"{d.month}월 {d.day}일 {WEEKDAY[d.weekday()]}요일 · 특집"
     narr = f"{yt_phrase(d, th)}입니다. 내 띠는 몇 위인지 확인하고, 댓글로 남겨 주세요."
@@ -226,6 +242,8 @@ def is_theme(sb: dict) -> bool:
 def meta(sb: dict) -> dict:
     if age_card.is_age(sb):
         return age_card.meta(sb)
+    if noon_card.is_noon(sb):
+        return noon_card.meta(sb)
     d = dt.date.fromisoformat(str(sb.get("date"))[:10])
     th = next((x for x in THEMES if x["id"] == sb.get("theme")), None) or theme_for(d)
     return {"title": title(d, th)[:95], "description": description(d, th)}
@@ -250,7 +268,13 @@ def main(argv=None) -> int:
     if a.cmd == "make" and not (a.force or is_post_day(d) or is_age_day(d)):
         print(f"{d}: 띠 테마 표 쉬는 날(이틀에 한 번, {ALT_FROM} 부터 짝수 번째 날) — 건너뜀")
         return 0
-    sb = storyboard(d)
+    if is_noon_day(d):
+        import flow_learn
+        eid, why = flow_learn.choose_noon(d)
+        print(f"  고르기: {eid or '띠 순위 표'} — {why}")
+        sb = noon_card.storyboard(d, TOPIC, eid, why) if eid else rank_storyboard(d)
+    else:
+        sb = storyboard(d)
     if a.cmd == "show":
         print(json.dumps(sb, ensure_ascii=False, indent=1))
         return 0
