@@ -1,0 +1,316 @@
+{
+ "date": "2026-12-13",
+ "hot": [
+  {
+   "topic": "쌍둥이자리 유성우가 12/14 밤 11시(KST)에 가장 많이 떨어진다 — 시간당 약 150개 예측, 달빛 방해도 적다",
+   "market": "kr",
+   "where": "기사(천문연·과학관 관측 행사 보도)",
+   "evidence": [
+    {
+     "title": "[포토뉴스] 밤하늘에 흐르는 별의 눈물… 쌍둥이자리 유성우 14일 극대",
+     "url": "https://www.mediapen.com/news/view/1143298",
+     "date": "2026-12-09"
+    },
+    {
+     "title": "[제주교통복지신문] 쌍둥이자리 유성우 14일 밤 극대…ZHR 약 150개",
+     "url": "https://www.jejutwn.com/news/article.html?no=465035",
+     "date": "2026-11-29"
+    },
+    {
+     "title": "국립광주과학관, 쌍둥이자리 유성우 특별 관측행사…14일 150명 모집",
+     "url": "https://www.newspim.com/news/view/20261202000602",
+     "date": "2026-12-02"
+    }
+   ],
+   "why_now": "극대가 내일(12/14) 밤이고, 여러 과학관이 관측 행사를 열어서 보도가 몰리는 중이다",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "별똥별을 열어 본다 — 소행성 부스러기가 100km 높이에서 타 없어지는 20초 단면"
+  },
+  {
+   "topic": "2026 동지는 12/22(화) 05:50, 음력 11/14라 '중동지'(팥죽·팥떡 중 하나)",
+   "market": "kr",
+   "where": "기사(생활 꿀팁)·지역 팥죽 나눔 행사 보도",
+   "evidence": [
+    {
+     "title": "[위키꿀팁] 2026년 동지 날짜와 애동지·중동지·노동지, '팥죽' 먹는 날",
+     "url": "https://www.wikitree.co.kr/articles/1181194",
+     "date": "2026-12-08"
+    },
+    {
+     "title": "[위키꿀팁] 2026 동지 12월 22일, '팥죽'을 얕은 용기에 식혀 냉장하세요",
+     "url": "https://www.wikitree.co.kr/articles/1178730",
+     "date": ""
+    },
+    {
+     "title": "화성문화원, 동지 맞아 지역주민과 함께하는 팥죽 나눔 행사 개최",
+     "url": "https://www.hsj.co.kr/news/articleView.html?idxno=58114",
+     "date": "2026-12-12"
+    }
+   ],
+   "why_now": "동지가 9일 남아서 날짜·풍습 기사와 지역 행사가 지금 나오고 있다. 해마다 돌아오는 절기라 상시성도 있다",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "동짓날 띠별 한마디 표 — '올해는 중동지, 팥죽이든 팥떡이든 하나면 됩니다'를 머리말로"
+  },
+  {
+   "topic": "2027 정미년 = 붉은 양의 해, 삼재는 돼지·토끼·양띠(날삼재 마지막 해), 입춘·설 기준 띠 헷갈림",
+   "market": "kr",
+   "where": "커뮤니티(당근 카페)·운세 앱·보도자료·블로그",
+   "evidence": [
+    {
+     "title": "2027년은 무슨 띠? 붉은 양띠 해, 삼재 띠·연초생 띠 기준까지 정리",
+     "url": "https://cafe.daangn.com/busan-oneul-ui/posts/2027%EB%85%84%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0-%EB%B6%89%EC%9D%80-%EC%96%91%EB%9D%A0-%ED%95%B4-%EC%82%BC%EC%9E%AC-%EB%9D%A0%EC%97%B0%EC%B4%88%EC%83%9D-%EB%9D%A0-%EA%B8%B0%EC%A4%80%EA%B9%8C%EC%A7%80-%EC%A0%95%EB%A6%AC-dlknqKBP",
+     "date": "2026-12-10"
+    },
+    {
+     "title": "프리사주, 2027 신년운세·토정비결·새해운세 서비스 시작 - 뉴스와이어",
+     "url": "https://www.newswire.co.kr/newsRead.php?no=1049305",
+     "date": "2026-12-12"
+    },
+    {
+     "title": "2027년 띠별 운세 총정리, 정미년 내 띠의 재물운·연애운·직업운은?",
+     "url": "https://bokhalmae.kr/blog/2027-zodiac-fortune-guide.html",
+     "date": ""
+    }
+   ],
+   "why_now": "연말 신년운세 철이라 해마다 이맘때 뜬다(상시 계절 주제). 이번 주에도 새 신년운세 서비스가 나왔다",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'1월·2월 초 생일이면 무슨 띠?' 입춘 기준 출생연도 표 — 헷갈림을 풀어 주는 어르신 말투 안내"
+  },
+  {
+   "topic": "마리아나 해구 약 6,000m 깊이에서 '있을 수 없는' 폭발성 분화 흔적(화쇄류)을 찾았다",
+   "market": "us",
+   "where": "과학 기사(ScienceDaily·Live Science·Yahoo)",
+   "evidence": [
+    {
+     "title": "Robot submarine makes a record-breaking volcanic discovery in Earth's deepest ocean trench",
+     "url": "https://www.sciencedaily.com/releases/2026/12/261208005148.htm",
+     "date": "2026-12-08"
+    },
+    {
+     "title": "Scientists find deepest explosive volcanic flow 20,000 feet down in the Mariana Trench",
+     "url": "https://www.yahoo.com/news/science/articles/scientists-deepest-explosive-volcanic-flow-230500338.html",
+     "date": "2026-11-28"
+    },
+    {
+     "title": "Impossible volcanic eruption spotted in deepest part of the ocean, perplexing scientists",
+     "url": "https://www.livescience.com/planet-earth/impossible-volcanic-eruption-spotted-in-deepest-part-of-the-ocean-perplexing-scientists",
+     "date": ""
+    }
+   ],
+   "why_now": "11월 말 첫 보도 뒤 12/8 ScienceDaily 보도가 다시 퍼지면서 2주째 과학 뉴스에 오르고 있다",
+   "fit": [
+    "insta_sci",
+    "nt_story"
+   ],
+   "idea": "수압 약 592기압인데 어떻게 '펑' 터졌나 — 해구 단면을 열어 보는 미스터리"
+  },
+  {
+   "topic": "목성으로 가던 NASA 유로파 클리퍼가 12/3 지구 약 2,000마일 옆을 스치며 가속(중력 도움)",
+   "market": "us",
+   "where": "NASA·과학 기사",
+   "evidence": [
+    {
+     "title": "Europa Clipper Earth Flyby",
+     "url": "https://science.nasa.gov/mission/europa-clipper/earth-flyby/",
+     "date": "2026-12-03"
+    },
+    {
+     "title": "NASA's Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth",
+     "url": "https://www.sciencedaily.com/releases/2026/12/261209235641.htm",
+     "date": "2026-12-10"
+    }
+   ],
+   "why_now": "12/3 지구 스윙바이 뒤 탐사선이 찍은 지구 사진이 12/10 무렵 공개됐다",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "목성 가는 탐사선이 왜 거꾸로 지구에 들렀나 — 행성을 새총 삼는 원리 단면"
+  },
+  {
+   "topic": "짖고 다람쥐 쫓는 개가 더 오래 사는 경향 — Dog Aging Project 대규모 연구",
+   "market": "us",
+   "where": "과학 기사(Yahoo·ScienceAlert 계열)",
+   "evidence": [
+    {
+     "title": "2 Annoying Dog Habits Are Linked to Longer Lives, Major Study Finds",
+     "url": "https://www.yahoo.com/news/science/articles/2-annoying-dog-habits-linked-020000687.html",
+     "date": "2026-12-12"
+    }
+   ],
+   "why_now": "어제 나온 연구 보도이고, 반려견 이야기라 퍼지기 쉽다",
+   "fit": [
+    "insta_danger"
+   ],
+   "idea": "'시끄럽게 짖는 개, 위험 신호?' → 오히려 오래 사는 쪽과 관련 있었다는 귀여운 반전 (상관관계라고 꼭 밝히기)"
+  },
+  {
+   "topic": "동물원 고릴라 자매가 '살아 있는 사다리'를 만들어 전기 울타리 너머 나뭇가지를 땄다",
+   "market": "us",
+   "where": "과학 기사(SciTechDaily·학술지 Primates)·유튜브 CCTV 영상",
+   "evidence": [
+    {
+     "title": "Security Footage Catches Two Zoo Gorillas Forming a \"Living Ladder\" To Outsmart an Electric Fence",
+     "url": "https://scitechdaily.com/security-footage-catches-two-zoo-gorillas-forming-a-living-ladder-to-outsmart-an-electric-fence/",
+     "date": "2026-11-25"
+    }
+   ],
+   "why_now": "18일 전 논문 보도 뒤 CCTV 영상이 같이 돌고 있다. 아주 새로운 건 아니지만 30일 안이다",
+   "fit": [
+    "insta_danger"
+   ],
+   "idea": "'전기 울타리를 뚫은 고릴라' → 알고 보니 언니 등을 밟고 올라간 4.5m 협동 간식 작전"
+  },
+  {
+   "topic": "2026 유행어·밈 연말 결산('야르', '밤티↔장원영' 등) — 10~20대 커뮤니티 정리 글",
+   "market": "kr",
+   "where": "커뮤니티(링커리어)·쇼츠·릴스·틱톡",
+   "evidence": [
+    {
+     "title": "머릿속에 막 떠오르는 올해 유행어 총정리 - 링커리어 커뮤니티",
+     "url": "https://community.linkareer.com/jayuu/6826831",
+     "date": "2026-12-08"
+    }
+   ],
+   "why_now": "12월 연말 결산 철이라 '올해 정리' 꼴이 해마다 이맘때 뜬다(계절 주제)",
+   "fit": [
+    "insta_worker"
+   ],
+   "idea": "'심해 직장인 블롭피시의 2026 결산' — 유행어는 그대로 따라 하지 말고 연말 회고 말투만 빌리기"
+  }
+ ],
+ "candidates": [
+  {
+   "line": "insta_sci",
+   "title_idea": "별똥별은 사실 '소행성 부스러기'가 타는 거다 — 12/14 밤 11시",
+   "facts": [
+    {
+     "fact": "국제유성기구(IMO)는 쌍둥이자리 유성우 극대를 12월 14일 14시(UTC), 한국 시간 오후 11시로 보고 ZHR을 150으로 예측했다.",
+     "source_url": "https://www.jejutwn.com/news/article.html?no=465035"
+    },
+    {
+     "fact": "쌍둥이자리 유성우는 소행성 3200 파에톤이 남긴 잔해를 지구가 지나가면서 생긴다.",
+     "source_url": "https://www.jejutwn.com/news/article.html?no=465035"
+    },
+    {
+     "fact": "유성체가 대기에 들어오면 앞쪽 공기가 급하게 눌리며 뜨거워지고, 작은 유성체는 대부분 지상 약 100km 안팎 상층 대기에서 사라진다.",
+     "source_url": "https://www.mediapen.com/news/view/1143298"
+    },
+    {
+     "fact": "한국천문연구원은 관측하기 가장 좋은 때를 14일 밤부터 15일 새벽으로 안내했다.",
+     "source_url": "https://www.jejutwn.com/news/article.html?no=465035"
+    }
+   ],
+   "careful": "ZHR 150은 이상적인 조건에서의 수치라 실제로 보이는 수는 훨씬 적다 — '150개 보인다'고 단정하지 않기. 게시가 12/14 저녁을 넘기면 시의성이 사라진다"
+  },
+  {
+   "line": "nt_story",
+   "title_idea": "A Volcano Exploded Where It Shouldn't Be Possible — 20,000 Feet Down",
+   "facts": [
+    {
+     "fact": "마리아나 해구 가장 깊은 곳인 챌린저 해연 벽, 수심 약 6,000m(20,000피트)에서 폭발성 분화의 흔적이 나왔다.",
+     "source_url": "https://www.livescience.com/planet-earth/impossible-volcanic-eruption-spotted-in-deepest-part-of-the-ocean-perplexing-scientists"
+    },
+    {
+     "fact": "발견된 곳의 수압은 지구 대기압의 약 592배라서 보통은 폭발성 분화가 일어날 수 없다.",
+     "source_url": "https://www.yahoo.com/news/science/articles/scientists-deepest-explosive-volcanic-flow-230500338.html"
+    },
+    {
+     "fact": "무인 잠수정 Jason/Medea가 약 60마일에 걸친 세 곳에서 팬케이크처럼 납작한 암석층을 찍었고, 시료에서 화산 유리가 나왔다.",
+     "source_url": "https://www.yahoo.com/news/science/articles/scientists-deepest-explosive-volcanic-flow-230500338.html"
+    },
+    {
+     "fact": "분화 흔적은 확인됐지만 분화가 정확히 어디서 일어났는지는 아직 모른다.",
+     "source_url": "https://www.sciencedaily.com/releases/2026/12/261208005148.htm"
+    }
+   ],
+   "careful": "탐사 연도가 기사마다 다르다(2014 vs 2024 말) — 연도는 빼거나 하나로 확인한 뒤 쓰기. 원인은 아직 모른다고 밝히고 추측을 사실처럼 쓰지 않기"
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "전기 울타리를 뚫은 고릴라 자매의 진짜 이유",
+   "facts": [
+    {
+     "fact": "이스라엘 라마트간 사파리의 서부로랜드고릴라 이복 자매 아멜리아와 리샤가 '살아 있는 사다리'를 만들어, 전기 울타리로 막힌 나무의 가지를 땄다.",
+     "source_url": "https://scitechdaily.com/security-footage-catches-two-zoo-gorillas-forming-a-living-ladder-to-outsmart-an-electric-fence/"
+    },
+    {
+     "fact": "리샤가 바위 위에 네 발로 버티고 서면 아멜리아가 그 등에 올라 약 4.5m(15피트) 높이의 가지를 꺾었다.",
+     "source_url": "https://scitechdaily.com/security-footage-catches-two-zoo-gorillas-forming-a-living-ladder-to-outsmart-an-electric-fence/"
+    },
+    {
+     "fact": "연구진은 2021·2024·2025년 세 번의 사례를 기록했는데, 둘은 매번 같은 역할을 맡았고 훈련받은 적은 없었다.",
+     "source_url": "https://scitechdaily.com/security-footage-catches-two-zoo-gorillas-forming-a-living-ladder-to-outsmart-an-electric-fence/"
+    }
+   ],
+   "careful": "이미 쓴 소재 gorilla-food-humming과 동물이 같다 — 간격을 두고 편성하기. '탈출'처럼 오해할 만한 표현은 쓰지 않기(가지만 땄다)"
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "자꾸 짖는 개, 위험 신호일까?",
+   "facts": [
+    {
+     "fact": "새 연구에서 잘 짖고 다람쥐를 쫓는 개가 더 오래 사는 경향이 나타났다.",
+     "source_url": "https://www.yahoo.com/news/science/articles/2-annoying-dog-habits-linked-020000687.html"
+    },
+    {
+     "fact": "이 연구는 미국 반려견 수만 마리를 10년 넘게 추적하는 Dog Aging Project 자료를 썼다.",
+     "source_url": "https://www.yahoo.com/news/science/articles/2-annoying-dog-habits-linked-020000687.html"
+    },
+    {
+     "fact": "연구진은 보호자 설문에서 800개가 넘는 변수를 살펴 수명과 관련 있어 보이는 변수 72개를 추렸다.",
+     "source_url": "https://www.yahoo.com/news/science/articles/2-annoying-dog-habits-linked-020000687.html"
+    }
+   ],
+   "careful": "상관관계일 뿐 인과가 아니다 — '짖으면 오래 산다'고 단정하지 않기. 반려견 건강 조언처럼 보이게 쓰지 않기"
+  },
+  {
+   "line": "insta_worker",
+   "title_idea": "심해 직장인 사택 공개: 돌덩이 하나에 245명이 산다",
+   "facts": [
+    {
+     "fact": "독일 브레멘대 MARUM 연구진이 중앙 태평양 심해 단괴 244개에서 미세 동물 4,139마리를 확인했다.",
+     "source_url": "https://www.famtimes.co.kr/news/articleView.html?idxno=705021"
+    },
+    {
+     "fact": "단괴 하나에서 나온 가장 많은 개체 수는 245마리였다.",
+     "source_url": "https://www.famtimes.co.kr/news/articleView.html?idxno=705021"
+    },
+    {
+     "fact": "단괴 안의 틈은 동물이 살기에 충분할 만큼 크고, 단괴에는 니켈·코발트·구리 같은 금속이 들어 있어 심해 채굴 대상으로 꼽힌다.",
+     "source_url": "https://www.famtimes.co.kr/news/articleView.html?idxno=705021"
+    }
+   ],
+   "careful": "단괴 크기는 기사에 없으니 제목·대사에 크기를 넣지 않기. 채굴 찬반은 다루지 않기"
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "올해 동지는 '중동지' — 12월 22일 띠별 동짓날 한마디",
+   "facts": [
+    {
+     "fact": "2026년 동지는 12월 22일 화요일 오전 5시 50분이고, 음력 11월 14일이라 중동지에 해당한다.",
+     "source_url": "https://www.wikitree.co.kr/articles/1181194"
+    },
+    {
+     "fact": "중동지에는 팥죽이나 팥떡 가운데 하나를 해 먹는 풍습이 전해져, 올해는 둘 중 하나만 골라도 된다.",
+     "source_url": "https://www.wikitree.co.kr/articles/1181194"
+    },
+    {
+     "fact": "애동지에 팥죽을 쑤지 않는 금기는 동지가 음력 11월 10일 안에 드는 해에만 해당해서 올해와는 상관없다.",
+     "source_url": "https://www.wikitree.co.kr/articles/1181194"
+    },
+    {
+     "fact": "동국세시기에는 붉은 팥을 무서워하는 역질 귀신을 동짓날 팥죽으로 물리친다는 이야기가 실려 있다.",
+     "source_url": "https://www.wikitree.co.kr/articles/1181194"
+    }
+   ],
+   "careful": "팥죽 효능 같은 건강 단정은 넣지 않기. 띠별 풀이는 명리 근거(동짓달 자월) 안에서만, 겁주는 말투 금지"
+  }
+ ],
+ "note": "한국 쪽은 유성우(12/14)·동지(12/22)·정미년 신년운세처럼 날짜가 정해진 계절 소재가 가장 확실했고, 영어 쪽은 마리아나 심해 분화·유로파 클리퍼·고릴라 사다리 같은 과학 뉴스가 30일 안에 몰려 있었다. 'what if'와 바이럴 실화는 검색에서 뚜렷한 최근 흐름이 잡히지 않았고, 아기 원숭이 '펀치' 사망(12/11)은 추모 분위기라 소재에서 일부러 뺐다. 검색 예산이 바닥나 teardown 후보는 0개다."
+}

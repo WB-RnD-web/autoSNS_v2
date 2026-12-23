@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-13",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "ok": true,
+ "tries": 2,
+ "tokens": {
+  "input": 7370,
+  "cache_write": 57669,
+  "cache_read": 1090477,
+  "output": 22844,
+  "web_search": 20,
+  "web_fetch": 4
+ },
+ "usd": 1.193,
+ "errors": [],
+ "history": [
+  [
+   "출력을 읽을 수 없다: Expecting ',' delimiter: line 49 column 151 (char 6185)"
+  ],
+  []
+ ]
+}

@@ -1,0 +1,262 @@
+{
+ "date": "2026-12-03",
+ "hot": [
+  {
+   "topic": "쌍둥이자리 유성우가 12월 14일 오후 11시(KST)에 가장 많이 떨어진다 — 달빛이 없어 보기 좋은 해",
+   "market": "kr",
+   "where": "기사(언론사 여러 곳에 같은 날 실린 천문 일정 기사)·별 관측 앱 뉴스",
+   "evidence": [
+    {
+     "title": "[비건뉴스] 쌍둥이자리 유성우 12월 14일 오후 11시 극대",
+     "url": "https://www.vegannews.co.kr/news/article.html?no=413385",
+     "date": "2026-11-29"
+    },
+    {
+     "title": "[제주교통복지신문] 쌍둥이자리 유성우 14일 밤 극대…ZHR 약 150개",
+     "url": "https://www.jejutwn.com/news/article.html?no=465035",
+     "date": "2026-11-30"
+    },
+    {
+     "title": "2026년 12월 7일 무렵 고물자리-돛자리 유성우 관측하기 (Star Walk)",
+     "url": "https://starwalk.space/ko/news/puppid-velids-meteor-shower",
+     "date": "2026-12-02"
+    }
+   ],
+   "why_now": "11일 뒤(12/14 밤~15일 새벽) 올해 마지막 큰 유성우다. 극대가 한밤중이고 달빛도 없어 기사가 몰리기 시작했다. 날짜가 정해진 행사라 그 전 일주일이 가장 잘 먹힌다.",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "별똥별의 정체는 소행성 3200 페톤이 흘린 부스러기다 — 하늘을 단면으로 열어 '부스러기 길을 지구가 지나가는 장면'을 보여 주는 20~30초"
+  },
+  {
+   "topic": "2026 동지는 12월 22일(화) 새벽 5시 50분, 음력 11월 14일이라 '중동지' — 팥죽 먹는 해",
+   "market": "kr",
+   "where": "생활 기사·생활정보 블로그(동지 날짜·팥죽 풍습 검색이 늘어나는 철)",
+   "evidence": [
+    {
+     "title": "[위키꿀팁] 2026 동지 12월 22일, '팥죽'을 얕은 용기에 식혀 냉장하세요",
+     "url": "https://www.wikitree.co.kr/articles/1178730",
+     "date": "2026-11-30"
+    },
+    {
+     "title": "2026 동지는 언제? 12월 22일 동지 팥죽 먹는 이유와 애동지·중동지 차이",
+     "url": "https://www.wegive.co.kr/wezine/detail/2357",
+     "date": "2026-12-02"
+    }
+   ],
+   "why_now": "동지가 3주도 안 남아 날짜·애동지 여부·팥죽 검색이 늘어나는 철이다(해마다 돌아오는 절기형 관심이지 새로 생긴 유행은 아니다). 55세 이상 시청자가 몸에 익힌 세시풍속이다.",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'동짓날 띠별로 챙길 것' 12띠 표(중동지 풀이 + 팥죽 한 그릇 덕담) — 12/22 아침 공개용"
+  },
+  {
+   "topic": "2027 정미년(붉은 양의 해) 풀이 글·신년운세 영상이 연말을 맞아 계속 올라옴",
+   "market": "kr",
+   "where": "운세 블로그·유튜브 운세 채널(띠별·양띠 영상)",
+   "evidence": [
+    {
+     "title": "2027년 정미년 뜻과 무슨 띠인지, 신년운세 제대로 읽는 법",
+     "url": "https://todayme.beforeforget.co.kr/posts/2027-jeongmi-year",
+     "date": "2026-11-28"
+    }
+   ],
+   "why_now": "해마다 12월이면 돌아오는 상시·철 주제다. 최근 7일 안에 새 풀이 글이 나왔지만 갑자기 뜬 것은 아니다. 트렌드 레이더의 운세 '연·월 운세'도 0.71로 '유지'다.",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "신년운세 시리즈는 그대로 가되, 레이더에서 오르는 '말년·노후' 결(1.70배)을 섞어 '2027 정미년 말년 편안한 출생연도 표'로 묶어 보기"
+  },
+  {
+   "topic": "미국 연방통신위원회(FCC)가 스페이스X의 위성 100만 기 규모 우주 데이터센터를 승인하자 천문학계가 반발, 엔비디아도 우주 데이터센터에 손잡음",
+   "market": "kr",
+   "where": "IT·과학 기사(포털 IT/과학 면)",
+   "evidence": [
+    {
+     "title": "머스크 위성 100만기 승인에 천문학계 반발 (재경일보)",
+     "url": "https://news.jkn.co.kr/post/1139410",
+     "date": "2026-12-02"
+    },
+    {
+     "title": "엔비디아·머스크, AI 데이터센터 우주로…차세대 루빈 GPU 탑재 (아이뉴스24/네이트)",
+     "url": "https://m.news.nate.com/view/20261201n38962",
+     "date": "2026-12-01"
+    }
+   ],
+   "why_now": "12월 1~2일 이틀 연속 나온 새 소식이다. '우주에 컴퓨터를 띄운다'는 그림 자체가 10~20대에게 '진짜야?' 하는 소재가 된다.",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "'우주는 차가운데 컴퓨터 식히기가 왜 어려울까' — 위성 속을 열어 보는 과학 한 편. 기업·인물 평가는 빼고 원리만 다룬다(사실은 따로 확인한 뒤에 쓴다)"
+  },
+  {
+   "topic": "심해 진흙에 파묻혀 사는 '신룡' 벌레(사실은 연체동물) 세포 속에서 세균을 키우는 '드래곤볼' 기관 발견",
+   "market": "us",
+   "where": "과학 뉴스 사이트(ScienceDaily · Nature Communications 논문 보도)",
+   "evidence": [
+    {
+     "title": "Scientists discover a microscopic “dragon ball” inside a mysterious deep-sea creature",
+     "url": "https://sciencedaily.com/releases/2026/11/261128014301.htm",
+     "date": "2026-11-29"
+    }
+   ],
+   "why_now": "최근 일주일 안에 보도된 새 논문이다. '드래곤볼'이라는 별명이 10~20대에게 바로 꽂힌다.",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "몸을 단면으로 열면 장은 거의 사라졌고 그 자리에 세균을 키우는 공(드래곤볼)이 가득하다 — 산소 없는 진흙에서 버티는 법을 20~35초로"
+  },
+  {
+   "topic": "수심 4,000~5,000m 심해 성게의 식도(목구멍) 안에 사는 새 조개 발견",
+   "market": "us",
+   "where": "야생동물 매체(BBC Wildlife/Discover Wildlife)·ZooKeys 논문",
+   "evidence": [
+    {
+     "title": "“We were absolutely stunned.\" Scientists discover new marine species living inside the throat of a deep-sea animal",
+     "url": "https://www.discoverwildlife.com/animal-facts/marine-animals/vaticinaria-gulicola-australia",
+     "date": "2026-11-26"
+    }
+   ],
+   "why_now": "11/26에 보도된 새 종이다. '남의 목구멍에서 산다'는 반전이 있어 심해 직장인·위험한 진짜 이유 꼴에 바로 들어간다.",
+   "fit": [
+    "insta_worker",
+    "insta_danger"
+   ],
+   "idea": "블롭피시 동료 '사택이 사장님 목구멍인 조개' — 잡아먹힌 줄 알았는데 사실은 거기 사는 거였다는 반전"
+  },
+  {
+   "topic": "다른 물고기의 위 속 내용물에서 새로운 심해어(심해 동갈돔류 Epigonus masamunei)가 나옴",
+   "market": "us",
+   "where": "과학 뉴스 사이트(phys.org)",
+   "evidence": [
+    {
+     "title": "New deep-sea fish species discovered in the stomach contents of another fish",
+     "url": "https://phys.org/news/2026-11-deep-sea-fish-species-stomach.html",
+     "date": ""
+    }
+   ],
+   "why_now": "검색 결과로는 최근(11월 말~12월 초) 기사다. 다만 원문 페이지가 열리지 않아 세부 사실은 확인하지 못했다.",
+   "fit": [
+    "insta_worker"
+   ],
+   "idea": "'입사 첫날 이미 남의 배 속에서 발견된 신입' — 원문을 확인한 뒤에만 쓴다"
+  },
+  {
+   "topic": "올해 남극 바다얼음(해빙)이 크게 줄어 황제펭귄 번식지가 걱정된다는 호주 남극연구국 발표",
+   "market": "kr",
+   "where": "환경 기사",
+   "evidence": [
+    {
+     "title": "남극 바다얼음 급감…황제펭귄 번식지 위협 우려 (데일리환경)",
+     "url": "https://www.dailyt.co.kr/newsView/dlt202611280011",
+     "date": "2026-11-28"
+    }
+   ],
+   "why_now": "11/27에 나온 관측 발표다. 다만 기사도 해빙이 줄었다는 것만으로 실제 번식 실패 규모를 추정할 수는 없다고 적고 있다.",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "'황제펭귄이 꼭 바다얼음 위에서 새끼를 키우는 이유' — 겁주기·단정 없이 몸 구조와 번식 과정만 보여 준다"
+  }
+ ],
+ "candidates": [
+  {
+   "line": "insta_sci",
+   "title_idea": "몸속에 '드래곤볼'을 키우는 심해 벌레의 정체",
+   "facts": [
+    {
+     "fact": "홍콩과기대(HKUST) 연구진이 남중국해에 사는 심해 연체동물 Chaetoderma shenloong(신룡)의 세포 안에서 지금까지 몰랐던 기관을 찾아냈다.",
+     "source_url": "https://sciencedaily.com/releases/2026/11/261128014301.htm"
+    },
+    {
+     "fit": null,
+     "fact": "이 동물은 생김새는 벌레 같지만 연체동물이며, 길이가 150mm(약 6인치)를 넘게 자랄 수 있다.",
+     "source_url": "https://sciencedaily.com/releases/2026/11/261128014301.htm"
+    },
+    {
+     "fact": "이 동물은 해저 아래 수십 cm 진흙 속에 묻혀 살며, 그 진흙에는 황화수소가 많고 산소는 거의 없다.",
+     "source_url": "https://sciencedaily.com/releases/2026/11/261128014301.htm"
+    },
+    {
+     "fact": "장의 가운데·뒷부분과 항문은 거의 사라졌고, 몸 안은 공생 세균이 가득한 소화샘으로 채워져 있다.",
+     "source_url": "https://sciencedaily.com/releases/2026/11/261128014301.htm"
+    },
+    {
+     "fact": "새로 찾은 기관은 지름 약 10~15마이크로미터의 공 모양이며, 20겹이 넘는 막에 싸여 있고, 하나에 황산화 세균이 수백~수천 마리 들어 있다. 연구진은 이를 '드래코스페라(용의 구슬)'라고 이름 지었다.",
+     "source_url": "https://sciencedaily.com/releases/2026/11/261128014301.htm"
+    }
+   ],
+   "careful": "만화 '드래곤볼'의 이미지·캐릭터는 쓰지 않는다(별명만 언급). 동물 그림은 연구진 상상도라는 점을 밝힌다."
+  },
+  {
+   "line": "insta_sci",
+   "title_idea": "별똥별은 사실 소행성이 흘린 부스러기다 — 12월 14일 밤",
+   "facts": [
+    {
+     "fact": "쌍둥이자리 유성우는 2026년 12월 14일 오후 11시(한국 시간)에 극대에 이르고, 한국천문연구원은 14일 밤부터 15일 새벽을 관측 적기로 꼽았다.",
+     "source_url": "https://www.vegannews.co.kr/news/article.html?no=413385"
+    },
+    {
+     "fact": "한국천문연구원 달력과 국제유성기구(IMO)는 극대 때 시간당 최대 유성 수(ZHR)를 약 150개로 적었다.",
+     "source_url": "https://www.vegannews.co.kr/news/article.html?no=413385"
+    },
+    {
+     "fact": "ZHR은 실제로 볼 수 있는 수를 보장하는 숫자가 아니다. 아주 어두운 하늘에서 복사점이 머리 위에 있을 때를 가정한 기준치다.",
+     "source_url": "https://www.vegannews.co.kr/news/article.html?no=413385"
+    },
+    {
+     "fact": "이 유성우는 소행성 3200 페톤이 남긴 잔해가 지구 대기로 들어오면서 생긴다.",
+     "source_url": "https://www.vegannews.co.kr/news/article.html?no=413385"
+    }
+   ],
+   "careful": "'시간당 150개가 보인다'고 쓰면 안 된다(ZHR은 이론상 기준치). 공개는 12/14 이전이어야 한다."
+  },
+  {
+   "line": "insta_worker",
+   "title_idea": "심해 직장인 — 사택이 사장님 목구멍인 신입 조개",
+   "facts": [
+    {
+     "fact": "호주 남부 그레이트오스트레일리안만 바닥 수심 약 4,000~5,000m에서 심해 성게의 식도 안에 사는 새 조개 Vaticinaria gulicola가 발견됐다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/vaticinaria-gulicola-australia"
+    },
+    {
+     "fact": "처음에는 성게가 이 조개를 먹는다고 생각했지만, 연구진은 조개가 실제로는 식도 안에 살고 있다고 결론 냈다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/vaticinaria-gulicola-australia"
+    },
+    {
+     "fact": "Vaticinaria는 성게 몸 안에 사는 것으로 알려진 첫 조개 속(屬)이며, 크기는 최대 19mm에 껍데기가 살짝 비친다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/vaticinaria-gulicola-australia"
+    },
+    {
+     "fact": "이 조개가 사는 성게는 온전한 모습으로 채집된 적이 한 번도 없어, 연구진도 성게가 어떻게 생겼는지 아직 모른다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/vaticinaria-gulicola-australia"
+    }
+   ],
+   "careful": "무엇을 먹고 사는지는 아직 '가설'이다(성게가 삼킨 퇴적물을 먹는다는 설). 먹이를 단정하지 않는다."
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "2026 동짓날(12월 22일) 띠별로 챙길 것 | 중동지 팥죽 한 그릇 · 45~96년생 전부",
+   "facts": [
+    {
+     "fact": "2026년 동지는 12월 22일(화) 오전 5시 50분이고, 음력으로는 11월 14일이다.",
+     "source_url": "https://www.yugacrew.com/crewletter/dongji-meaning-time-2026"
+    },
+    {
+     "fact": "동짓달 초순에 들면 애동지, 중순이면 중동지, 그믐 무렵이면 노동지라고 하며, 2026년 동지는 음력 11월 14일이라 중동지다.",
+     "source_url": "https://www.yugacrew.com/crewletter/dongji-meaning-time-2026"
+    },
+    {
+     "fact": "국립민속박물관 한국세시풍속사전에는 충남 연기에서 애기동지에는 팥시루떡, 노동지에는 팥죽, 중동지에는 떡이나 팥죽 중 하나를 해 먹었다는 기록이 있다.",
+     "source_url": "https://www.yugacrew.com/crewletter/dongji-meaning-time-2026"
+    },
+    {
+     "fact": "동짓날 서울 일출은 오전 7시 43분, 일몰은 오후 5시 18분이다.",
+     "source_url": "https://www.yugacrew.com/crewletter/dongji-meaning-time-2026"
+    }
+   ],
+   "careful": "풍습은 지역 기록이라 '꼭 이렇게 해야 한다'고 단정하지 않는다. 팥죽 건강 효능은 말하지 않는다. 띠 풀이는 명리 근거로 부드럽게 쓰고 겁주는 말은 뺀다."
+  }
+ ],
+ "note": "한국 쪽은 12/14 쌍둥이자리 유성우와 12/22 동지처럼 날짜가 정해진 철 소재가 가장 확실했다. 심해 쪽은 해외 새 논문 두 건(드래곤볼 연체동물, 성게 목구멍 조개)이 인스타 꼴에 바로 맞는다. 영어권 viral true story·what-if 검색은 검색 한도 초과로 돌리지 못해 nt_story 후보는 0개다. 다음 회차에 영어 쪽부터 다시 찾아야 한다."
+}

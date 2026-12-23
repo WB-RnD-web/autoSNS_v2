@@ -1,0 +1,312 @@
+{
+ "date": "2026-11-30",
+ "hot": [
+  {
+   "topic": "보이저 1호가 인류가 만든 물체 가운데 처음으로 지구에서 1광일(약 259억 km) 떨어진 곳에 닿음",
+   "market": "kr",
+   "where": "국내 신문 기사·칼럼(11/18 뒤로 계속), 요약 블로그",
+   "evidence": [
+    {
+     "title": "보이저 1호, 49년 만에 지구에서 1광일 거리 도달",
+     "url": "https://www.hankookilbo.com/news/article/A2026111813550001689",
+     "date": "2026-11-18"
+    },
+    {
+     "title": "[이갑수의 일생의 일상]보이저 1호와 함께하는 나홀로 우주여행",
+     "url": "https://www.khan.co.kr/article/202611262015025/",
+     "date": "2026-11-26"
+    },
+    {
+     "title": "보이저 1호에 말 걸면 답장은 이틀 뒤에 옵니다!",
+     "url": "https://keyzard.cc/views/nb/PDM6Pik6Mz49ZWVtbWtrZ2xpa29pbGo",
+     "date": "2026-11-28"
+    }
+   ],
+   "why_now": "11/18 도달 뒤 칼럼과 요약글이 11/26~28까지 이어진다. 잠실 롯데월드타워 모스부호 점등 같은 국내 행사도 있었다.",
+   "fit": [
+    "insta_sci",
+    "nt_story"
+   ],
+   "idea": "'말 걸면 답이 이틀 뒤에 오는 기계' — 보이저 속을 열고, 빛이 하루 걸리는 거리를 한 장으로 보여 주기"
+  },
+  {
+   "topic": "Voyager 1 reaches one light-day from Earth (NASA 공식 발표)",
+   "market": "us",
+   "where": "NASA 보도자료·과학 매체(EarthSky·Planetary Society)",
+   "evidence": [
+    {
+     "title": "NASA's Voyager 1 Makes History Reaching One Light-Day From Earth",
+     "url": "https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/",
+     "date": "2026-11-19"
+    },
+    {
+     "title": "Voyager 1 reaches 1 light-day from Earth!",
+     "url": "https://earthsky.org/space/voyager-1-1-light-day-from-earth-november-17-18-2026/",
+     "date": "2026-11-18"
+    }
+   ],
+   "why_now": "11/18에 이정표를 넘었고, NASA가 11/17 전 세계 'Shine Bright' 참여 행사를 열었다.",
+   "fit": [
+    "nt_story",
+    "insta_sci"
+   ],
+   "idea": "What if you sent a 'hi' to Voyager 1 today? — 답이 오기까지 48시간을 따라가는 45초 what-if"
+  },
+  {
+   "topic": "11월 말 심해 신종 발표가 몰림: 성게 목구멍에 사는 조개, 심해에서만 사는 첫 살파, 물고기 뱃속에서 나온 동갈돔",
+   "market": "us",
+   "where": "phys.org·MBARI·Mongabay를 옮긴 과학 기사",
+   "evidence": [
+    {
+     "title": "Deep-sea clam discovered living inside the throat of a sea urchin",
+     "url": "https://phys.org/news/2026-11-deep-sea-clam-throat-urchin.html",
+     "date": "2026-11-25"
+    },
+    {
+     "title": "Underwater robots reveal first salp species known to live exclusively in deep sea",
+     "url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html",
+     "date": "2026-11-25"
+    },
+    {
+     "title": "A deep-sea fish found in another fish's stomach is named a new species",
+     "url": "https://web.matrixnews.in/news/rlntinotm6pdo/a-deep-sea-fish-found-in-another-fishs-stomach-is-named-a-new-species",
+     "date": "2026-11-27"
+    }
+   ],
+   "why_now": "최근 일주일 안에 신종 논문 발표가 겹쳤다. 이상한 생김새·이상한 사는 곳이라 짧은 영상 소재로 쓰기 좋다.",
+   "fit": [
+    "insta_worker",
+    "insta_danger",
+    "insta_sci"
+   ],
+   "idea": "'심해 직장인' 새 동료 셋 — 남의 목구멍이 사무실인 신입, 천천히 일하는 살파, 42년 만에 발견된 서류철 속 신입"
+  },
+  {
+   "topic": "어린 황제펭귄 48마리를 1년 추적했더니 첫해 바다 생활이 크릴 어장과 겹친다는 연구",
+   "market": "kr",
+   "where": "국내 과학·환경 기사 + WHOI 보도자료",
+   "evidence": [
+    {
+     "title": "어린 황제펭귄 1년 추적…제안 보호구역 체류 15~32%, 어업 구역과도 겹쳐",
+     "url": "https://www.famtimes.co.kr/news/articleView.html?idxno=705124",
+     "date": "2026-11-18"
+    },
+    {
+     "title": "Young emperor penguins encounter industrial krill fishing in first year of life",
+     "url": "https://www.whoi.edu/press-room/news-release/krill-penguins/",
+     "date": "2026-11-17"
+    }
+   ],
+   "why_now": "11/17에 발표됐고, 11월 초 해양수산부가 남극 보호구역 관련 회의 결과를 발표한 흐름과 이어진다.",
+   "fit": [
+    "insta_danger",
+    "insta_sci"
+   ],
+   "idea": "'아기 펭귄이 혼자 1,000km 넘게 가는 위험한 진짜 이유' — 부모 없이 첫 바다로 나가는 사실 중심(보호구역 정책 주장은 빼기)"
+  },
+  {
+   "topic": "2027 정미년 '붉은 양의 해' 띠별 나이표, 입춘 전 1월생은 무슨 띠인가",
+   "market": "kr",
+   "where": "사주 블로그·지역 카페 글(신년 한 달 앞)",
+   "evidence": [
+    {
+     "title": "2027년 띠별 나이표, 입춘 전 1월생은 무슨 띠일까",
+     "url": "https://cafe.daangn.com/saju-gung-geumh/posts/2027%EB%85%84-%EB%9D%A0%EB%B3%84-%EB%82%98%EC%9D%B4%ED%91%9C-%EC%9E%85%EC%B6%98-%EC%A0%84-1%EC%9B%94%EC%83%9D%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0%EC%9D%BC%EA%B9%8C-A6aEXovj",
+     "date": "2026-11-30"
+    },
+    {
+     "title": "2027년 정미년 뜻과 무슨 띠인지, 신년운세 제대로 읽는 법",
+     "url": "https://todayme.beforeforget.co.kr/posts/2027-jeongmi-year",
+     "date": "2026-11-27"
+    }
+   ],
+   "why_now": "솔직히 해마다 12월 앞에 되풀이되는 계절 수요다. 이번 주에도 새 글이 올라오고 있다. 레이더에서는 '출생연도·나이'가 식는 중(0.45)이라, 단순 나이표보다 '입춘 기준' 같은 궁금증으로 들어가는 편이 낫다.",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'1월생 어르신, 2027년 띠는 무엇일까요' — 입춘(2월 4일) 앞뒤로 나눈 출생연도 표"
+  },
+  {
+   "topic": "10월 인기 릴스 240개 분석: 떡 디저트·반려동물 AI 콘텐츠가 자주 보임",
+   "market": "kr",
+   "where": "인스타 릴스(인급동) 분석 기사",
+   "evidence": [
+    {
+     "title": "떡 디저트, 수능 노래… 인기 릴스 240개로 읽는 트렌드 [2026년 10월 인급동 데이터]",
+     "url": "https://gogumafarm.kr/%EB%96%A1-%EB%94%94%EC%A0%80%ED%8A%B8-%EC%88%98%EB%8A%A5-%EB%85%B8%EB%9E%98-%EC%9D%B8%EA%B8%B0-%EB%A6%B4%EC%8A%A4-240%EA%B0%9C%EB%A1%9C-%EC%9D%BD%EB%8A%94-%ED%8A%B8%EB%A0%8C%EB%93%9C-2026/",
+     "date": "2026-11-18"
+    }
+   ],
+   "why_now": "11/18에 나온 10월 데이터 정리다. 동물 의인화·AI 동물 포맷이 계속 먹힌다는 신호로, 블롭피시 캐릭터 꼴과 맞는다.",
+   "fit": [
+    "insta_worker",
+    "insta_danger"
+   ],
+   "idea": "의인화 동물 꼴은 유지하고, 끝에 '진짜 과학 한 장'을 붙여 그냥 AI 동물 영상과 다르게 보이기"
+  },
+  {
+   "topic": "호주 숲에서 6일 동안 길을 잃었다가 살아 돌아온 17세 이야기",
+   "market": "us",
+   "where": "영어권 기사(AOL 등)",
+   "evidence": [
+    {
+     "title": "Teen Who Survived Six Days Lost In The Australian Bush Shares The Simple Tactic That Saved His Life",
+     "url": "https://www.aol.com/articles/teen-survived-six-days-lost-103245000.html",
+     "date": "2026-11-13"
+    }
+   ],
+   "why_now": "11/12에 구조됐고 11/13에 기사로 퍼졌다. 생존 실화는 13~30세 영어권에서 늘 잘 보는 꼴이다.",
+   "fit": [
+    "nt_story"
+   ],
+   "idea": "얼굴 없는 3D: 휴대폰·음식·물 없이 캠프를 벗어난 첫날부터 헬리콥터가 낚시 도구 상자를 찾기까지 60초"
+  },
+  {
+   "topic": "사람이 내는 소음이 연구된 동물 177종 중 80%의 몸·행동을 바꿨다는 Science 논문",
+   "market": "us",
+   "where": "과학 기사(phys.org)",
+   "evidence": [
+    {
+     "title": "Noise pollution changes biology or behavior in 80% of animal species studied",
+     "url": "https://phys.org/news/2026-11-noise-pollution-biology-behavior-animal.html",
+     "date": "2026-11-06"
+    }
+   ],
+   "why_now": "11/6 발표라 24일 지났다. 30일 안이지만 이미 열기가 빠지는 쪽이다.",
+   "fit": [
+    "insta_sci",
+    "insta_danger"
+   ],
+   "idea": "'시끄러우면 동물도 달라진다' — 동물 하나를 골라 소리가 몸에 닿는 길을 단면으로"
+  }
+ ],
+ "candidates": [
+  {
+   "line": "insta_sci",
+   "title_idea": "말 걸면 답장이 이틀 뒤에 오는 기계 — 지구에서 1광일 떨어진 보이저 1호",
+   "facts": [
+    {
+     "fact": "NASA에 따르면 보이저 1호는 2026년 11월 18일 오전 2시 16분(태평양 표준시)에 지구에서 1광일 떨어진 곳에 닿았다.",
+     "source_url": "https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/"
+    },
+    {
+     "fact": "1광일은 빛이 24시간 동안 가는 거리로, 약 161억 마일(259억 km)이다.",
+     "source_url": "https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/"
+    },
+    {
+     "fact": "1광일은 약 173.14 AU이고, 지구에서 망원경으로 보이저 1호를 본다면 그 빛은 24시간 전에 출발한 빛이다.",
+     "source_url": "https://earthsky.org/space/voyager-1-1-light-day-from-earth-november-17-18-2026/"
+    },
+    {
+     "fact": "보이저 1호는 1977년에 발사됐고, 2012년에 인류가 만든 탐사선 가운데 처음으로 성간 공간에 들어갔다.",
+     "source_url": "https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/"
+    },
+    {
+     "fact": "쌍둥이 탐사선 보이저 2호는 2035년 11월에 지구에서 1광일 거리에 이를 것으로 보인다.",
+     "source_url": "https://www.hankookilbo.com/news/article/A2026111813550001689"
+    }
+   ],
+   "careful": "NASA 글에 보이저 1호의 과학·공학 데이터가 한동안 들어오지 않았다는 언급이 있다. '지금도 사진을 보내온다' 같은 현재 작동 상태는 단정하지 말 것. 왕복 48시간은 편도 24시간에서 나온 계산이라고 밝힐 것."
+  },
+  {
+   "line": "insta_worker",
+   "title_idea": "사무실이 남의 목구멍인 신입 — 성게 식도에 사는 심해 조개",
+   "facts": [
+    {
+     "fact": "새로 발견된 조개 Vaticinaria gulicola는 심해 성게 Carnarechinus clypeatus의 식도 안에서 산다.",
+     "source_url": "https://phys.org/news/2026-11-deep-sea-clam-throat-urchin.html"
+    },
+    {
+     "fact": "연구진은 이 관계를 조개 무리에서 알려진 가장 특이한 동거 관계 가운데 하나라고 소개했다.",
+     "source_url": "https://phys.org/news/2026-11-deep-sea-clam-throat-urchin.html"
+    },
+    {
+     "fact": "연구자는 이 신종과 숙주 성게에 대해 아직 아는 것이 매우 적다고 말했다.",
+     "source_url": "https://phys.org/news/2026-11-deep-sea-clam-throat-urchin.html"
+    }
+   ],
+   "careful": "기생인지 공생인지, 성게에 해가 되는지는 페이지에 없다. '성게를 먹는다' 같은 단정은 하지 말 것. 정확한 수심 숫자는 원문을 다시 열어 확인한 뒤에만 쓸 것(이번엔 fetch 실패)."
+  },
+  {
+   "line": "insta_worker",
+   "title_idea": "느리게 일해도 되는 동료 — 심해에서만 사는 첫 살파 '비트레오살파'",
+   "facts": [
+    {
+     "fact": "Vitreosalpa gemini는 심해에서만 사는 것으로 알려진 첫 살파로, 수심 280~2,200m에서 관찰됐다.",
+     "source_url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html"
+    },
+    {
+     "fact": "수면 근처 친척보다 천천히 헤엄치고, 먹는 양과 대사율이 낮으며, 유기물 부스러기와 원생생물을 먹는다.",
+     "source_url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html"
+    },
+    {
+     "fact": "MBARI 연구자들은 20여 년 전 몬터레이만 깊은 물에서 이 낯선 살파를 처음 보았고, 현재 과학자들이 인정하는 살파는 50종이다.",
+     "source_url": "https://phys.org/news/2026-11-underwater-robots-reveal-salp-species.html"
+    }
+   ],
+   "careful": "살파는 해파리가 아니라 피낭동물(멍게 쪽 친척)이다. '해파리'라고 부르지 말 것."
+  },
+  {
+   "line": "insta_danger",
+   "title_idea": "물고기 뱃속에서 나와 42년 만에 정체가 밝혀진 물고기",
+   "facts": [
+    {
+     "fact": "1984년 7월에 잡힌 은눈돔 무리 물고기(beardfish)의 뱃속에서 나온 표본이 새로운 심해 동갈돔 Epigonus masamunei로 이름 붙었다.",
+     "source_url": "https://web.matrixnews.in/news/rlntinotm6pdo/a-deep-sea-fish-found-in-another-fishs-stomach-is-named-a-new-species"
+    },
+    {
+     "fact": "이 표본은 도쿄 박물관 소장품 속에서 42년을 지낸 뒤에야 조사됐다.",
+     "source_url": "https://web.matrixnews.in/news/rlntinotm6pdo/a-deep-sea-fish-found-in-another-fishs-stomach-is-named-a-new-species"
+    },
+    {
+     "fact": "몸길이는 주둥이부터 꼬리 시작점까지 약 8cm이고, 살아 있는 모습을 본 사람이 없어 몸 색은 모른다.",
+     "source_url": "https://web.matrixnews.in/news/rlntinotm6pdo/a-deep-sea-fish-found-in-another-fishs-stomach-is-named-a-new-species"
+    }
+   ],
+   "careful": "출처가 Mongabay 기사를 옮긴 요약 사이트다. 편성 전에 Mongabay 원문으로 숫자를 다시 확인할 것. 색을 모르니 그림에서 색을 '진짜'처럼 보이게 하지 말 것."
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "1월에 태어나신 분, 2027년 띠는 무엇일까요 — 입춘 앞뒤 출생연도 표",
+   "facts": [
+    {
+     "fact": "2027년은 정미년(丁未年)으로 양띠이고, 정(丁)이 불·붉은색에 대응해 '붉은 양의 해'라고도 부른다.",
+     "source_url": "https://todayme.beforeforget.co.kr/posts/2027-jeongmi-year"
+    },
+    {
+     "fact": "사주에서는 양력 1월 1일이나 설날이 아니라 입춘에 해가 바뀐다고 보아, 입춘 전에 태어난 1월생은 앞 해의 띠로 읽는다.",
+     "source_url": "https://cafe.daangn.com/saju-gung-geumh/posts/2027%EB%85%84-%EB%9D%A0%EB%B3%84-%EB%82%98%EC%9D%B4%ED%91%9C-%EC%9E%85%EC%B6%98-%EC%A0%84-1%EC%9B%94%EC%83%9D%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0%EC%9D%BC%EA%B9%8C-A6aEXovj"
+    },
+    {
+     "fact": "양띠 출생연도는 1967년·1979년·1991년·2003년·2015년이다.",
+     "source_url": "https://cafe.daangn.com/saju-gung-geumh/posts/2027%EB%85%84-%EB%9D%A0%EB%B3%84-%EB%82%98%EC%9D%B4%ED%91%9C-%EC%9E%85%EC%B6%98-%EC%A0%84-1%EC%9B%94%EC%83%9D%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0%EC%9D%BC%EA%B9%8C-A6aEXovj"
+    }
+   ],
+   "careful": "카페 글에 적힌 '2027년 입춘 2월 4일 오전 10시 46분'은 한국천문연구원 역서로 확인한 뒤에만 표에 넣을 것. 띠 기준은 설날로 보는 관습도 있으니 '명리에서는 입춘 기준'이라고 밝힐 것. 띠 해라고 조심하라는 식으로 겁주지 말 것."
+  },
+  {
+   "line": "nt_story",
+   "title_idea": "Six Days Lost in the Australian Bush — How a Fishing Tackle Box Ended the Search",
+   "facts": [
+    {
+     "fact": "17세 소년이 2026년 11월 6일 멜버른에서 동쪽으로 약 180km 떨어진 Walhalla East 근처에서 친구와 캠핑하다 사라졌다.",
+     "source_url": "https://www.aol.com/articles/teen-survived-six-days-lost-103245000.html"
+    },
+    {
+     "fact": "소년은 휴대폰·음식·물 없이 캠프를 벗어났다가 길을 잃었다.",
+     "source_url": "https://www.aol.com/articles/teen-survived-six-days-lost-103245000.html"
+    },
+    {
+     "fact": "수색에는 100명이 넘는 인원과 자원봉사자, 헬리콥터, 경찰견, 잠수부가 나섰다.",
+     "source_url": "https://www.aol.com/articles/teen-survived-six-days-lost-103245000.html"
+    },
+    {
+     "fact": "11월 12일 빅토리아 경찰 항공대 헬리콥터가 캠프에서 약 2km 떨어진 숲에서 낚시 도구 상자를 발견한 것이 결정적 단서가 됐고, 소년은 개울가에서 자고 있다가 발견됐다.",
+     "source_url": "https://www.aol.com/articles/teen-survived-six-days-lost-103245000.html"
+    }
+   ],
+   "careful": "실존 미성년자다. 이름·가족 이름은 쓰지 말고 마네킹으로만 보여 줄 것. 기사에 없는 고통·대사를 지어내지 말 것. 제목에 나온 '생존 요령'은 이번에 확인하지 못했으니 쓰기 전에 원문을 다시 읽을 것. 따라 하라는 생존 조언으로 단정하지 말 것."
+  }
+ ],
+ "note": "국내 검색은 '요즘 유행 쇼츠·릴스'로 잡히는 게 거의 패션·밈이라 우리 꼴과 맞지 않았다. 확실한 국내 화제는 보이저 1호 1광일, 어린 황제펭귄 연구, 정미년 띠 계절 수요 셋이다. 바닥난 insta_sci·nt_story에는 보이저와 호주 생존 실화를, insta_worker·insta_danger에는 11월 말 심해 신종 셋을 우선 넣는다. 레이더의 관상·정치인 운세 떡상은 정치·실존 인물 정책 때문에 뺐다."
+}

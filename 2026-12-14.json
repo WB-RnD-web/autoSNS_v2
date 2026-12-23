@@ -1,0 +1,283 @@
+{
+ "date": "2026-12-14",
+ "hot": [
+  {
+   "topic": "쌍둥이자리 유성우가 오늘(12/14) 밤 11시쯤 극대, 맑으면 시간당 최대 150개",
+   "market": "kr",
+   "where": "기사 여러 곳에 같은 날 실림 · 국립과천과학관 생중계(14일 21시~15일 01시)",
+   "evidence": [
+    {
+     "title": "오늘밤 쌍둥이자리 유성우 쏟아진다…“별똥별, 시간당 최대 150개”",
+     "url": "https://m.sedaily.com/article/20126263",
+     "date": "2026-12-14"
+    },
+    {
+     "title": "[비건뉴스] 쌍둥이자리 유성우 14일 밤 극대…근원은 소행성 파에톤",
+     "url": "https://www.vegannews.co.kr/news/article.html?no=421261",
+     "date": "2026-12-13"
+    },
+    {
+     "title": "오늘 밤하늘서 ‘별똥별 낙하쇼’…쌍둥이자리 유성우 발생 - 경향신문",
+     "url": "https://www.khan.co.kr/article/202612141255001/",
+     "date": "2026-12-14"
+    }
+   ],
+   "why_now": "오늘 밤이 극대라서 바로 지금 뜨는 주제. 다만 인스타 새 편은 12/15부터 올릴 수 있어서 극대 시점은 놓친다. '유성우의 근원은 소행성 파에톤' 같은 상시 사실로만 쓸 수 있다.",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "별똥별 한 줄기를 열어 보면 소행성 3200 파에톤이 흘린 부스러기가 보인다는 단면 카드(극대 날짜는 넣지 않음)"
+  },
+  {
+   "topic": "NASA 로먼 우주망원경 첫 사진 공개: 허블의 100배 시야, 한 장에 별 250만 개",
+   "market": "kr",
+   "where": "국내 기사(서울신문·세계일보·재경일보 등)",
+   "evidence": [
+    {
+     "title": "‘허블의 100배 시야’ 나사 로먼 우주망원경… 사진 한 장에 담긴 250만개의 별",
+     "url": "https://www.seoul.co.kr/news/international/USA-amrica/2026/12/09/20261209001007",
+     "date": "2026-12-09"
+    },
+    {
+     "title": "마법 같은 우리 은하 중심부…NASA, 로먼 우주망원경 사진 첫 공개 [오늘의 world+]",
+     "url": "https://www.segye.com/newsView/20261208507415",
+     "date": "2026-12-08"
+    }
+   ],
+   "why_now": "12/7(현지시간) 첫 관측 사진이 공개됐고 일주일 안에 기사가 여러 곳에서 이어졌다.",
+   "fit": [
+    "insta_sci"
+   ],
+   "idea": "다른 망원경으로는 한 달 넘게 걸릴 사진을 9시간 만에 찍은 넓은 눈을 숫자로 열어 보는 20~30초 카드"
+  },
+  {
+   "topic": "2027년은 정미년 '붉은 양'의 해: 양띠 출생연도, 삼재 띠, 입춘·설 기준 띠 갈림 정리 글이 계속 올라옴",
+   "market": "kr",
+   "where": "지역 커뮤니티(당근 카페)·블로그·운세 사이트 · 운세 유튜브(연·월 운세 떡상 1.00배, 지난주 0.70배)",
+   "evidence": [
+    {
+     "title": "2027년은 무슨 띠? 붉은 양띠 해, 삼재 띠·연초생 띠 기준까지 정리",
+     "url": "https://cafe.daangn.com/busan-oneul-ui/posts/2027%EB%85%84%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0-%EB%B6%89%EC%9D%80-%EC%96%91%EB%9D%A0-%ED%95%B4-%EC%82%BC%EC%9E%AC-%EB%9D%A0%EC%97%B0%EC%B4%88%EC%83%9D-%EB%9D%A0-%EA%B8%B0%EC%A4%80%EA%B9%8C%EC%A7%80-%EC%A0%95%EB%A6%AC-dlknqKBP",
+     "date": "2026-12-14"
+    },
+    {
+     "title": "2027년 띠별 운세 총정리, 정미년 내 띠의 재물운·연애운·직업운은?",
+     "url": "https://bokhalmae.kr/blog/2027-zodiac-fortune-guide.html",
+     "date": "2026-11-30"
+    }
+   ],
+   "why_now": "연말마다 되풀이되는 상시 수요다. 해가 바뀌기 2~3주 전이라 '내년 무슨 띠·삼재' 정리 글이 새로 올라오고 있다(오늘 올라온 글도 있음).",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "'2027 날삼재로 나가는 띠' 표. 삼재가 끝나는 해라는 쪽으로 풀고 겁주는 말은 쓰지 않음"
+  },
+  {
+   "topic": "동지는 12월 22일(화): 팥죽, 애동지·중동지·노동지, '동지 지나야 한 살 더 먹는다'는 말",
+   "market": "kr",
+   "where": "기사·생활 정보 글(한국강사신문·위키트리·위기브)",
+   "evidence": [
+    {
+     "title": "2026년 동지 날짜 12월 22일, 음식은 동지팥죽이 유명...동짓날은 애동지·중동지·노동지로 구분",
+     "url": "https://www.lecturernews.com/news/articleView.html?idxno=215268",
+     "date": "2026-12-12"
+    },
+    {
+     "title": "2026 동지는 언제? 12월 22일 동지 팥죽 먹는 이유와 애동지·중동지 차이",
+     "url": "https://www.wegive.co.kr/wezine/detail/2357",
+     "date": "2026-12-12"
+    },
+    {
+     "title": "[위키꿀팁] 2026년 동지 날짜와 애동지·중동지·노동지, '팥죽' 먹는 날",
+     "url": "https://www.wikitree.co.kr/articles/1181194",
+     "date": "2026-12-08"
+    }
+   ],
+   "why_now": "8일 뒤가 동지라 날짜·풍습 기사가 이번 주에 몰린다. 해마다 돌아오는 절기 주제다.",
+   "fit": [
+    "wb_table"
+   ],
+   "idea": "동지(작은설) 날 '한 살 더 먹는' 출생연도 나이 표에 팥죽 덕담 한 줄"
+  },
+  {
+   "topic": "2026 코미디 야생동물 사진상 발표: 엘비스 머리 카이만, '바다의 갱스터들' 바다코끼리, 나무에 부딪힌 원숭이",
+   "market": "kr",
+   "where": "국내 기사(전자신문) · 해외 사진상 결과가 국내로 퍼짐",
+   "evidence": [
+    {
+     "title": "런웨이 걷듯 도도한 '독수리' 워킹… 올해의 가장 웃긴 야생동물 사진은 - 전자신문",
+     "url": "https://etnews.com/20261211000314",
+     "date": "2026-12-11"
+    }
+   ],
+   "why_now": "12/11에 수상작이 발표됐다. '무서워 보이는데 웃긴 동물'이라 우리 꼴과 결이 맞는다.",
+   "fit": [
+    "insta_danger"
+   ],
+   "idea": "'바다의 갱스터' 바다코끼리 → 귀여운 진짜 사실 카드(바다코끼리 사실은 따로 출처를 확인한 뒤에)"
+  },
+  {
+   "topic": "AP 연말 결산 '2026년 우리를 웃게 한 이야기': 옐로스톤에서 한 달 넘게 버틴 소형견 루나 등",
+   "market": "us",
+   "where": "AP 기사가 미국 지역 언론 여러 곳에 다시 실림",
+   "evidence": [
+    {
+     "title": "A lunar voyage, a dog's survival tale and other stories that made us smile in 2026",
+     "url": "https://www.ksl.com/article/51651344/a-lunar-voyage-a-dogs-survival-tale-and-other-stories-that-made-us-smile-in-2026",
+     "date": "2026-12-11"
+    },
+    {
+     "title": "A lunar voyage, a dog’s survival tale and other stories that made us smile in 2026 - Medicine Hat News",
+     "url": "https://medicinehatnews.com/sports/national-sports/2026/12/10/a-lunar-voyage-a-dogs-survival-tale-and-other-stories-that-made-us-smile-in-2026/",
+     "date": "2026-12-10"
+    }
+   ],
+   "why_now": "사건 자체는 10월이지만 12/10~11 연말 결산 기사로 다시 퍼지는 중이다. 결산 시즌이라 생겨난 흐름이다.",
+   "fit": [
+    "nt_story"
+   ],
+   "idea": "얼굴 없는 3D로 '작은 개 한 마리가 옐로스톤에서 34일'을 짧은 생존 실화로(45~60초)"
+  },
+  {
+   "topic": "수심 약 7,000m 인도양 도르드레흐트 해연의 고래 무덤(고래 낙하)",
+   "market": "us",
+   "where": "영어권 야생동물 매체(BBC Wildlife 계열 discoverwildlife) · 연말 바다 발견 결산 글",
+   "evidence": [
+    {
+     "title": "Scientists astonished by what a deep-sea submarine discovered 7,000 metres beneath the ocean",
+     "url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales",
+     "date": "2026-12-07"
+    },
+    {
+     "title": "Cool Ocean Discoveries in 2026",
+     "url": "https://oceanconservancy.org/blog/2026/12/04/what-we-learned-about-ocean-2026/",
+     "date": "2026-12-04"
+    }
+   ],
+   "why_now": "12/7 기사로 다시 주목받았다. 탐사 자체는 2023년이라 '새 발견'이라고 하면 안 된다. 심해 주제는 상시 인기다.",
+   "fit": [
+    "insta_worker",
+    "insta_sci"
+   ],
+   "idea": "블롭피시 직장인: '떠난 고래 선배 한 마리가 수십 년 먹여 살린다' + 진짜 고래 낙하 과학 한 장"
+  }
+ ],
+ "candidates": [
+  {
+   "line": "insta_sci",
+   "title_idea": "허블보다 100배 넓은 눈 — 사진 한 장에 별 250만 개",
+   "facts": [
+    {
+     "fact": "NASA는 현지시간 12월 7일 차세대 우주망원경 '낸시 그레이스 로먼'의 첫 관측 사진을 공개했다.",
+     "source_url": "https://www.seoul.co.kr/news/international/USA-amrica/2026/12/09/20261209001007"
+    },
+    {
+     "fact": "사진은 지구에서 약 7600광년 떨어진 용골자리 성운을 담았고 250만개의 별이 빛나고 있다.",
+     "source_url": "https://www.seoul.co.kr/news/international/USA-amrica/2026/12/09/20261209001007"
+    },
+    {
+     "fact": "로먼은 허블 우주망원경보다 100배 넓은 시야를 갖췄다.",
+     "source_url": "https://www.seoul.co.kr/news/international/USA-amrica/2026/12/09/20261209001007"
+    },
+    {
+     "fact": "다른 망원경으로 찍으면 한 달 넘게 걸릴 장면을 로먼은 9시간 만에 담았다.",
+     "source_url": "https://www.seoul.co.kr/news/international/USA-amrica/2026/12/09/20261209001007"
+    }
+   ],
+   "careful": "망원경 내부 구조(거울 크기 등)는 이 페이지에 없으니 따로 확인한 뒤에만 넣는다."
+  },
+  {
+   "line": "insta_worker",
+   "title_idea": "퇴사한 고래 선배가 수십 년 먹여 살리는 부서 — 수심 7,000m 고래 무덤",
+   "facts": [
+    {
+     "fact": "도르드레흐트 해연은 호주 퍼스 남서쪽 디아만티나 해구에서 가장 깊은 곳으로 수심이 약 7,000m다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales"
+    },
+    {
+     "fact": "고래 낙하(고래 무덤)는 보통 수심 4km 이내에서 발견되는데, 이곳은 대부분의 고래 낙하보다 약 3,000m 더 깊다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales"
+    },
+    {
+     "fact": "2023년 탐사에서 '활동 중인' 고래 낙하 5곳과 화석이 된 고래 약 485마리가 발견됐다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales"
+    },
+    {
+     "fact": "고래의 뼈는 수십 년 동안 미생물 등의 먹이가 된다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales"
+    },
+    {
+     "fact": "유인 잠수정 탐사에서 거미불가사리, 비늘갯지렁이, 관벌레, 작은 고둥 등이 발견됐다.",
+     "source_url": "https://www.discoverwildlife.com/animal-facts/marine-animals/dordrecht-deep-guide-whales"
+    }
+   ],
+   "careful": "탐사는 2023년 일이니 '이번에 발견'이라고 쓰지 않는다. 고래 사체는 귀엽게 그리고 징그러운 묘사는 피한다."
+  },
+  {
+   "line": "nt_story",
+   "title_idea": "A Tiny Dog Survived 34 Days Alone in Yellowstone",
+   "facts": [
+    {
+     "fact": "잭 러셀 테리어 루나는 옐로스톤 국립공원 캐니언 빌리지 쪽 오두막에서 사라졌다.",
+     "source_url": "https://www.newsnationnow.com/animals/rescuers-race-save-dog-missing-yellowstone-before-winter/"
+    },
+    {
+     "fact": "루나는 한 달 넘게 옐로스톤에서 실종됐다가 무사히 발견됐다.",
+     "source_url": "https://www.wbaltv.com/article/luna-jack-russell-terrier-yellowstone-found/74149482"
+    },
+    {
+     "fact": "구조자들은 곰 같은 야생동물을 끌어들이지 않으려고 먹이 대신 가족의 티셔츠와 베갯잇 조각으로 냄새를 묻힌 생포 덫을 놓았다.",
+     "source_url": "https://www.wbaltv.com/article/luna-jack-russell-terrier-yellowstone-found/74149482"
+    },
+    {
+     "fact": "가족은 일주일을 더 찾아본 뒤 캘리포니아로 돌아갔고, 코요테에게 당했을 수 있다는 말까지 들었다.",
+     "source_url": "https://www.wbaltv.com/article/luna-jack-russell-terrier-yellowstone-found/74149482"
+    },
+    {
+     "fact": "AP는 연말 결산 기사에서 루나 이야기를 2026년 우리를 웃게 한 이야기로 꼽았다.",
+     "source_url": "https://www.ksl.com/article/51651344/a-lunar-voyage-a-dogs-survival-tale-and-other-stories-that-made-us-smile-in-2026"
+    }
+   ],
+   "careful": "실제 가족과 구조자 이름은 빼고 사람은 마네킹으로 그린다. 정확히 며칠인지(34일)는 기사 제목에서만 봤으니 영상에는 '한 달 넘게'로 쓴다."
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "2027 정미년, 삼재가 '나가는' 띠 표 — 돼지띠·토끼띠·양띠 출생연도",
+   "facts": [
+    {
+     "fact": "2027년은 정미년으로 '붉은 양'의 해이고, 직전 정미년은 1967년이었다.",
+     "source_url": "https://cafe.daangn.com/busan-oneul-ui/posts/2027%EB%85%84%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0-%EB%B6%89%EC%9D%80-%EC%96%91%EB%9D%A0-%ED%95%B4-%EC%82%BC%EC%9E%AC-%EB%9D%A0%EC%97%B0%EC%B4%88%EC%83%9D-%EB%9D%A0-%EA%B8%B0%EC%A4%80%EA%B9%8C%EC%A7%80-%EC%A0%95%EB%A6%AC-dlknqKBP"
+    },
+    {
+     "fact": "2027년 삼재 띠는 돼지띠·토끼띠·양띠이며, 2025년에 들어와 2027년이 마지막 해(날삼재)다.",
+     "source_url": "https://cafe.daangn.com/busan-oneul-ui/posts/2027%EB%85%84%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0-%EB%B6%89%EC%9D%80-%EC%96%91%EB%9D%A0-%ED%95%B4-%EC%82%BC%EC%9E%AC-%EB%9D%A0%EC%97%B0%EC%B4%88%EC%83%9D-%EB%9D%A0-%EA%B8%B0%EC%A4%80%EA%B9%8C%EC%A7%80-%EC%A0%95%EB%A6%AC-dlknqKBP"
+    },
+    {
+     "fact": "2027년 입춘은 2월 4일 10시 46분, 설날은 2월 7일이라 그 사이에 태어나면 기준에 따라 띠가 갈린다.",
+     "source_url": "https://cafe.daangn.com/busan-oneul-ui/posts/2027%EB%85%84%EC%9D%80-%EB%AC%B4%EC%8A%A8-%EB%9D%A0-%EB%B6%89%EC%9D%80-%EC%96%91%EB%9D%A0-%ED%95%B4-%EC%82%BC%EC%9E%AC-%EB%9D%A0%EC%97%B0%EC%B4%88%EC%83%9D-%EB%9D%A0-%EA%B8%B0%EC%A4%80%EA%B9%8C%EC%A7%80-%EC%A0%95%EB%A6%AC-dlknqKBP"
+    }
+   ],
+   "careful": "출처가 커뮤니티 글이라 표에 넣기 전에 만세력으로 다시 확인한다. 삼재는 겁주지 말고 '끝나는 해·마무리' 쪽으로 풀고, 등급 말투는 쓰지 않는다."
+  },
+  {
+   "line": "wb_table",
+   "title_idea": "동지(12월 22일) 지나면 한 살 — 작은설에 보는 출생연도 나이 표",
+   "facts": [
+    {
+     "fact": "2026년 동지는 12월 22일(화)로, 일 년 중 낮이 가장 짧고 밤이 가장 긴 날이다.",
+     "source_url": "https://www.lecturernews.com/news/articleView.html?idxno=215268"
+    },
+    {
+     "fact": "동지는 아세(亞歲) 또는 작은설이라고도 하며, 동지를 지나야 나이를 한 살 더 먹는다는 말이 전해진다.",
+     "source_url": "https://www.lecturernews.com/news/articleView.html?idxno=215268"
+    },
+    {
+     "fact": "동지는 날이 춥고 밤이 길어 '호랑이 장가가는 날'이라고도 부른다.",
+     "source_url": "https://www.lecturernews.com/news/articleView.html?idxno=215268"
+    }
+   ],
+   "careful": "팥죽 효능 같은 건강 단정은 넣지 않는다. 애동지·중동지 구분은 출처마다 다를 수 있으니 넣으려면 따로 확인한다."
+  }
+ ],
+ "note": "한국 쪽은 유성우(오늘 밤 극대), 로먼 망원경 첫 사진, 동지, 2027 붉은 양띠·삼재가 실제로 뜨고 있다. 영어 쪽은 연말 결산 기사가 지난 실화(옐로스톤 루나)를 다시 띄우는 시기다. 10대 밈(야르 등)과 일본 동물원 원숭이 펀치의 12/11 사망 소식은 시청층이 안 맞거나 민감해서 뺐다. 위험한 진짜 이유(insta_danger)와 뜯어보기(insta_teardown)는 사실이 확인된 소재를 찾지 못해 후보가 없다."
+}
