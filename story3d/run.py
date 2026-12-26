@@ -10,6 +10,8 @@
 깨는 때: GitHub 예약은 하루 두 번쯤만 온다(12/10~12/26 실측). 그래서 한 편이 끝나면 워크플로가 저를 다시 불러 빈 칸을 이어서 채운다.
 꼴: 이야기 꼴 열 가지(shapes.py)를 돌려 쓴다. 하루 세 편은 늘 서로 다른 꼴이다. 낸 꼴은 state.json 의 done 에 남는다.
 먼저 낼 것: story3d/stock.json 에 적힌 준비된 편 → 없으면 봇이 새로 쓴다(tools/story_api.py).
+  날짜가 적힌 편({"slug": …, "on": "2027-01-05"})은 그날 첫 칸(20:00)에만 나간다. 나머지 칸은 봇이 쓴다. API 가 멈춰도 하루 한 편은 나간다.
+  그날을 놓친 편은 준비된 편이 없는 다음 날 첫 칸으로 간다. "only": true 면 그날이 지나면 안 낸다(그날 얘기라서).
 
     python story3d/run.py plan   --state DIR [--manual] [--topic …]        # 결과를 KEY=값 줄로(GITHUB_OUTPUT 에 붙인다)
     python story3d/run.py spent  --state DIR --slot 2026-12-29-2000 --api draft/api.json
@@ -94,12 +96,20 @@ def share(day: dt.date, now: dt.datetime) -> float:
     return MONTH_USD * (day.day / last if (day.year, day.month) == (t.year, t.month) else 1.)
 
 
-def stock(st: dict) -> str | None:
-    """아직 안 낸 준비된 편."""
+def stocked() -> list[dict]:
+    """준비된 편 목록 — [{slug, on, only}]. 이름만 적힌 것은 날짜 없이 아무 칸에나 먼저 나간다."""
+    out = [{"slug": x} if isinstance(x, str) else dict(x) for x in load(os.path.join(HERE, "stock.json"), [])]
+    return [x for x in out if os.path.isfile(os.path.join(HERE, "eps", str(x.get("slug")), "episode.json"))]
+
+
+def stock(st: dict, slot: str) -> str | None:
+    """이 칸에 낼 준비된 편. 날짜가 없는 것 → 그날 것 → 그날을 놓친 것."""
     used = {v.get("slug") for v in st["done"].values()}
-    for s in load(os.path.join(HERE, "stock.json"), []):
-        if s not in used and os.path.isfile(os.path.join(HERE, "eps", s, "episode.json")):
-            return s
+    xs = [x for x in stocked() if x["slug"] not in used]
+    day, first = slot[:10], slot[11:] == SLOTS[0].replace(":", "")
+    late = sorted((x for x in xs if x.get("on") and x["on"] < day and not x.get("only")), key=lambda x: x["on"])
+    for x in [x for x in xs if not x.get("on")] + ([x for x in xs if x.get("on") == day] + late if first else []):
+        return x["slug"]
     return None
 
 
@@ -108,9 +118,10 @@ def plan(st: dict, now: dt.datetime, manual: bool = False, topic: str = "") -> d
     ks = open_slots(st, now, manual)
     if not ks:
         return {"go": 0, "why": "지금 만들 칸이 없다"}
-    s = None if topic else stock(st)
-    if s:
-        return {"go": 1, "slot": ks[0], "src": "stock", "slug": s, "why": f"준비된 편 {s}"}
+    for k in [] if topic else ks:                        # 준비된 편이 먼저다(봇이 막혀도 하루 한 편은 나가게)
+        s = stock(st, k)
+        if s:
+            return {"go": 1, "slot": k, "src": "stock", "slug": s, "why": f"준비된 편 {s}"}
     m = f"{now.astimezone(KST):%Y-%m}"
     used, one, why = float(st["spend"].get(m) or 0), price(st), ""
     for k in ks:

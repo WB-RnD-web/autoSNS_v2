@@ -379,15 +379,22 @@ def ask_json(bot: Bot, system: str, msgs: list[dict], label: str, check, tries: 
 
 # ── ① 주제 ──────────────────────────────────────────────
 def past(state_dir: str | None) -> list[dict]:
-    """지난 편(제목 · 주제 · 갈래 · 영상 번호). 레포에 미리 넣어 둔 편도 센다."""
+    """지난 편(제목 · 주제 · 갈래 · 영상 번호). 레포에 미리 넣어 둔 편도 센다(on = 나갈 날)."""
     st = jload(os.path.join(state_dir or "", "state.json"), {}) or {}
     out = [dict(v, day=k) for k, v in sorted((st.get("done") or {}).items())]
     have = {x.get("slug") for x in out}
+    on = {x["slug"]: x.get("on") for x in jload(os.path.join(S3, "stock.json"), []) if isinstance(x, dict)}
     for p in sorted(glob.glob(os.path.join(S3, "eps", "*", "episode.json"))):
         d = jload(p, {})
         if d.get("slug") not in have:
-            out.append({k: d.get(k) for k in ("slug", "title", "topic", "lane", "shape")})
+            out.append(dict({k: d.get(k) for k in ("slug", "title", "topic", "lane", "shape")}, on=on.get(d.get("slug"))))
     return out
+
+
+def near(eps: list[dict], day: dt.date) -> list[dict]:
+    """꼴을 고를 때 볼 편 — 이미 낸 것과 다음 날까지 나갈 미리 만든 편을 나가는 차례대로."""
+    lim = (day + dt.timedelta(days=1)).isoformat()
+    return sorted((e for e in eps if e.get("day") or not e.get("on") or e["on"] <= lim), key=lambda e: str(e.get("day") or (f"{e['on']}-2000" if e.get("on") else day)))
 
 
 def shaped(eps: list[dict], radar: str | None) -> list[dict]:
@@ -403,7 +410,7 @@ def results(eps: list[dict], radar: str | None) -> str:
     reg = jload(os.path.join(radar or "", "registry.json"), {}) or {}
     from pulse import latest, views_at
     rows = []
-    for e in eps[-40:]:
+    for e in sorted(eps, key=lambda e: bool(e.get("day")))[-100:]:        # 미리 만든 편이 앞, 낸 편이 뒤
         r = reg.get(str(e.get("video_id") or ""))
         v = "아직 숫자 없음"
         if r:
@@ -411,7 +418,7 @@ def results(eps: list[dict], radar: str | None) -> str:
             v = f"이틀 {a:,.0f}회 " if a is not None else ""
             v += f"이레 {b:,.0f}회 " if b is not None else ""
             v += f"지금 {latest(r):,}회"
-        rows.append(f"- {e.get('day', '미리 만든 편')} [{e.get('lane')} · {SH.of(e)['name']}] {e.get('title')} / {e.get('topic')} / {v}")
+        rows.append(f"- {e.get('day') or '미리 만들어 둔 편(곧 나감)'} [{e.get('lane')} · {SH.of(e)['name']}] {e.get('title')} / {e.get('topic')} / {v}")
     return "\n".join(rows) or "- 아직 없음(첫 편)"
 
 
@@ -461,7 +468,7 @@ def research(bot: Bot, ep: str, day: dt.date, state: str | None, radar: str | No
     if topic and not shape:                              # 주제가 먼저 정해졌으면 꼴은 어울리는 것으로
         msg.append("## 꼴은 이 가운데 이 주제에 제일 어울리는 것으로 하나 고른다\n" + "\n\n".join(SH.brief(k) for k in SH.SHAPES))
     else:
-        shape = shape or SH.pick(shaped(used, radar))
+        shape = shape or SH.pick(shaped(near(used, day), radar))
         msg.append("## " + SH.brief(shape))
     left = [2]                                           # 원문을 거의 안 열었으면 두 번까지 돌려보낸다(페이지 열기가 통째로 막힌 날은 넘어간다)
 
