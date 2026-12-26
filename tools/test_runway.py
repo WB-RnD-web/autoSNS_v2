@@ -37,10 +37,10 @@ rows = RW.collect(TODAY, stopped={})
 by = {r["id"]: r for r in rows}
 
 print("── 줄기 목록 ──")
-WANT = {"wb_daily", "wb_theme", "wb_name", "wb_pulli", "wb_flow", "wb_gunghap", "wb_newyear_card", "wb_newyear_series", "wb_lf27",
+WANT = {"wb_daily", "wb_theme", "wb_name", "wb_pulli", "wb_flow", "wb_gunghap", "wb_newyear_card", "wb_newyear_series", "wb_lf27", "wb_story",
         "wb_weekly_lf", "wb_wisdom", "nt_shorts", "nt_longform", "nt_story", "nt_trend", "nt_sleep", "insta_pick", "insta_sci", "insta_teardown", "insta_bm",
         "insta_worker", "insta_danger"}                    # ★10/31 밤 편(c) 두 줄기 — '심해 직장인' · '위험한 진짜 이유'
-ck("세 채널 줄기 전부(왕별이 11 · Nine Tails 5 · 인스타 6) · 확인 실패 없음", set(by) == WANT
+ck("세 채널 줄기 전부(왕별이 12 · Nine Tails 5 · 인스타 6) · 확인 실패 없음", set(by) == WANT
    and not any(r["limit"] == "error" for r in rows), sorted(set(by) ^ WANT) or [r["note"] for r in rows if r["limit"] == "error"])
 ck("한계 종류는 다섯 중 하나 · 채널 이름", all(r["limit"] in RW.LIMITS for r in rows) and all(r["ch"] in RW.CHANNELS for r in rows))
 ck("끝없음: 매일 운세·띠 테마·내 것 찾기·풀이형·골라보기 (마지막 날·남은 날 없음)",
@@ -138,9 +138,12 @@ _ny_folded = bool(NS.SERIES_UNTIL and NS.SERIES_UNTIL < _end + dt.timedelta(days
 _ny_ok = ((far["wb_newyear_series"]["limit"] == "off" and far["wb_newyear_series"]["ended"]
            and "wb_newyear_series" not in {r["id"] for r in RW.low(list(far.values()))}) if _ny_folded
           else (far["wb_newyear_series"]["days_left"] == 0 and "wb_newyear_series" in {r["id"] for r in RW.low(list(far.values()))}))
-ck("두 시리즈의 마지막 날 다음 날: 깊이 보기는 끝(0일) → 경고 · 신년 시리즈는 끝(0일) → 경고, 접었으면(SERIES_UNTIL) 꺼짐·경고 없음"
+_lf_ok = ((far["wb_lf27"]["limit"] == "off" and far["wb_lf27"]["ended"] and "wb_lf27" not in {r["id"] for r in RW.low(list(far.values()))})
+          if RW.LF27_STOPPED <= _end + dt.timedelta(days=1)
+          else (far["wb_lf27"]["days_left"] == 0 and "wb_lf27" in {r["id"] for r in RW.low(list(far.values()))}))
+ck("두 시리즈의 마지막 날 다음 날: 깊이 보기는 멈췄으면(LF27_STOPPED) 꺼짐·경고 없음 · 신년 시리즈는 끝(0일) → 경고, 접었으면(SERIES_UNTIL) 꺼짐·경고 없음"
    " · 매일 운세는 그대로 끝없음",
-   far["wb_lf27"]["days_left"] == 0 and "wb_lf27" in {r["id"] for r in RW.low(list(far.values()))} and _ny_ok
+   _lf_ok and _ny_ok
    and far["wb_daily"]["days_left"] is None, far["wb_newyear_series"])
 _lf = by["wb_lf27"]["days_left"]
 ck("--warn 을 바꾸면 경고 범위가 바뀐다(깊이 보기 남은 날 + 1 → 깊이 보기도 · 기본 14일엔 아님)",

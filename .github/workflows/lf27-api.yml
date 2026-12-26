@@ -28,7 +28,8 @@ concurrency:
 
 jobs:
   write:
-    if: (vars.LF27_API || '1') != '0'
+    # ★2026-12-26 멈춤: 사용자 "불필요한 api사용이 있으면 정리를 하거나 해야할듯??" — 한 편 0.45~0.70달러에 12/9~12/25 아홉 편이 4~42회였다(E28까지 쓰지 않고 멈춘다). 롱폼 자리는 3D 이야기(wb-story.yml)가 쓴다. 다시 켜기 = 레포 변수 LF27_API=1
+    if: (vars.LF27_API || '0') != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

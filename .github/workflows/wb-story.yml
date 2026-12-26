@@ -1,0 +1,280 @@
+name: 왕별이 3D 이야기 — 주제 찾기 · 대본 · 사실 확인 · 3D 장면(Claude API) → 렌더 → 하루 최대 세 편 예약 공개
+
+# 2026-12-26 사용자 "이 느낌으로 가자" → "매번 새로운 주제, 요즘 핫한 주제" → "매일매일 2~3편" → "한달 기준 최대가 가능하게해서 만들어봐"
+#   → "무조건 다 똑같은 형태로 할필요는 없거든?? 다양한 형태를 구상하고 로테이션을 돌아도 좋고".
+# 꼴: 전개 · 화면 느낌 · 목소리 · 음악 · 썸네일 색이 다른 열 가지를 돌려 쓴다(story3d/shapes.py). 성적이 쌓이면 잘된 꼴이 더 자주 나온다.
+# 칸: 20:00 → 12:50 → 17:30 KST(중요한 칸부터 · 쇼츠와 안 겹치게 · STORY_SLOTS). 36시간 앞까지 빈 칸을 채운다(story3d/run.py plan).
+# ★한 실행이 한 편이다. 끝나면 'next' 잡이 저를 다시 불러 다음 빈 칸으로 간다(예약은 하루 두 번쯤만 깨서 그것만으론 세 편이 안 된다).
+#   만들 칸이 없거나, 오늘까지 쓸 몫을 다 썼거나, 이번 실행이 실패했으면 안 부른다. 다음 예약이 다시 본다.
+#   ① 준비된 편(story3d/stock.json)이 있으면 그것부터 ② 없으면 봇이 새로 쓴다(tools/story_api.py · 배치로 물어 토큰 값 절반)
+#   ③ 목소리(공개 모델 · CPU) → 1920x1080 렌더 → 소리 → mp4 (story3d/build.py · 집 장비를 안 쓴다 → 쇼츠 만드는 밤 시간과 안 부딪친다) ④ 유튜브에 예약으로 올린다
+# 사용자는 공개 전에 유튜브 스튜디오에서 미리 볼 수 있다(예약됨으로 보인다). 마음에 안 들면 거기서 지우면 된다.
+# 기록: data/story3d 브랜치(state.json · 봇이 쓴 편 · 쓰던 편). 고아 커밋 하나로 강제. ⚠️ main·routine/* 에는 아무것도 올리지 않는다.
+# 돈: 달 한도 STORY_MONTH_USD(기본 165)를 날짜만큼 나눠 쓴다 · 편 한도 STORY_EP_USD(기본 5) · 한 칸에 세 번까지. 결제 수단이 없어 크레딧이 바닥나면 거절될 뿐이다.
+# 모델: 대본과 사실 확인 STORY_MODEL(Opus) · 주제 찾기와 장면 STORY_SCENE_MODEL(Sonnet).
+# 끄기: 레포 변수 STORY3D=0. 비밀은 필요한 단계에만 준다 — 봇이 쓴 장면을 찍는 일과 유튜브 토큰은 다른 잡이다.
+# 손으로: Run workflow → topic 에 주제를 적으면 그걸로 쓴다(꼴은 봇이 주제에 맞는 것으로 · shape 에 적으면 그 꼴로). no_upload 를 켜면 올리지 않고 영상만 아티팩트로 남긴다.
+
+on:
+  schedule:
+    - cron: "52 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "이 주제로 만들기(비우면 준비된 편이나 봇이 고른 주제)"
+        type: string
+        default: ""
+      shape:
+        description: "꼴(비우면 알아서 돌린다)"
+        type: choice
+        options: ["", what_if, then_now, talk, quiz, race, follow, inside, map, day, quiet]
+        default: ""
+      no_upload:
+        description: "올리지 않고 영상만 만들기(아티팩트로)"
+        type: boolean
+        default: true
+      force_private:
+        description: "비공개로 올리기(예약 공개 없음)"
+        type: boolean
+        default: false
+      chain:
+        description: "(워크플로가 저를 이어 부를 때만 쓴다)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wb-story
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Seoul
+  PYTHONUTF8: "1"
+  DATA_BRANCH: data/story3d
+  STORY_SLOTS: ${{ vars.STORY_SLOTS || '20:00,12:50,17:30' }}
+  STORY_MONTH_USD: ${{ vars.STORY_MONTH_USD || '165' }}
+
+jobs:
+  make:
+    if: (vars.STORY3D || '1') != '0'
+    runs-on: ubuntu-latest
+    # 어림: 봇 쓰기 1~3시간(배치를 기다린다 · 2시간 50분이 지나면 바로 묻는다) · 목소리 2분 · 렌더 25~50분(1080p · 코어 넷) · 묶기 5분
+    timeout-minutes: 350
+    permissions:
+      contents: write          # data/story3d 에만 민다(아래 '기록' 단계 하나)
+    outputs:
+      go: ${{ steps.plan.outputs.go }}
+      slot: ${{ steps.plan.outputs.slot }}
+    env:
+      STORY_MODEL: ${{ vars.STORY_MODEL || 'claude-opus-5-6' }}
+      STORY_SCENE_MODEL: ${{ vars.STORY_SCENE_MODEL || 'claude-sonnet-5-6' }}
+      STORY_EFFORT: ${{ vars.STORY_EFFORT || 'medium' }}
+      STORY_EP_USD: ${{ vars.STORY_EP_USD || '5' }}
+      STORY_BATCH: ${{ vars.STORY_BATCH || '1' }}
+      STORY_TOPIC: ${{ inputs.topic }}
+      STORY_SHAPE: ${{ inputs.shape }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 기록 받기(data/story3d) · 이번에 만들 칸
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          CHAIN: ${{ inputs.chain }}
+        run: |
+          set -euo pipefail
+          ST="$RUNNER_TEMP/state"; mkdir -p "$ST"
+          # ★브랜치가 아직 없을 때만 빈 기록으로 시작한다. 못 받은 것이면 멈춘다(지난 기록을 빈 것으로 덮지 않게)
+          if git ls-remote --exit-code --heads origin "$DATA_BRANCH" > /dev/null; then
+            git fetch -q --no-tags --depth=1 origin "+refs/heads/$DATA_BRANCH:refs/remotes/origin/$DATA_BRANCH"
+            git archive "origin/$DATA_BRANCH" | tar -x -C "$ST"
+          else
+            RC=$?; if [ "$RC" -ne 2 ]; then echo "::error::기록 브랜치를 확인하지 못했다($RC)"; exit 1; fi
+          fi
+          M=""; if [ "$EVENT" = "workflow_dispatch" ] && [ "$CHAIN" != "true" ]; then M="--manual"; fi
+          python3 story3d/run.py plan --state "$ST" $M | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.go == '1'
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        if: steps.plan.outputs.go == '1'
+        with:
+          node-version: "22"
+
+      - name: 의존성(목소리 · 3D · ffmpeg)
+        if: steps.plan.outputs.go == '1'
+        run: |
+          set -euo pipefail
+          command -v ffmpeg > /dev/null 2>&1 || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
+          python -m pip install -q -r story3d/requirements.txt
+          cd story3d/kit && npm install --no-audit --no-fund --silent && npx playwright install --with-deps chromium
+
+      - name: 테스트(깨진 코드로는 만들지 않는다)
+        if: steps.plan.outputs.go == '1'
+        run: python tools/test_story3d.py
+
+      - name: 새 편 쓰기(Claude API)
+        id: write
+        if: steps.plan.outputs.go == '1' && steps.plan.outputs.src == 'api'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SLOT: ${{ steps.plan.outputs.slot }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::시크릿 ANTHROPIC_API_KEY 없음"; exit 1; fi
+          for B in trend-radar scout; do
+            mkdir -p "$RUNNER_TEMP/$B"
+            if git fetch -q --no-tags --depth=1 origin "data/$B"; then git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/$B"; fi
+          done
+          F=""; if [ -n "$STORY_TOPIC$STORY_SHAPE" ]; then F="--fresh"; fi       # 주제나 꼴을 적었으면 쓰던 것은 버린다
+          python tools/story_api.py write --out "$RUNNER_TEMP/state/draft" --work "$RUNNER_TEMP/w" --day "${SLOT:0:10}" \
+            --state "$RUNNER_TEMP/state" --radar "$RUNNER_TEMP/trend-radar" --scout "$RUNNER_TEMP/scout" $F
+
+      # 꼴마다 배경음이 다르다. 유튜브 오디오 보관함 곡은 잠겨 있고(공개 레포), 못 풀면 짐노페디로 간다(story3d/sound.track)
+      - name: 배경음 곡 풀기
+        if: steps.plan.outputs.go == '1'
+        env:
+          SHORTS_BGM_KEY: ${{ secrets.SHORTS_BGM_KEY }}
+        run: |
+          if [ -z "$SHORTS_BGM_KEY" ]; then echo "배경음 열쇠 없음 — 짐노페디로"; exit 0; fi
+          python tools/bgm_pack.py unpack || echo "::warning title=배경음 곡 풀기 실패::짐노페디로 간다"
+
+      - name: 목소리 · 렌더 · 묶기
+        id: render
+        if: steps.plan.outputs.go == '1'
+        env:
+          SRC: ${{ steps.plan.outputs.src }}
+          SLUG: ${{ steps.plan.outputs.slug }}
+        run: |
+          set -euo pipefail
+          O="$RUNNER_TEMP/out"; mkdir -p "$O"
+          if [ "$SRC" = "stock" ]; then EP="story3d/eps/$SLUG"; else EP="$RUNNER_TEMP/state/draft"; fi
+          python story3d/build.py all "$EP" --work "$RUNNER_TEMP/w" --out "$O/story.mp4" --pr 1.5 --info "$O/info.json"
+          mkdir -p "$O/ep" && cp "$EP"/*.js* "$O/ep/"
+          { echo "### $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["title"])' "$O/ep/episode.json")"; echo '```json'; cat "$O/info.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # 쓴 돈 · 시도 횟수 · 쓰던 편은 실패해도 남긴다(다음에 이어서 쓴다)
+      - name: 기록(data/story3d · 고아 커밋 하나 · 강제)
+        if: always() && steps.write.outcome != 'skipped' && steps.write.outcome != ''
+        env:
+          SLOT: ${{ steps.plan.outputs.slot }}
+          DRY: ${{ inputs.no_upload }}
+          WROTE: ${{ steps.write.outcome }}
+        run: |
+          set -euo pipefail
+          ST="$RUNNER_TEMP/state"
+          N=""; if [ "$DRY" = "true" ]; then N="--no-upload"; fi
+          if [ "$WROTE" != "success" ]; then N="$N --failed"; fi
+          python3 story3d/run.py spent --state "$ST" --slot "$SLOT" --api "$ST/draft/api.json" $N
+          bash story3d/push_state.sh "$ST" "쓰기 $SLOT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.render.outcome == 'success'
+        with:
+          name: story-${{ steps.plan.outputs.slot }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/out
+          retention-days: 14
+
+      - name: 쓰다 만 것 보관(고칠 때 보려고)
+        if: failure() && steps.write.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: story-draft-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/state/draft
+            ${{ runner.temp }}/w/sheet_*.jpg
+          retention-days: 14
+          if-no-files-found: ignore
+
+  upload:
+    needs: make
+    if: needs.make.outputs.go == '1' && !inputs.no_upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write          # data/story3d 에만 민다
+    env:
+      I18N_LOCALIZE: "0"
+      I18N_CAPTIONS: "0"
+      SLOT: ${{ needs.make.outputs.slot }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: pipeline/requirements.txt
+
+      - name: 의존성
+        run: python -m pip install -q -r pipeline/requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: story-${{ needs.make.outputs.slot }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/out
+
+      - name: YouTube 자격증명(같은 채널 확장 스코프 토큰)
+        env:
+          YT_CLIENT_SECRET_JSON: ${{ secrets.YT_CLIENT_SECRET_JSON }}
+          YT_TOKEN_JSON_NOVEL: ${{ secrets.YT_TOKEN_JSON_NOVEL }}
+          YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON }}
+        run: |
+          set -euo pipefail
+          mkdir -p pipeline/secrets
+          [ -n "$YT_CLIENT_SECRET_JSON" ] && printf '%s' "$YT_CLIENT_SECRET_JSON" > pipeline/secrets/client_secret.json
+          T="${YT_TOKEN_JSON_NOVEL:-$YT_TOKEN_JSON}"
+          if [ -z "$T" ]; then echo "::error::업로드 토큰 없음"; exit 1; fi
+          printf '%s' "$T" > pipeline/secrets/token_novel.json
+
+      - name: 예약으로 올리기 → 기록
+        env:
+          PRIVATE: ${{ inputs.force_private }}
+        run: |
+          set -euo pipefail
+          ST="$RUNNER_TEMP/state"; O="$RUNNER_TEMP/out"; mkdir -p "$ST"
+          if git ls-remote --exit-code --heads origin "$DATA_BRANCH" > /dev/null; then
+            git fetch -q --no-tags --depth=1 origin "+refs/heads/$DATA_BRANCH:refs/remotes/origin/$DATA_BRANCH"
+            git archive "origin/$DATA_BRANCH" | tar -x -C "$ST"
+          else
+            RC=$?; if [ "$RC" -ne 2 ]; then echo "::error::기록 브랜치를 확인하지 못했다($RC)"; exit 1; fi
+          fi
+          P=""; if [ "$PRIVATE" = "true" ]; then P="--private"; fi
+          python story3d/run.py upload --state "$ST" --slot "$SLOT" --ep "$O/ep" --video "$O/story.mp4" --thumb "$O/story_thumb.jpg" --info "$O/info.json" $P
+          SLUG=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["slug"])' "$O/ep/episode.json")
+          if [ ! -f "story3d/eps/$SLUG/episode.json" ]; then mkdir -p "$ST/eps/$SLUG" && cp "$O"/ep/* "$ST/eps/$SLUG/" && rm -rf "$ST/draft"; fi
+          bash story3d/push_state.sh "$ST" "올림 $SLOT $SLUG"
+
+  # 다음 빈 칸이 있으면 저를 다시 부른다(기본 토큰으로도 workflow_dispatch 는 된다). 실패한 뒤에는 안 부른다 — 헛돌지 않게.
+  next:
+    needs: [make, upload]
+    if: needs.make.outputs.go == '1' && needs.upload.result == 'success' && (github.event_name == 'schedule' || inputs.chain)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write           # 이 워크플로를 다시 부르는 데만 쓴다
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 다음 빈 칸이 있으면 이어서
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ST="$RUNNER_TEMP/state"; mkdir -p "$ST"
+          git fetch -q --no-tags --depth=1 origin "+refs/heads/$DATA_BRANCH:refs/remotes/origin/$DATA_BRANCH"
+          git archive "origin/$DATA_BRANCH" | tar -x -C "$ST"
+          P=$(python3 story3d/run.py plan --state "$ST"); echo "$P"
+          if grep -q '^go=1' <<< "$P"; then gh workflow run wb-story.yml --ref main -f no_upload=false -f chain=true; else echo "여기까지"; fi

@@ -36,7 +36,8 @@ concurrency:
 
 jobs:
   night:
-    if: (vars.RADIO_NIGHT || '1') != '0'
+    # ★2026-12-26 멈춤: 사용자 "불필요한 api사용이 있으면 정리를 하거나 해야할듯??" — 하루 0.4~1.0달러를 쓰는데 12/7~12/25 열아홉 편이 편당 0~22회였다. 20:00 칸은 3D 이야기(wb-story.yml)가 쓴다. 다시 켜기 = 레포 변수 RADIO_NIGHT=1
+    if: (vars.RADIO_NIGHT || '0') != '0'
     runs-on: ubuntu-latest
     # 실측(11/28 로컬): 목소리 ~190조각(Spark 한 건씩이면 15~25분) · 빗소리 30분 합성 20초 · 46분 영상 인코딩(10fps).
     #   API 쓰기 1~4분 · 업로드 2~4분. Spark 가 밀리면 늘어난다.

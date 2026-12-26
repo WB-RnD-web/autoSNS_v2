@@ -44,4 +44,7 @@ APT.visible=d>2705;APT.scale.y=Math.max(.001,back(2705,2880,d));CARS.forEach(c=>
 BM.forEach((b,i)=>{const k=sm(L(10)+i*.13,L(10)+.5+i*.13,t);b.m.material.opacity=.42*k;b.h.material.opacity=k;b.m.visible=b.h.visible=k>0});
 five.forEach((m,i)=>{const a=back(L(0)+.5+i*.16,L(0)+1.1+i*.16,t),o=sm(L(4)-.4,L(4)+1,t);m.visible=a>.01&&o<1;m.position.set(cx+(i-2)*2.9,mix(5.7,4.6,o)+Math.sin(t*1.5+i)*.14-(1-a)*3,cz-11.5-o*46);m.rotation.set(-.08,Math.sin(t*.9+i)*.12,Math.sin(t*1.1+i*1.7)*.05);m.scale.setScalar(Math.max(.01,a)*(1-o*.8))});
 const ha=sm(L(2),L(2)+.6,t)*(1-sm(L(10)-.6,L(10),t)),left=Math.max(0,31220-y);K.hud(left<15?'오늘':Math.round(left/10)*10>=10000?Math.floor(left/10000)+'만 '+(Math.round(left%10000/10)*10).toLocaleString()+'년 전':(Math.round(left/10)*10).toLocaleString()+'년 전','산 번호 '+(left<15?8145060:Math.min(8145000,Math.round(8145060*y/31220/100)*100)).toLocaleString()+'장',ha);K.note('매주 5,000원어치(5장), 한 번 산 번호는 빼고',ha);
-K.lab('a','고인돌',17,13.5,-2388,sm(2255,2290,d)*(1-sm(2362,2378,d)));K.lab('b','첨성대',-24,17,-2650,sm(2500,2535,d)*(1-sm(2612,2630,d)));K.lab('c','경복궁',27,28,-2795,sm(2655,2685,d)*(1-sm(2765,2782,d)))}}
+K.lab('a','고인돌',17,13.5,-2388,sm(2255,2290,d)*(1-sm(2362,2378,d)));K.lab('b','첨성대',-24,17,-2650,sm(2480,2510,d)*(1-sm(2560,2580,d)));K.lab('c','경복궁',27,28,-2795,sm(2655,2685,d)*(1-sm(2765,2782,d)))}}
+// 소리: [시각, 이름, 크기, …]
+export const cues=(L,X)=>[...[0,1,2,3,4].map(i=>[L(0)+.55+i*.16,'pop',.22,430+i*45]),[L(4)+2.5,'whoosh',.22,3,150,1300],[L(0),'wind',.05,L(6)-L(0),420,1.5,3],[L(6),'wind',.06,L(8)-L(6),600,2,2],
+...[5,6,7].map(i=>[L(i)-.2,'bell',.13,988,.8]),[X(9)+.25,'bell',.28],...[...Array(16)].map((_,i)=>[L(10)+.1+i*.13,'bell',.07,1046*2**([0,2,4,7,9][i%5]/12),.6])];

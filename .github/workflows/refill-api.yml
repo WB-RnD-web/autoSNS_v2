@@ -29,7 +29,8 @@ concurrency:
 
 jobs:
   fill:
-    if: (vars.REFILL_API || '1') != '0'
+    # ★2026-12-26 멈춤: 사용자 "불필요한 api사용이 있으면 정리를 하거나 해야할듯??" — 채울 줄이 '2027 깊이 보기' 하나뿐인데 그 줄을 멈췄다. 다시 켜기 = 레포 변수 REFILL_API=1
+    if: (vars.REFILL_API || '0') != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

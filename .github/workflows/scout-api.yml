@@ -38,7 +38,8 @@ jobs:
       TZ: Asia/Seoul
       PYTHONIOENCODING: utf-8
       DATA_BRANCH: data/scout
-      SCOUT_MODEL: ${{ vars.SCOUT_MODEL || 'claude-opus-5-6' }}
+      SCOUT_API: ${{ vars.SCOUT_API || '0' }}
+      SCOUT_MODEL: ${{ vars.SCOUT_MODEL || 'claude-sonnet-5-6' }}   # ★12/26 찾아 모으는 일이라 Sonnet
       SCOUT_EFFORT: ${{ vars.SCOUT_EFFORT || 'high' }}
       SCOUT_EVERY_DAYS: ${{ vars.SCOUT_EVERY_DAYS || '7' }}
     steps:
@@ -67,6 +68,11 @@ jobs:
           mkdir -p "$W/scout" "$RUNNER_TEMP/radar"
           if git fetch -q --no-tags --depth=1 origin "+refs/heads/$DATA_BRANCH:refs/remotes/origin/$DATA_BRANCH"; then
             git archive "origin/$DATA_BRANCH" | tar -x -C "$W/scout"
+          fi
+          # ★2026-12-26 멈춤(사용자 "불필요한 api사용이 있으면 정리"): 찾아 둔 후보가 접은 채널 것이라 쓰는 곳이 없었다. 3D 이야기 봇이 편마다 직접 찾는다.
+          #   이 워크플로가 끝나야 맥박이 돌아서 깨기만 하고 건너뛴다. 손으로 돌리면 예전처럼 찾는다. 예약까지 다시 켜기 = 레포 변수 SCOUT_API=1
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_run" ]; then
+            if [ "$SCOUT_API" = "0" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; echo "::notice::정찰은 멈춰 있다(SCOUT_API)"; exit 0; fi
           fi
           if [ "${{ github.event_name }}" != "push" ]; then
             EVERY="$SCOUT_EVERY_DAYS"

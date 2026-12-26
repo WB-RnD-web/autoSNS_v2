@@ -37,6 +37,7 @@ FALLBACK = os.environ.get("PULSE_FALLBACK_MODEL", "claude-opus-5-6")   # MODEL �
 EFFORT = os.environ.get("PULSE_EFFORT", "high")
 SCOUT_MAX_AGE = 7     # 웹 정찰(주 1회)이 오늘 것이 없으면 이 날 수 안의 가장 최근 것을 읽는다
 # 달러 / 100만 토큰(입력, 출력, 캐시 읽기) — 캐시 쓰기는 입력의 1.25배
+EVERY_DAYS = 7                          # ★12/26 해석은 이레에 한 번(+판정일). 하루 0.34~0.38달러인데 날마다 읽는 사람이 없었다
 PRICE = {"claude-opus-5-6": (4.0, 20.0, 0.20), "claude-sonnet-5-6": (2.0, 10.0, 0.10),
          "claude-opus-5-5": (4.0, 20.0, 0.20), "claude-sonnet-5-5": (2.0, 10.0, 0.10)}
 EDITABLE = ("tools/pulse_experiments.json", "tools/pulse_formats.json")
@@ -296,6 +297,21 @@ def write(day: str, out_root: str, radar_dir: str, client=None, checker=None, ro
     return info
 
 
+def due(day: str, out_root: str, every: int = EVERY_DAYS) -> tuple[bool, str]:
+    """오늘 API 로 해석할 차례인가 — 판정일이 온 실험이 있거나, 마지막 해석(fill.json)이 every 일 넘었으면."""
+    today = dt.date.fromisoformat(day)
+    P = PU.load(os.path.join(out_root, day, "pulse.json"), {}) or {}
+    j = [e["id"] for e in P.get("experiments") or [] if e.get("status") == "scheduled" and e.get("judge") and e["judge"] <= day]
+    if j:
+        return True, "판정일이 온 실험: " + ", ".join(j)
+    last = max((d for d in (os.listdir(out_root) if os.path.isdir(out_root) else []) if re.fullmatch(r"20\d\d-\d\d-\d\d", d) and d < day
+                and os.path.exists(os.path.join(out_root, d, "fill.json"))), default="")
+    if not last:
+        return True, "지난 해석이 없다"
+    n = (today - dt.date.fromisoformat(last)).days
+    return n >= every, f"마지막 해석 {last}({n}일 전) · {every}일마다 한 번"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="채널 맥박 해석을 API 로 쓴다")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -303,7 +319,15 @@ def main() -> int:
     w.add_argument("--day", required=True)
     w.add_argument("--dir", default=os.path.join("output", "pulse"))
     w.add_argument("--radar", required=True)
+    q = sub.add_parser("due")
+    q.add_argument("--day", required=True)
+    q.add_argument("--dir", default=os.path.join("output", "pulse"))
+    q.add_argument("--every", type=int, default=EVERY_DAYS)
     a = ap.parse_args()
+    if a.cmd == "due":
+        go, why = due(a.day, a.dir, a.every)
+        print(f"due={int(go)}\nwhy={why}")
+        return 0
     info = write(a.day, a.dir, a.radar)
     t = info["tokens"]
     print(f"🧾 {'→'.join(dict.fromkeys(info['models']))} · 시도 {info['tries']} · 입력 {t['input']:,}(캐시 쓰기 {t['cache_write']:,} · 읽기 {t['cache_read']:,})"

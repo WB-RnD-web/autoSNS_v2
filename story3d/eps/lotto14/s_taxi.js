@@ -19,3 +19,5 @@ return t=>{const o=V*t;loop.forEach(([g,x])=>{const k=((x-o)%LEN+LEN)%LEN;g.posi
 opp.forEach((q,i)=>{const k=((q.p-(V+15)*t)%368+368)%368;q.g.position.set(k-150,.05,-3.2)});
 const m=back(L(3)+1.6,L(3)+2.4,t)*(1-sm(L(4)-.3,L(4)+.6,t));mb.visible=m>.01;mb.scale.setScalar(Math.max(.01,m));mb.position.set(0,3.4+Math.sin(t*1.6)*.12,3.1);mb.rotation.y=-.5+(t-L(3))*.16;K.lab('m','세금 떼고 14억',0,5.9,3.1,sm(L(3)+2.2,L(3)+2.6,t)*(1-sm(L(4)-.5,L(4)-.1,t)));
 const p=sm(L(4)+2.6,X(4),t);pol.visible=p>0;pol.position.set(mix(-70,-15,p),.05,3.1);const f=.5+.5*Math.sin(t*7.5);gr.material.opacity=f;gb.material.opacity=1-f;pr.material.emissiveIntensity=.3+2.5*f;pb.material.emissiveIntensity=.3+2.5*(1-f);plr.position.set(pol.position.x+3,4,3);plr.color.set(f>.5?0xff3a2a:0x3a6bff);plr.intensity=p>0?40*Math.abs(f-.5):0;K.hud('','',0);K.note('',0)}}
+// 소리: [시각, 이름, 크기, …]
+export const cues=(L,X,DUR)=>[[0,'wind',.10,DUR,170,1.2,1.2],[L(3)+1.6,'pop',.3,500],[L(4)+2.2,'siren',.035,X(4)-L(4)-1.8]];
