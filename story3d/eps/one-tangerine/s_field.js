@@ -16,13 +16,14 @@ const kitG=K=>{const {T,R}=K;const G={};
  // 뭉치
  G.many=(n,f,p)=>K.inst(geo,G.om,n,(o,c,i)=>{f(o,c,i);const v=.9+R()*.16;c.setRGB(v,v*(.93+R()*.1),v)},p);
  return G};
+// 한라산: 바다에서 보면 아주 넓고 완만한 방패 모양. 꼭대기만 작고 뭉툭하게 솟고(한쪽이 더 가파름), 눈은 꼭대기 언저리에만, 비탈에는 둥근 오름 몇 개
+const halla=(K,x,z,w,h,p=K.S)=>{const {T}=K,PI=Math.PI,NX=230,NZ=30,P=[],c=[],I=[],q=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s)},vn=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),f=a-i,g=b-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return mix(mix(q(i,j),q(i+1,j),u),mix(q(i,j+1),q(i+1,j+1),u),v)},OR=[[-.62,.3,.034,.075],[-.43,.42,.042,.085],[-.3,.5,.03,.06],[.3,.44,.036,.075],[.47,.36,.046,.09],[.66,.28,.034,.08],[.8,.2,.03,.06],[-.8,.2,.032,.06]],low=new T.Color(0x86ad72),mid=new T.Color(0x47756f),sn=new T.Color(0xf3f8fc),d=new T.Color();
+  for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const s=i/NX*2-1,u=Math.sign(s)*Math.pow(Math.abs(s),1.45),v=j/NZ*2-1,r=Math.min(1,Math.hypot(u,v)),du=u-.03,e=Math.hypot(du/(du<0?.125:.07),v/.3);let y=.64*Math.pow(Math.cos(r*PI/2),1.1)+.36*Math.exp(-Math.pow(e,2.5))*(1-.12*vn(u*70+9,v*9));for(const m of OR)for(const k of[1,-1]){const b=Math.hypot((u-m[0])/m[2],(v-k*m[1])/.12);if(b<1)y+=m[3]*(1-b*b)}y+=.016*(vn(u*34+50,v*12+5)-.5)*(1-r);P.push(u*w,y*h,v*w*.45);const n=.6*vn(u*46+7,v*16)+.4*vn(u*120+3,v*40),f=clamp((y-.69-.2*(n-.5))*11);d.copy(low).lerp(mid,clamp(y*1.7-.1+.25*(n-.5))).lerp(sn,f*(.82+.18*n));c.push(d.r,d.g,d.b)}
+  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+NX+1;I.push(a,b,a+1,b,b+1,a+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(I);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide,fog:false}));m.position.set(x,-4,z);p.add(m);return m};
 export default function(K,L,X,DUR){const {T,R,S,C}=K;const G=kitG(K);
  // 세상은 귤 크기로 잰다(귤 반지름 1). 나무 키 75, 한라산은 저 멀리
  K.ground(5200,['#7fa561','#a9c98a','#8ab36a','#94b070'],260,'#8fb06a');
- const V=[];for(let i=0;i<=26;i++){const u=i/26;V.push(new T.Vector2(2300*u+30,720*Math.pow(1-u,1.75)+(u<.05?-18:0)))}
- const hg=new T.LatheGeometry(V,56),hp=hg.attributes.position,hc=new Float32Array(hp.count*3),c0=new T.Color(),cs=new T.Color(0xffffff),cg=new T.Color(0x3f6f78),cb=new T.Color(0x86ad72);
- for(let i=0;i<hp.count;i++){const x=hp.getX(i),z=hp.getZ(i),y=hp.getY(i),a=Math.atan2(z,x),n=1+.1*Math.sin(a*7)+.07*Math.sin(a*13+1);hp.setY(i,y*(y>60?n:1));const e=y+70*Math.sin(a*11)+46*Math.sin(a*19+2)+30*Math.sin(a*31);if(e>270)c0.copy(cs);else if(e>190)c0.copy(cg).lerp(cs,.35);else c0.copy(cb).lerp(cg,clamp(y/200));c0.toArray(hc,i*3)}
- hg.setAttribute('color',new T.BufferAttribute(hc,3));hg.computeVertexNormals();const hal=new T.Mesh(hg,new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,side:T.DoubleSide}));hal.position.set(40,-8,-2900);S.add(hal);
+ halla(K,90,-2900,3400,480);
  K.hills(9,1700,2300,70,150,0x7fa86c);const cl=K.clouds(12,2600,620,260,760,.9),cx=cl.map(m=>m.position.x);
  // 귤나무: 짙은 잎 덩어리 + 잎 수백 장 + 귤
  const dk=K.std(0x2f6b33,1,{flatShading:true}),lmI=K.std(0x3f8f38,.6,{side:T.DoubleSide}),bark=K.std(0x6b5138,1),lf=G.leafG(3.6,.95,.8);
