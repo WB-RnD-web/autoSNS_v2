@@ -134,6 +134,8 @@ def check_script(d: dict) -> list[str]:
                 out.append(f"{at}: show 는 두 줄까지, 한 줄 {SHOW_MAX}자까지 — '{plain(show)[:60]}'")
             if re.sub(r"</?b>", "", show) != plain(show) or show.count("<b>") != show.count("</b>"):
                 out.append(f"{at}: show 에는 <b></b> 만 쓴다")
+            if re.search(r"[*#`_\\\n]", show):
+                out.append(f"{at}: show 의 강조는 <b>…</b>, 줄 나누기는 | 하나다(*, #, 줄바꿈 글자가 화면에 그대로 찍힌다)")
             for t in (say, plain(show)):
                 bad = [w for w in APOLOGY + AI_TALK + YOUTH if w in t] + [c for c in MARKS if c in t]
                 if bad:

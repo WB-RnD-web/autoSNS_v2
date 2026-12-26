@@ -1,27 +1,41 @@
-# story3d — 3D로 눈앞에서 보여 주는 이야기 롱폼 (2026-12-26~)
+# story3d: 3D로 눈앞에서 보여 주는 이야기 롱폼 (2026-12-26~)
 
-사용자가 보내 준 쇼츠 4편(바닷물 빼기, 메트로놈, 단위 바꾸기, 주가 자전거)의 느낌을 롱폼으로 옮긴 것.
-"오 느낌난다잉?? 이 느낌으로 가자"(12/26). 배경과 공부한 내용은 `docs/handoff/knowledge/07` 21절.
+사용자가 보내 준 쇼츠 4편(바닷물 빼기, 메트로놈, 단위 바꾸기, 주가 자전거)의 느낌을 몇 분짜리 긴 영상으로 옮긴 것.
+"오 느낌난다잉?? 이 느낌으로 가자" → "한달 기준 최대가 가능하게해서 만들어봐" → "다양한 형태를 구상하고 로테이션을 돌아도 좋고"(12/26).
+배경과 공부한 내용은 `docs/handoff/knowledge/07` 21~22절.
 
-**아직 업로드 자동화에는 붙이지 않았다.** 사람이 돌려서 mp4를 만들고 사용자가 먼저 본다.
+## 어떻게 돌아가나
+`.github/workflows/wb-story.yml` 하나가 다 한다. 집 장비(Spark)는 안 쓴다.
+1. `run.py plan`: 비어 있는 다음 칸(20:00, 12:50, 17:30)을 고르고, 오늘까지 쓸 돈이 남았는지 본다. `stock.json`에 준비된 편이 있으면 그것부터 낸다.
+2. `tools/story_api.py`: 꼴 고르기 → 주제 찾기 → 대본 → 사실 확인 → 장면 코드 → 찍어 보고 고치기 → 마지막 눈 → 썸네일. 중간에 끊겨도 다음에 이어서 쓴다.
+3. `build.py all`: 목소리, 장면 찍기, 효과음과 음악, 1080p 영상, 썸네일.
+4. `run.py upload`: 예약 공개로 올린다. 유튜브 토큰은 봇이 쓴 장면을 찍는 잡에는 없다.
+5. 한 편이 끝나면 다음 칸을 이어서 만든다(GitHub 예약이 하루 두 번쯤만 와서 이렇게 한다).
+
+기록은 `data/story3d` 브랜치에 남는다. `state.json`(낸 편, 달마다 쓴 달러, 칸마다 시도), `eps/`(봇이 쓴 편), `draft/`(쓰던 편).
 
 ## 폴더
-- `lib.js` 하늘, 빛, 물, 집, 차, 나무, 돈, 글씨 같은 공통 부품
-- `ep.html` 한 장면을 띄우는 화면. `window.draw(초)`를 부르면 그 순간이 그려진다(언제 뽑아도 똑같다)
-- `ep1_lotto14/` 첫 편. `script.py`(대본), `s_*.js`(장면), `city.js`(여는 장면과 닫는 장면이 같이 씀)
-  - `s_lake.js`(28년 전 약속 지킨 친구)와 `s_street.js`(네덜란드 옆집)는 첫 편에서 빠졌다. 다음 편 재료
+- `shapes.py` 이야기 꼴 열 가지. 전개, 화면 느낌, 목소리, 음악, 길이가 다르다. 다섯 편 이어서 같은 꼴이 없고, 성적이 쌓이면 잘된 꼴을 더 자주 고른다
+- `kit/` 화면 부품. `lib.js`(하늘, 빛, 물, 집, 차, 글씨), `world.js`(무대와 소품), `fx.js`(영사기 느낌, 문제판, 남은 시간 막대), `city.js`, `ep.html`(화면 틀과 자막), `shot.js`(찍는 도구), `example_stage.js`(본보기 장면)
+- `SCENE_GUIDE.md` 봇이 읽는 장면 쓰는 법
+- `sound.py` 효과음 만들기와 섞기. 곡은 잠근 `pipeline/assets/bgm/*.enc`를 풀어서 쓰고, 못 풀면 짐노페디
+- `eps/` 레포에 있는 편, `stock.json` 먼저 낼 편 순서, `spare/` 첫 편에서 빠진 장면(다음 재료)
 
-## 만드는 순서
-한 폴더에 `lib.js`, `ep.html`, 도구, 편 폴더의 파일, `pipeline/motion/assets/fonts/Pretendard-*.woff2`를 모아 놓고 돌린다.
-1. `npm i three@0.170` , `pip install supertonic soundfile numpy scipy` , 목소리 모델은 Hugging Face `Supertone/supertonic-3`를 `../voice`에
-2. `python tts.py 0 1` 줄마다 F2 목소리(집 장비 없이 CPU로 된다. 50줄에 1분 안쪽)
-3. `python timing.py` 목소리 길이로 자막과 장면 시간을 정한다(`timing.json`)
-4. `node shot.js <장면> still 1,5,9` 몇 장 찍어 보고 고친다
-5. `node shot.js <장면> video <시작장> <끝장> 24` 를 네 개씩 같이 돌린다(720p로 1초에 13장쯤)
-6. `python mix.py` 목소리, 피아노, 효과음 섞기. `python pack.py` 영상으로 묶기. `node thumb.js` 썸네일
+## 편 하나의 생김새
+`episode.json`(제목, 꼴, 장면마다 줄: `say` 읽는 말, `show` 화면 글자, `gap` 쉬는 초, 둘이 말하면 `who`)과 `s_<장면>.js`(그 장면을 그리는 코드).
+`window.draw(초)`를 부르면 그 순간이 그려진다. 언제 뽑아도 똑같다.
+
+## 손으로 해 보기
+```bash
+python story3d/build.py check story3d/eps/lotto14        # 대본과 장면 검사
+python story3d/build.py stills story3d/eps/lotto14 --work <작업 폴더> --scene open   # 한 장면만 몇 장 찍어 보기
+python story3d/build.py all story3d/eps/lotto14 --work <작업 폴더> --out 편.mp4     # 영상까지(720p는 --pr 1)
+python tools/test_story3d.py                             # 꼴, 칸과 돈, 검사, 봇(가짜 API)
+```
+처음 한 번: `npm i three@0.170`(위치는 `STORY_NODE_MODULES`), `pip install -r story3d/requirements.txt`, 목소리 모델은 Hugging Face `Supertone/supertonic-3`(위치는 `STORY_VOICE_DIR`).
 
 ## 지킬 것
-- 사실만 쓴다. 기사 원문을 읽고 숫자는 계산해서 맞춘다. 어림으로 그린 화면에는 화면에 그렇게 적는다.
-- 실제 사건 속 보통 사람은 이름을 밝히지 않는다. 사람 모습은 그리지 않는다(물건으로만 보여 준다).
-- 화면 글자에 HUD 숫자와 이름표가 겹치지 않는지 장면마다 찍어 본다.
-- 목소리는 받아쓰기(faster-whisper)로 확인한다. 세션은 소리를 못 듣는다.
+- 사실만 쓴다. 찾아본 곳이 있는 숫자만 쓰고, 계산한 값은 계산해서 맞춘다.
+- "실제 이야기예요", "거짓말은 없어요" 같은 해명과 "운전 중엔 듣기만 하세요" 같은 당부는 하지 않는다(12/26 사용자). 검사가 막는다.
+- 정치나 정세도 다루지만 편은 들지 않는다. 보통 사람 이름은 밝히지 않고, 사람 얼굴은 그리지 않는다.
+- 목소리는 받아쓰기로 확인한다. 세션은 소리를 못 듣는다.

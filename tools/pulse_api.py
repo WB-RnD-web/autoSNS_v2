@@ -300,12 +300,13 @@ def write(day: str, out_root: str, radar_dir: str, client=None, checker=None, ro
 def due(day: str, out_root: str, every: int = EVERY_DAYS) -> tuple[bool, str]:
     """오늘 API 로 해석할 차례인가 — 판정일이 온 실험이 있거나, 마지막 해석(fill.json)이 every 일 넘었으면."""
     today = dt.date.fromisoformat(day)
-    P = PU.load(os.path.join(out_root, day, "pulse.json"), {}) or {}
-    j = [e["id"] for e in P.get("experiments") or [] if e.get("status") == "scheduled" and e.get("judge") and e["judge"] <= day]
-    if j:
-        return True, "판정일이 온 실험: " + ", ".join(j)
     last = max((d for d in (os.listdir(out_root) if os.path.isdir(out_root) else []) if re.fullmatch(r"20\d\d-\d\d-\d\d", d) and d < day
                 and os.path.exists(os.path.join(out_root, d, "fill.json"))), default="")
+    P = PU.load(os.path.join(out_root, day, "pulse.json"), {}) or {}
+    # 판정일은 한 번만 — 판정 PR 이 며칠 안 머지돼도 날마다 다시 해석하지 않는다
+    j = [e["id"] for e in P.get("experiments") or [] if e.get("status") == "scheduled" and e.get("judge") and last < e["judge"] <= day]
+    if j:
+        return True, "판정일이 온 실험: " + ", ".join(j)
     if not last:
         return True, "지난 해석이 없다"
     n = (today - dt.date.fromisoformat(last)).days
