@@ -90,7 +90,7 @@ export default function(K,L,X,DUR){const {T,R,S,C}=K;
     const pv=sm(L(4)+1.6,L(4)+4,t);pile.set(t<L(6)?pv:0,0,.1,.6,4);
     // 돈다발
     const fill=sm(L(5)-.3,X(5),t),load=sm(L(7)-.6,L(7)+.9,t);
-    for(let i=0;i<N;i++){const p=spots[i],u=clamp((fill*1.08-i/N)/.08,0,1);dum.position.set(p[0],p[1]+(1-u)*3,p[2]);dum.rotation.set(0,p[3],0);dum.scale.setScalar(u>0?1:.001);dum.updateMatrix();q1.setMatrixAt(i,dum.matrix);q2.setMatrixAt(i,dum.matrix)}
+    for(let i=0;i<N;i++){const p=spots[i],u=clamp((fill*1.16-i/N)/.16,0,1);dum.position.set(p[0],p[1]+(1-u)*(1-u)*.9,p[2]);dum.rotation.set(0,p[3],0);dum.scale.setScalar(u>0?1:.001);dum.updateMatrix();q1.setMatrixAt(i,dum.matrix);q2.setMatrixAt(i,dum.matrix)}
     q1.instanceMatrix.needsUpdate=true;q2.instanceMatrix.needsUpdate=true;
     const grow=1+2.6*sm(L(6)+.8,X(6),t);mnt.scale.setScalar(Math.max(.01,grow*(1-load)));mnt.visible=fill>0&&load<.99;
     mg.material.opacity=.45*fill*(1-load);mg.position.y=2*grow;mg.scale.setScalar(9*grow);
