@@ -38,6 +38,7 @@ ROOT = os.path.dirname(HERE)
 S3 = os.path.join(ROOT, "story3d")
 sys.path.insert(0, HERE)
 sys.path.insert(0, S3)
+import almanac as AL  # noqa: E402
 import build as B  # noqa: E402
 import shapes as SH  # noqa: E402
 
@@ -56,7 +57,10 @@ TRIES = 3                               # 한 편을 이어서 써 보는 횟수
 LANES = {"now": "요즘 뉴스에서 다들 궁금해하는 것(정세 · 경제 · 나라 살림 · 바뀌는 제도)",
          "people": "돈이나 운명이 뒤집힌 사람들의 진짜 이야기(이름은 안 밝힌다)",
          "wonder": "만약에 · 왜 그럴까(자연 · 우리 땅과 바다 · 과학 · 생활 속 궁금증)",
-         "past": "우리가 살아온 시절의 진짜 뒷이야기(그 다리, 그 고속도로, 그 물건은 어떻게 생겼나)"}
+         "past": "우리가 살아온 시절의 진짜 뒷이야기(그 다리, 그 고속도로, 그 물건은 어떻게 생겼나)",
+         "day": "이맘때 이야기(나가는 날짜에 있었던 유명한 일 · 절기와 명절 · 이 계절의 날씨와 먹거리와 풍경)"}
+
+TODAY = re.compile(r"년 전 오늘|바로 오늘|오늘이 바로|오늘[이은] (?:무슨 날|" + "|".join(sorted({*AL.TERMS, *AL.SUN.values(), *AL.MOON.values(), "설", "섣달그믐"})) + ")")
 
 VOICE = """말투(제일 중요하다):
 - 옆집 사는 다정한 사람이 어르신께 얘기해 드리듯 쓴다. '~요', '~거든요', '~더라고요', '~잖아요', '~대요'를 섞는다. '~습니다'만 이어지면 안 된다.
@@ -74,6 +78,7 @@ RULES = """다루면 안 되는 것:
 - 살아 있는 사람을 나쁘게 말하기. 보통 사람의 이름, 사는 곳, 얼굴. 확인 안 된 의혹.
 - 정치와 정세는 다뤄도 되지만 어느 편도 들지 않는다. 정당, 후보, 정치인을 칭찬하거나 탓하지 않는다. '우리 살림에 무슨 일이 생기나'로 푼다.
 - 많은 사람이 죽은 사고나 범죄를 구경거리로 만들기. 병을 고친다는 얘기. 어떤 주식이나 코인을 사라 팔라는 얘기.
+- 전래 동화나 전설을 줄거리로 삼기. 종교 행사를 권하거나 풀이하기.
 - 뉴스를 그대로 읽어 주기. 다른 채널 영상을 옮기기. 기사 문장을 그대로 베끼기.
 """
 
@@ -88,19 +93,22 @@ RESEARCHER = f"""너는 한국 유튜브 채널 '왕별이'의 이야기꾼이�
 - 크기, 높이, 거리, 개수처럼 3D로 보여 줄 것이 있다. 움직임이 있다(차오른다, 무너진다, 쌓인다, 멈춘다).
 - 어르신 살림이나 살아온 시절과 닿아 있다.
 - 요즘 핫한 것이면 더 좋다. 그래도 영상은 며칠 뒤에 나가니, 하루 만에 뒤집힐 속보는 피한다.
+- 이맘때 이야기도 좋다(채널 주인이 바란 것이다). 나가는 날 앞뒤 사흘에 있었던 유명한 일, 곧 올 절기와 명절, 지금 한창인 날씨와 먹거리. 다만 날짜가 맞는다는 것만으로는 모자라다. 날짜를 몰라도 재미있는 이야기여야 한다.
 
 갈래(lane): {json.dumps(LANES, ensure_ascii=False)}
-- 지난 두 편과 다른 갈래를 먼저 생각한다. 지난 편 성적이 있으면 잘된 쪽의 까닭을 살린다. 한 번 쓴 주제는 다시 안 쓴다.
+- 지난 두 편과 다른 갈래를 먼저 생각한다. 이맘때 이야기(day)만 줄줄이 이어지지 않게 한다. 지난 편 성적이 있으면 잘된 쪽의 까닭을 살린다. 한 번 쓴 주제는 다시 안 쓴다.
 
 {RULES}
 찾는 법:
-- 한국어로 먼저 검색해서 요즘 무엇이 화제인지 본다. 후보를 다섯 개쯤 견준 다음 하나를 고른다.
+- 한국어로 먼저 검색해서 요즘 무엇이 화제인지 본다. 아래 '나가는 날 달력'에 적힌 쪽도 한 번 열어서 그날 무슨 일이 있었는지 본다.
+- 후보를 다섯 개쯤 견준 다음 하나를 고른다. 그중 한둘은 이맘때 이야기로 한다.
+- 날짜에 얽힌 일이면 그 날짜가 맞는지 다른 자료로 한 번 더 본다. 양력과 음력, 일이 난 날과 알려진 날이 뒤섞인 자료가 많다.
 - 고른 뒤에는 사실을 모은다. 숫자와 날짜는 검색 요약만 믿지 말고 페이지를 열어서 본다. 기사, 공공기관, 논문, 백과를 우선한다.
 - 어느 페이지를 정말로 열었는지는 코드가 따로 적는다. 대본의 뼈대가 되는 숫자와 날짜는 꼭 연 페이지에서 가져온다. 안 열리면 같은 말을 하는 다른 자료를 연다.
 - 자료끼리 숫자가 다르면 careful에 적는다. 확인 못 한 것은 넣지 않는다. '세계에서 제일', '아직도' 같은 말은 지금도 맞는지 본다(그 뒤에 깨진 기록이 많다).
 
 출력은 JSON 객체 하나만(설명, 코드펜스 없이):
-{{"lane":"now|people|wonder|past","topic":"주제 한 줄","question":"처음에 던질 궁금증 한 줄","payoff":"끝에 밝혀지는 것 한 줄","why_now":"왜 지금 볼까",
+{{"lane":"{"|".join(LANES)}","when":"그 날짜에 있었던 일이면 MM-DD(양력), 아니면 빈칸","topic":"주제 한 줄","question":"처음에 던질 궁금증 한 줄","payoff":"끝에 밝혀지는 것 한 줄","why_now":"왜 지금 볼까",
 "shape":"이번 편의 꼴 이름","picture":"그 꼴로 3D에서 벌어질 일 서너 줄","facts":[{{"fact":"한국어 한 문장. 숫자는 자료 그대로","url":"https://…","date":"자료 날짜 또는 ''"}}],
 "careful":"조심할 것","passed":["견줬다가 뺀 후보와 까닭"]}}
 facts는 8~16개, 서로 다른 사이트 세 곳 이상. 대본에 쓸 것만 넣는다."""
@@ -120,6 +128,7 @@ WRITER = f"""너는 한국 유튜브 채널 '왕별이'의 이야기꾼이다. �
 - 옛날 얘기를 할 때 '했어요'와 '해요'가 왔다 갔다 하지 않게 한다. '~대요'만 줄줄이 이어지지 않게 한다.
 - 마지막 장면은 짧게. 듣는 분께 하나 물어보고("댓글에 살짝 적어 주세요") "오늘도 끼니 거르지 마시고요. 또 올게요."처럼 다정하게 끝낸다. 끝인사는 매번 조금씩 다르게.
 - 사실에 없는 숫자나 일은 쓰지 않는다. 자료가 엇갈리면 "기사마다 조금씩 다른데요"처럼 말로 푼다. '만약에'로 상상하는 대목은 상상인 게 말에서 드러나게 한다. 있는 숫자로 해 보는 쉬운 셈과 다정한 물음은 해도 된다.
+- 날짜에 얽힌 이야기라도 '오늘'이라고 하지 않는다. 며칠 뒤에 보시는 분도 많다. '1월 이십일이었어요', '해마다 이맘때면'처럼 말한다.
 - 검색 요약만 본 사실은 이야기의 뼈대로 쓰지 않는다. 쓰더라도 '~라고 하더라고요'로 가볍게.
 
 출력은 JSON 객체 하나만(설명, 코드펜스 없이):
@@ -148,6 +157,7 @@ CHECKER = f"""너는 방송 대본의 사실을 확인하는 사람이다. 대�
 문제로 적을 것:
 - wrong: (고쳐서 다시 확인한다. 끝까지 남으면 이 편은 버린다) 틀렸거나, 자료로 확인이 안 되거나, 자료보다 부풀렸거나, 살아 있는 사람을 나쁘게 말하거나, 한쪽 편을 들었다.
 - fix: (한 번 고치고 넘어간다) 말은 맞지만 오해하기 쉽다. 날짜가 지나면 틀린 말이 된다. 제목이 영상에서 답하지 않는 것을 약속한다.
+날짜에 얽힌 이야기면 그 일이 정말 그 날짜에 있었는지(양력인지 음력인지, 일이 난 날인지 알려진 날인지)와 '몇 년 전' 셈을 꼭 본다.
 어림수(약 814m를 팔백 미터 넘게), 누가 봐도 상상인 대목, 다정한 말은 문제가 아니다. 말투 취향은 적지 않는다.
 
 출력은 JSON 객체 하나만:
@@ -436,7 +446,7 @@ def outside(radar: str | None, scout: str | None) -> str:
     return out
 
 
-def check_research(d: dict, used: list[dict], shape: str = "") -> list[str]:
+def check_research(d: dict, used: list[dict], shape: str = "", day: dt.date | None = None) -> list[str]:
     errs = [f"{k} 가 비었다" for k in ("topic", "question", "payoff", "picture") if not str(d.get(k) or "").strip()]
     if d.get("lane") not in LANES:
         errs.append(f"lane 은 {list(LANES)} 가운데 하나")
@@ -452,6 +462,10 @@ def check_research(d: dict, used: list[dict], shape: str = "") -> list[str]:
         errs.append(f"서로 다른 사이트 {2 if least < 8 else 3}곳 이상(지금 {len(hosts)}곳)")
     if str(d.get("topic")).strip() in {str(u.get("topic") or "").strip() for u in used}:
         errs.append("이미 쓴 주제다")
+    if day and d.get("when") and not AL.fits(day, d["when"]):
+        errs.append(f"when 은 나가는 날({day:%m-%d}) 앞뒤 사흘 안의 MM-DD. 날짜에 얽힌 일이 아니면 빈칸으로 둔다")
+    if day and d.get("lane") == "day" and not AL.names(day) and [e.get("lane") for e in near(used, day)][-1:] == ["day"]:
+        errs.append("바로 앞 편도 이맘때 이야기(day)였다. 다른 갈래로 고른다")
     return errs
 
 
@@ -460,7 +474,7 @@ def research(bot: Bot, ep: str, day: dt.date, state: str | None, radar: str | No
     if os.path.exists(p):
         return jload(p)
     used = past(state)
-    msg = [f"# 오늘 {dt.datetime.now(KST):%Y-%m-%d} · 영상이 나가는 날 {day}", "## 지난 편과 성적", results(used, radar), outside(radar, scout)]
+    msg = [f"# 오늘 {dt.datetime.now(KST):%Y-%m-%d} · 영상이 나가는 날 {day}", f"## 나가는 날 달력\n{AL.note(day)}", "## 지난 편과 성적", results(used, radar), outside(radar, scout)]
     if shape and shape not in SH.SHAPES:
         raise SystemExit(f"꼴 이름은 {list(SH.SHAPES)} 가운데 하나")
     if topic:
@@ -473,7 +487,7 @@ def research(bot: Bot, ep: str, day: dt.date, state: str | None, radar: str | No
     left = [2]                                           # 원문을 거의 안 열었으면 두 번까지 돌려보낸다(페이지 열기가 통째로 막힌 날은 넘어간다)
 
     def chk(x: dict) -> list[str]:
-        errs = check_research(x, used, shape)
+        errs = check_research(x, used, shape, None if topic else day)
         n = sum(page(f["url"]) in bot.opened for f in x["facts"]) if not errs else 0
         if not errs and n < min(5, len(x["facts"]) // 2) and left[0] > 0:
             left[0] -= 1
@@ -508,6 +522,9 @@ def check_draft(d: dict, used: list[dict], shape: str = "what_if") -> list[str]:
         t = str(d.get(k) or "")
         if any(c in t for c in "<>") or any(w in t for w in B.APOLOGY + B.AI_TALK + B.YOUTH):
             errs.append(f"{k}: 쓰지 않는 말이 있다")
+    for at, t in [("title", d.get("title"))] + [(f"{s.get('name')}[{i}]", f"{ln.get('say')} {ln.get('show')}") for s in d["scenes"] for i, ln in enumerate(s.get("lines") or [])]:
+        if TODAY.search(re.sub(r"</?b>", "", str(t or ""))):
+            errs.append(f"{at}: '오늘'이 그날이라고 하지 않는다(며칠 뒤에 보시는 분도 많다). 날짜로 말하거나 '이맘때'라고 한다")
     return errs
 
 
@@ -779,6 +796,12 @@ def write(ep: str, work: str, day: dt.date, state: str | None = None, topic: str
     api_p = os.path.join(ep, "api.json")
     old = jload(api_p, {}) or {}
     if old.get("drop") or len(old.get("runs") or []) > TRIES:      # 버리기로 한 편 · 여러 번 막힌 편은 처음부터
+        shutil.rmtree(ep)
+        os.makedirs(ep)
+        old = {}
+    when = (jload(os.path.join(ep, "research.json"), {}) or {}).get("when")
+    if when and not topic and not AL.fits(day, when):               # 쓰던 편이 늦어져서 그 날짜가 지나갔다
+        print(f"   쓰던 편은 {when} 얘기라 {day} 에는 안 맞는다. 처음부터 다시 쓴다", flush=True)
         shutil.rmtree(ep)
         os.makedirs(ep)
         old = {}
