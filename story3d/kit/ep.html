@@ -7,7 +7,7 @@ body{margin:0;width:1280px;height:720px;overflow:hidden;font-family:P;background
 #note{position:absolute;right:24px;top:20px;font-size:20px;font-weight:700;color:#fff;text-shadow:0 0 4px #10203a,0 0 4px #10203a,0 0 2px #10203a}#fade{position:absolute;inset:0;background:#0b1326;opacity:0}
 /* 꼴마다 다른 느낌(shapes.py 의 look) */
 .film .lab{-webkit-text-stroke:8px #2a1c0c}.film #cap{color:#fff6df;-webkit-text-stroke:9px #2a1c0c}.film #cap b{color:#ffd27a}
-.news #cap{bottom:0;padding:16px 60px 20px;background:linear-gradient(#0d2a5c,#081c40);border-top:7px solid #ff4b3a;-webkit-text-stroke:0;font-size:46px}.news .lab{background:#0d2a5c;color:#fff;-webkit-text-stroke:0;padding:4px 16px;border-radius:9px;border:3px solid #fff}.news .lab:after{display:none}
+.news #cap{bottom:0;padding:16px 60px 20px;min-height:114px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#0d2a5c,#081c40);border-top:7px solid #ff4b3a;-webkit-text-stroke:0;font-size:46px}.news .lab{background:#0d2a5c;color:#fff;-webkit-text-stroke:0;padding:4px 16px;border-radius:9px;border:3px solid #fff}.news .lab:after{display:none}
 .quiz #cap{color:#1b2440;-webkit-text-stroke:0;bottom:34px}.quiz #cap b{color:#d8261c}.quiz #cap span{display:inline-block;background:#fff7dc;border:6px solid #1b2440;border-radius:26px;padding:8px 34px;box-shadow:0 7px 0 #1b2440}
 .mini #cap{color:#3a2413;-webkit-text-stroke:10px #fffaf0}.mini #cap b{color:#d2381e}.mini .lab{color:#3a2413;-webkit-text-stroke:8px #fffaf0}.mini .lab:after{background:#3a2413;box-shadow:0 0 0 2px #fffaf0}
 .talk #cap{color:#fff3a6}.talk #cap.w2{color:#a9e4ff}.talk #cap b{color:#fff}
@@ -32,8 +32,11 @@ window.DUR=E.dur;window.K=K;window.RR=r;
 window.CUES=()=>m.cues?m.cues(L,X,E.dur):[];
 window.draw=t=>{K.fx0(t,look);D(t);let i=-1;
  for(let j=0;j<E.L.length;j++){const nx=j+1<E.L.length?E.L[j+1].s:E.dur;if(t>=E.L[j].s-.05&&t<Math.min(nx-.08,E.L[j].e+.9))i=j}
- if(i!=cur){cap.innerHTML=i<0?'':(look=='quiz'?'<span>':'')+E.L[i].c.replace('|','<br>');cap.className=i>=0&&E.L[i].p==2?'w2':'';cap.style.visibility=i<0?'hidden':'';cur=i}
+ if(i!=cur){cap.innerHTML=i<0?'':(look=='quiz'?'<span>':look=='news'?'<div>':'')+E.L[i].c.replace('|','<br>');cap.className=i>=0&&E.L[i].p==2?'w2':'';cap.style.visibility=i<0?'hidden':'';cur=i}
  if(i>=0){const p=Math.min(1,(t-E.L[i].s+.05)/.2);cap.style.opacity=p;cap.style.transform=`scale(${.88+.12*(1-(1-p)**3)})`}
+ // 뉴스 꼴의 자막 판은 줄이 바뀌어도 그대로 두고 글만 바꾼다(판이 사라졌다 나오면 깜빡인다). 오래 쉴 때만 내린다
+ if(look=='news'){let b=0;E.L.forEach((l,j)=>{const nx=j+1<E.L.length?E.L[j+1].s:E.dur,en=nx-l.e<1.6?nx:l.e+.9;b=Math.max(b,Math.min(sm(l.s-.3,l.s-.05,t),1-sm(en,en+.25,t)))});
+  if(cap.firstChild)cap.firstChild.style.opacity=cap.style.opacity;cap.style.opacity=b;cap.style.visibility=b>0?'':'hidden';cap.style.transform=''}
  // 첫 장면은 바로 시작하고, 마지막 장면은 천천히 어두워진다
  const f=E.first?0:1-sm(0,.55,t);fd.style.opacity=Math.max(f,E.last?sm(E.dur-1.6,E.dur-.2,t):sm(E.dur-.55,E.dur-.05,t));r.render(K.S,K.C)};
 // 글자끼리 겹치거나 화면 밖으로 나간 데를 찾는다(기계 검사)
