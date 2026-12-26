@@ -347,7 +347,7 @@ with tempfile.TemporaryDirectory() as tmp:
     B.prepare, B.node, B.stills, B.sheet, B.thumb = prep, node, lambda *a, **k: {"files": ["a.jpg"], "problems": []}, sheet, thumb
     tick, A.Bot.__init__.__defaults__ = A.Bot.__init__.__defaults__, (None, A.EP_USD, 0., True, 0.)
     fk = Fake(reply)
-    info, out = quiet(A.write, ep, wk, dt.date(2027, 1, 5), tmp, "", None, None, fk)
+    info, out = quiet(A.write, ep, wk, dt.date(2026, 12, 28), tmp, "", None, None, fk)
     E = A.jload(os.path.join(ep, "episode.json"), {})
     ck("처음부터 끝까지: 주제 → 대본(검사에 걸려 한 번 고침) → 사실 확인(틀린 줄 고치고 다시 확인) → 장면 → 마지막 눈 → 썸네일",
        isinstance(info, dict) and not B.check(ep) and E.get("shape") == pk and E["thumb"]["big"] == "이게 뭘까" and os.path.exists(os.path.join(ep, "finished.json")), (info, out[-900:]))
@@ -362,7 +362,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ck("썸네일은 찍힌 것을 보고 고치고, 고친 것도 다시 본다", E["thumb"]["cam"] == [0, 1, 2, 3, 4, 5, 44] and sum("이렇게 나왔다" in t for k, _, t in log if k == "썸네일") == 2)
     ck("쓴 돈이 남는다", info["usd"] > 0 and info["runs"][0]["error"] is None and not info["drop"], info)
     n0 = len(log)
-    quiet(A.write, ep, wk, dt.date(2027, 1, 5), tmp, "", None, None, fk)
+    quiet(A.write, ep, wk, dt.date(2026, 12, 28), tmp, "", None, None, fk)
     ck("다 쓴 편을 다시 돌리면 아무것도 더 묻지 않는다(이어 가기)", len(log) == n0, len(log) - n0)
     A.Bot.__init__.__defaults__ = tick
     for k, v in keep.items():
