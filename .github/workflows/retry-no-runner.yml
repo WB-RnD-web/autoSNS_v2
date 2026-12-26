@@ -25,7 +25,7 @@ on:
       - "IG/Threads 장기토큰 자동 갱신"
       - "왕별이 표 트리거(루틴 대신) — 코드로 스토리보드 → routine/* push → 쇼츠 렌더·업로드"
       - "판정 PR 봇(API) — 판정일이 지난 실험을 미리 정한 기준대로 판정해 judge/** push → 전체 테스트 통과 시 PR"
-      - "왕별이 3D 이야기 — 주제 찾기 · 대본 · 사실 확인 · 3D 장면(Claude API) → 렌더 → 하루 최대 세 편 예약 공개"
+      - "왕별이 3D 이야기 — 주제 찾기 · 대본 · 사실 확인 · 3D 장면(Claude API) → 렌더 → 하루 두 편 예약 공개"
     types: [completed]
 
 permissions:
