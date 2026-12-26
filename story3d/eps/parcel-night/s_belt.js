@@ -1,0 +1,62 @@
+import {sm,mix,path,back,clamp} from './lib.js';
+// ── 요 녀석과 같이 쓰는 물건(모든 장면에서 같은 코드) ── 빨간 상자, 노란 테이프, 서울 딱지
+const kit=K=>{const {T,R,S}=K,G={};
+ G.tag=K.tex(256,176,(x,w,h)=>{x.fillStyle='#fffdf6';x.fillRect(0,0,w,h);x.fillStyle='#1c2430';x.textAlign='left';x.font='800 78px P';x.fillText('서울',18,80);let q=20;for(let i=0;i<26;i++){const b=2+(i*7%5)*1.4;x.fillRect(q,104,b,54);q+=b+4}x.fillStyle='#e0a21c';x.fillRect(190,20,46,46)});
+ G.hero=(p=S,k=1)=>{const g=K.grp(0,0,0,p);g.scale.setScalar(k);g.rm=K.std(0xe62a22,.5,{emissive:0xd01a10,emissiveIntensity:.42});g.tm=K.std(0xffd42a,.5,{emissive:0xd89a00,emissiveIntensity:.3});K.rbox(1.4,1,1.05,.05,g.rm,0,0,0,g);K.box(.2,1.02,1.07,g.tm,-.28,-.01,0,g);K.box(1.42,1.02,.2,g.tm,0,-.01,-.1,g);
+  g.lm=K.std(0xffffff,.8,{map:G.tag,emissive:0xffffff,emissiveMap:G.tag,emissiveIntensity:.25});const a=K.add(new T.PlaneGeometry(.66,.46),g.lm,.27,.66,.545,g);const b=K.add(new T.PlaneGeometry(.6,.36),g.lm,.32,1.02,.28,g);b.rotation.x=-Math.PI/2;g.ps=[a,b];return g};
+ // 참기름 병
+ G.bottle=(p=S,k=1)=>{const g=K.grp(0,0,0,p);g.scale.setScalar(k);const gl=K.std(0x2f9f5c,.2,{emissive:0x1f7a40,emissiveIntensity:.35}),oil=K.std(0x9a4f14,.25,{emissive:0x8a4208,emissiveIntensity:.35});K.cyl(.17,.17,.5,oil,0,0,0,g,20);K.cyl(.06,.17,.14,gl,0,.5,0,g,20);K.cyl(.055,.06,.14,gl,0,.64,0,g,14);K.cyl(.075,.075,.09,0xffffff,0,.77,0,g,14);
+  const t=K.tex(256,128,(x,w,h)=>{x.fillStyle='#fff6df';x.fillRect(0,0,w,h);x.fillStyle='#b0301c';x.font='800 62px P';x.textAlign='center';x.fillText('참기름',w/2,86)});const m=new T.Mesh(new T.CylinderGeometry(.176,.176,.26,24,1,true,-1.0,2.0),new T.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.3}));m.position.y=.24;g.add(m);return g};
+ // 사람(얼굴 없는 나무 인형에 팔과 장갑). 앞은 +z, hold(1)이면 두 팔을 앞으로
+ G.man=(o={},p=S)=>{const g=K.doll({color:o.color??0x2f6fd0,x:o.x||0,z:o.z||0,k:o.k||1.5,skin:o.skin||0xe9c9a4},p);
+  if(o.hair!=null){const h=K.std(o.hair,.9);const a=K.add(new T.SphereGeometry(.325,20,14,0,6.3,0,1.75),h,0,1.55,-.02,g);a.rotation.x=-.35;K.add(new T.SphereGeometry(.15,14,10),h,0,1.7,-.32,g)}
+  else{const c=K.std(o.cap??0x1d3a78,.7);K.add(new T.SphereGeometry(.33,20,12,0,6.3,0,1.5),c,0,1.56,0,g);const v=K.cyl(.26,.26,.05,c,0,1.6,.24,g,18);v.scale.z=1.1}
+  if(o.vest!=null){const v=K.add(new T.CylinderGeometry(.365,.365,.5,18,1,true),K.std(o.vest,.7),0,.82,0,g);v.scale.z=.88}
+  const am=K.std(o.color??0x2f6fd0,.8),gm=K.std(0xfaf6ea,.9);g.arms=[-1,1].map(s=>{const a=K.grp(s*.4,1.12,0,g);K.cyl(.095,.095,.56,am,0,-.56,0,a,10);K.add(new T.SphereGeometry(.125,12,10),gm,0,-.6,0,a);return a});
+  g.hold=k=>g.arms.forEach((a,i)=>{const s=i?1:-1;a.rotation.set(-1.3*k,0,s*.1*(1-k))});g.hold(0);g.face=(dx,dz)=>g.rotation.y=Math.atan2(dx,dz);return g};
+ // 보통 상자
+ G.cardT=K.tex(128,128,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='rgba(120,70,20,.22)';x.fillRect(0,0,w,5);x.fillRect(0,h-5,w,5);x.fillRect(0,0,5,h);x.fillRect(w-5,0,5,h);x.fillStyle='rgba(255,246,214,.85)';x.fillRect(w*.42,0,w*.16,h);x.fillStyle='#fffdf4';x.fillRect(14,20,34,24);x.fillStyle='#555';for(let i=0;i<5;i++)x.fillRect(18+i*6,34,3,8)});
+ G.cardM=K.std(0xffffff,.9,{map:G.cardT});G.cc=[0xd9a262,0xc98d4c,0xe0b277,0xcf9a5c,0xbd8344,0xe6c08c,0xf1ead9,0xa9c4d6];
+ G.cards=(n,f,p=S)=>K.inst(new T.BoxGeometry(1,1,1),G.cardM,n,(o,c,i)=>{c.setHex(G.cc[(i*5+(i>>2))%8]);f(o,c,i)},p);
+ return G};
+export default function(K,L,X,DUR){const {T,R,S,C}=K;const G=kit(K);const PI=Math.PI,Y=9;
+ // 물류센터 안. 가운데 벨트(y 9)가 +x 로 흐르고, 갈림목 셋(부산 22, 광주 38, 서울 54)에서 나선 미끄럼틀로 내려간다
+ const fl=K.box(260,.3,110,K.std(0xffffff,.6,{map:K.tex(256,256,(x,w,h)=>{x.fillStyle='#8fa2c4';x.fillRect(0,0,w,h);x.strokeStyle='#7d91b6';x.lineWidth=6;x.strokeRect(0,0,w,h);x.fillStyle='#9db0cf';for(let i=0;i<40;i++)x.fillRect(R()*w,R()*h,22,3)},26,11)}),20,-.3,-5);
+ const wl=K.std(0x3c5486,.9,{emissive:0x22345c,emissiveIntensity:.35});K.box(260,34,1,wl,20,0,-46);for(const x of[-92,132])K.box(1,34,90,wl,x,0,-5);for(let i=0;i<12;i++){K.box(1,34,1.4,0x5870a4,-86+i*19,0,-45.2);const q=K.box(12,1,.4,new T.MeshBasicMaterial({color:0xfff2cc}),-77+i*19,27,-45);q.castShadow=false;K.glow(0xffdca0,20,-77+i*19,27,-44,S,.28)}for(let i=0;i<7;i++)K.box(240,1,1,0x4a6296,20,31,-40+i*11);
+ // 벨트
+ const bm=K.tex(64,64,(x,w,h)=>{x.fillStyle='#2c3850';x.fillRect(0,0,w,h);x.fillStyle='#3a4866';x.fillRect(0,0,8,h)},70,1),bmat=K.std(0xffffff,.7,{map:bm});
+ const belt=(z,y,w,len,x0,col)=>{K.box(len,.6,w,bmat,x0,y-.6,z);for(const s of[-1,1])K.box(len,.75,.28,K.std(col,.5,{emissive:col,emissiveIntensity:.18}),x0,y-.45,z+s*(w/2+.1));const n=Math.floor(len/12);K.inst(new T.BoxGeometry(.5,1,.5),K.std(0x5f76a6,.7),n*2,(o,c,i)=>{o.position.set(x0-len/2+6+(i>>1)*12,(y-.6)/2,z+(i%2?1:-1)*(w/2-.2));o.scale.y=y-.6})};
+ belt(0,Y,4,170,0,0xffc62e);belt(-15,6,3.6,220,20,0x2fa8d8);belt(-24,12,3.6,220,20,0xe0568a);belt(-33,18,3.6,220,20,0x3fb06a);
+ // 갈라지는 길: d 만큼 간 자리 [x,y,z,방향]
+ const r=3.7,A1=PI,A2=7.64,HL=2.5*PI*r,A3=A2+HL;const P=(xd,s,d)=>{const cx=xd+r;if(d<0)return[xd-2+d,Y,0,0];if(d<A1){const a=d/2;return[xd-2+2*Math.sin(a),Y,s*2*(1-Math.cos(a)),a]}if(d<A2)return[xd,Y-.5*sm(A1,A2,d),s*(2+d-A1),PI/2];if(d<A3){const q=(d-A2)/r;return[cx-r*Math.cos(q),mix(Y-.5,1.6,(d-A2)/HL),s*(6.5+r*Math.sin(q)),PI/2-q]}return[cx+d-A3,1.6,s*(6.5+r),-2*PI]};
+ const DS=[['부산',22,1,0x2f7fd8],['광주',38,-1,0x2fae6a],['서울',54,1,0xff8a2a]];
+ const ribbon=(xd,s,col)=>{const V=[],I=[],n=110,a0=A1*.75,a1=A3+9;for(let i=0;i<=n;i++){const d=a0+(a1-a0)*i/n,p=P(xd,s,d),lx=-s*Math.sin(p[3]),lz=Math.cos(p[3]);[[-1.45,.75],[-1.45,0],[1.45,0],[1.45,.75]].forEach(([w,h])=>V.push(p[0]+lx*w,p[1]-.06+h,p[2]+lz*w));if(i<n)for(let k=0;k<3;k++){const a=i*4+k,b=a+4;I.push(a,b,a+1,a+1,b,b+1)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setIndex(I);g.computeVertexNormals();const m=K.add(g,K.std(col,.45,{side:T.DoubleSide,emissive:col,emissiveIntensity:.22}));K.cyl(.45,.45,Y+1.5,0xdfe6f2,xd+r,0,s*6.5,S,14);return m};
+ const signs=DS.map(([n,xd,s,c])=>{ribbon(xd,s,c);const g=K.grp(xd-1.6,Y+4.9,-3.4);const hex='#'+new T.Color(c).getHexString();const q=K.sign(n,6.2,2.8,hex,'#ffffff',200);g.add(q);const e=K.box(6.6,3.2,.3,0xffffff,0,-1.6,-.2,g);for(const x of[-2.4,2.4])K.box(.12,14,.12,0x8fa2c4,x,1.5,-.2,g);g.lt=K.glow(c,16,0,0,.6,g,0);return g});
+ // 갈림목의 작은 바퀴들
+ const wg=new T.CylinderGeometry(.3,.3,.24,14);wg.rotateX(PI/2);const WN=35,wq=K.inst(wg,K.std(0xffa22e,.45,{emissive:0xc86a00,emissiveIntensity:.35}),WN*3,()=>{}),ob=new T.Object3D();DS.forEach(([n,xd])=>K.box(5.6,.1,3.7,K.std(0x1d2536,.6),xd-1.6,Y-.02,0));
+ // 빛나는 문
+ const ar=K.grp(0,Y,0),am=K.std(0xf4f8ff,.4,{emissive:0x9ab0d8,emissiveIntensity:.25});for(const s of[-1,1]){if(s<0)K.box(2.6,6.4,.9,am,0,-.6,s*3.1,ar);else for(const x of[-1.12,1.12])K.box(.34,6.4,.34,am,x,-.6,s*2.9,ar);if(s>0)K.box(2.5,.5,.4,am,0,4.4,s*2.9,ar);for(const y of s<0?[1.2,3.4]:[4.65]){const e=K.cyl(.42,.42,.4,0x1a2030,0,0,0,ar,18);e.rotation.x=PI/2;e.position.set(0,y,s*2.55);const l=K.cyl(.26,.26,.42,K.std(0xff4030,.3,{emissive:0xff2010,emissiveIntensity:1.4}),0,0,0,ar,16);l.rotation.x=PI/2;l.position.set(0,y,s*2.53)}}K.box(2.6,1.3,7.1,am,0,5.2,0,ar);K.box(2.7,.35,7.2,K.std(0x2f7fd8,.5,{emissive:0x1c5ab0,emissiveIntensity:.5}),0,6.4,0,ar);for(const z of[-1.2,1.2]){K.cyl(.42,.42,.5,0x1a2030,0,4.8,z,ar,18);K.cyl(.26,.26,.52,K.std(0xff4030,.3,{emissive:0xff2010,emissiveIntensity:1.4}),0,4.76,z,ar,16)}
+ const rm=new T.MeshBasicMaterial({color:0xff6a4a,transparent:true,opacity:.3,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});const rays=[-.7,0,.7].map(x=>{const m=new T.Mesh(new T.PlaneGeometry(5.2,5.0),rm.clone());m.rotation.y=PI/2;m.position.set(x,2.6,0);ar.add(m);return m});const fg=K.glow(0xffffff,9,0,1.6,.6,ar,0);
+ // 상자들
+ const tS=L(1)+3.7,xh=52,V=xh/(L(5)+.25-tS),GAP=4.3,N=27;const pat=[2,0,1,0,3,1,0,1];const it=[];for(let i=-N;i<=N;i++)if(i)it.push([i,pat[((i%8)+8)%8]]);const mq=G.cards(it.length,()=>{});const BN=66,bq=K.inst(new T.BoxGeometry(1,1,1),G.cardM,BN*3,(o,c,i)=>c.setHex(G.cc[(i*5+(i>>2))%8]));
+ const Dd=u=>u<0?u*V:u*V+.8*u*u;const H=G.hero(S,1.75);
+ {const q=K.sign('서울',5.4,2.5,'#ff8a2a','#ffffff',200);q.position.set(66.8,4.6,6.2);S.add(q);K.box(5.8,2.9,.2,0xffffff,66.8,3.15,6.05);for(const x of[64.6,69])K.box(.3,3.4,.3,0x6b7fa8,x,0,6.05);const PL=[[52,2],[59,-3],[70,-1],[77,3],[46,5]];G.cards(60,(o,c,i)=>{const [px,pz]=PL[i%5],k=i/5|0;o.position.set(px+((k%2)-.5)*2.1,1.1+(k/4|0)*1.75,pz+((k>>1&1)-.5)*2.0);o.scale.set(2,1.7,1.9);o.rotation.y=((i*7%5)-2)*.02});for(const [x,z] of PL)K.box(4.6,.3,4.4,0xc79a5c,x,0,z)}
+ // 미끄럼틀 끝에서 기다리는 사람과 수레
+ const m1=G.man({color:0x2f6fd0,vest:0xffc62e,k:2.2,x:70.5,z:7.4}),m2=G.man({color:0x2a9f7a,vest:0xffc62e,cap:0x22553f,k:2.2,x:11,z:6.6});m2.position.y=0;m1.rotation.y=-1.2;
+ const cam=[[0,-27,14.2,13,-24,9.6,0],[L(0)+3.2,-23,15.5,14,-17,9.4,-2],[L(1),-9.5,15.5,15.5,-6.5,10,-1],[tS-.5,6.5,14.4,11.6,0,10.6,0],[tS+1.2,9.6,13.8,10.4,2.6,10.3,0],[L(2)+2.0,14.4,15.6,8.6,19.8,8.9,.1],[X(2)+.4,16.2,14.8,8.0,20.8,8.9,.6],[L(3)+2.2,10,24,23,29,5.8,.6],[X(3)+.7,16,24,24,33,5.8,.6],[L(4)+2.0,39,15,13,46.5,9.5,0],[X(4)+.5,45.5,14.2,12.6,50.5,9.7,0],[L(5)+2.6,43,14.5,25,57,5.6,6],[X(5)+.4,55,8.6,27,59.5,4.0,8],[L(6)+1.4,65.5,5.6,20.5,62,1.7,10],[DUR,64.4,4.9,18.6,61.8,1.6,10]];
+ return t=>{const c=path(cam,t);K.cam(c.slice(0,3),c.slice(3,6),44);K.env('day','day',0,200,900,42,c[3],4,c[5]);K.sun.intensity=1.5;K.sun.color.setHex(0xfff0d8);K.hemi.intensity=1.15;K.hemi.color.setHex(0xcfdcff);K.hemi.groundColor.setHex(0x5a6a94);K.hud('','',0);K.note('',0);
+  bm.offset.x=-t*V*70/170*.41;
+  const u0=V*(t-tS);const turn=[0,0,0];
+  it.forEach(([i,ds],k)=>{const u=u0+i*GAP;let p=[u,Y,0,0],sc=1;if(ds<3&&!(ds==2&&u<53&&0)){const [,xd,s]=DS[ds],u1=(u-(xd-2))/V;if(u1>-1.2&&u1<1.6)turn[ds]=Math.max(turn[ds],sm(-1.1,-.5,u1)*(1-sm(.9,1.5,u1)));if(u1>0){const d=Dd(u1);p=P(xd,s,d);p.push(s);if(d>A3+8.4)sc=0}}if(u>84||u<-84)sc=0;const w=1.9+(k%4)*.24,h=1.3+(k*7%5)*.16;ob.position.set(p[0],p[1]+h/2,p[2]);ob.rotation.set(0,-(p[4]||1)*p[3]+((k*5%7)-3)*.03,0);ob.scale.set(sc?w:.001,sc?h:.001,sc?1.7:.001);ob.updateMatrix();mq.setMatrixAt(k,ob.matrix)});mq.instanceMatrix.needsUpdate=true;
+  // 뒤쪽 벨트들
+  for(let i=0;i<BN*3;i++){const b=i%3,j=i/3|0,s=b%2?-1:1,q=((j*3.4+(j*13%5)*.2+s*4.2*t)%224+224)%224-92;ob.position.set(q,[6,12,18][b]+.8,[-15,-24,-33][b]);ob.rotation.set(0,(j%5-2)*.06,0);ob.scale.set(1.8+(j%3)*.35,1.6,1.8);ob.updateMatrix();bq.setMatrixAt(i,ob.matrix)}bq.instanceMatrix.needsUpdate=true;
+  // 요 녀석
+  const uh=(u0-xh)/V,DE=A3+4.6;let d=uh<0?0:Math.min(DE,Dd(uh));const over=uh>0&&Dd(uh)>=DE;const p=uh<0?[u0,Y,0,0]:P(54,1,d);turn[2]=Math.max(turn[2],sm(-1.1,-.4,uh)*(1-sm(1,1.6,uh)));const tE=tS+xh/V+6.05;const wb=over?Math.exp(-Math.max(0,t-tE)*1.6):0;
+  const slide=uh>0&&!over?1:0;H.position.set(p[0]+.25*wb*Math.sin((t-tE)*9),p[1]+.03*Math.abs(Math.sin(t*8))*(uh<0?1:0),p[2]);H.rotation.set(slide*.05*Math.sin(t*7),-p[3]*1,over?.0:.03*Math.sin(t*6)-slide*.12);if(over){H.rotation.y=-.0+.35*Math.sin((t-tE)*1.5)*sm(tE,tE+1,t);H.rotation.z=.1*Math.sin((t-tE)*3)*sm(tE+.4,tE+1.2,t)}
+  // 바퀴
+  for(let q=0;q<3;q++)for(let i=0;i<WN;i++){const s=DS[q][2];ob.position.set(DS[q][1]-3.9+(i%7)*.78,Y+.02,-1.4+(i/7|0)*.7);ob.rotation.set(0,-s*turn[q]*PI/3.4,0);const z=t*V/.3;ob.rotateZ(-z);ob.scale.setScalar(1);ob.updateMatrix();wq.setMatrixAt(q*WN+i,ob.matrix)}wq.instanceMatrix.needsUpdate=true;
+  // 문에서 읽는 빛
+  const hit=Math.exp(-(((u0)/1.6)**2)),any=it.reduce((a,[i])=>Math.max(a,Math.exp(-(((u0+i*GAP)/.9)**2))),0);rays.forEach((m,i)=>m.material.opacity=.12+.2*any+.3*hit+.06*Math.sin(t*9+i*2));fg.material.opacity=.75*Math.exp(-(((t-tS)/.22)**2));H.lm.emissiveIntensity=.25+.7*hit;
+  const bp=X(4)-.25;signs.forEach((g,i)=>g.lt.material.opacity=i==2?.55*sm(bp,bp+.15,t):.5*turn[i]);const pu=1+.12*Math.sin(clamp((t-bp)/.6)*PI);signs[2].scale.setScalar(pu);signs.forEach(g=>g.lookAt(mix(g.position.x,c[0],.6),g.position.y,60))
+  m1.hold(.2+.8*sm(tE,tE+1,t));m1.position.y=.08*Math.abs(Math.sin(t*3))}}
+export const cues=(L,X,DUR)=>[[0,'wind',.09,DUR,240,1,1],...[...Array(12)].map((_,i)=>[.4+i*.66,'tick',.1]),[L(1)+3.62,'beep',.22,1320],[L(1)+3.75,'bell',.1,1568,.7],...[...Array(5)].map((_,i)=>[L(2)+1.0+i*1.72,'whoosh',.1,.6,300,1400]),[L(3)+1.0,'whoosh',.12,.9,300,1600],[L(3)+2.8,'whoosh',.12,.9,300,1600],[X(4)-.25,'beep',.3,1480],[L(5)+.3,'whoosh',.2,1.0,300,1600],[L(5)+1.4,'whoosh',.26,4.2,200,1500],[L(5)+6.1,'thud',.22,100,.35],[L(6)+1.2,'sad',.1]];
