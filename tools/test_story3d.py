@@ -14,6 +14,8 @@ import json
 import os
 import random
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -197,9 +199,35 @@ have = set(re.findall(r"\bK\.([A-Za-z0-9]+)\s*=", "".join(kit.values())))
 ask = set(re.findall(r"\bK\.([A-Za-z0-9]+)", guide + " ".join(s["show"] for s in SH.SHAPES.values()) + kit["example_stage.js"])) - {"T", "R", "S", "C", "W", "H", "sun", "hemi", "sky"}
 ck("안내와 꼴 설명에 적은 부품이 진짜 있다", not ask - have, ask - have)
 ck("본보기 장면이 검사를 넘는다", not B.check_js("example_stage", kit["example_stage.js"]))
+try:
+    import numpy  # noqa: F401
+    from PIL import Image, ImageDraw
+except ImportError:
+    print("· 막힘 검사 시험은 건너뛴다(numpy · pillow 없음)")
+else:
+    wall = Image.new("RGB", (480, 270), (88, 100, 92))                       # 벽이 거의 다 덮고 구석에만 마을이 보인다
+    dr = ImageDraw.Draw(wall)
+    [dr.rectangle((400 + i % 4 * 20, 4 + i // 4 * 14, 412 + i % 4 * 20, 12 + i // 4 * 14), fill=(200 - i * 6, 90 + i * 8, 60)) for i in range(12)]
+    dr.rectangle((0, 212, 480, 270), fill=(12, 34, 82))
+    sea = Image.new("RGB", (480, 270), (20, 30, 60))                         # 밤바다: 하늘과 물 색이 다르고 불빛이 있다
+    dr = ImageDraw.Draw(sea)
+    dr.rectangle((0, 120, 480, 270), fill=(8, 14, 30))
+    dr.ellipse((200, 60, 260, 120), fill=(255, 220, 120))
+    ck("막힘: 벽이 화면을 덮으면 잡고, 어두운 밤 장면은 둔다", B.covered(wall) > B.COVER and B.covered(sea) < B.COVER, (round(B.covered(wall), 2), round(B.covered(sea), 2)))
 ck("소리: 이름 · 시각 · 개수를 본다 · 곡 파일이 없으면 짐노페디", not sound.cue_problems("a", [[1, "bell", .3]], 5) and sound.cue_problems("a", [[1, "boom", .3]], 5)
    and sound.cue_problems("a", [[9, "bell", .3]], 5) and sound.track("")[1] == "gymnopedie1" and sound.track("없는곡")[1] == "gymnopedie1")
 ck("찍는 브라우저는 바깥 인터넷을 막고, 환경의 비밀을 넘기지 않는다", "rt.abort()" in shot and "KEY|TOKEN|SECRET|PASS|ANTHROPIC" in rd("story3d", "build.py"))
+
+# 카메라 길: 두 점 사이에서 그 밖으로 튀지 않고, 점은 그대로 지나고, 툭 끊기지 않는다(node 가 있을 때만 진짜로 셈한다)
+if shutil.which("node"):
+    js = re.search(r"export (const path=.*)", kit["lib.js"]).group(1) + """
+const rnd=(s=>()=>(s=s*16807%2147483647)/2147483647)(11);let out=0,miss=0,jump=0;
+for(let q=0;q<300;q++){let t=0;const K=[...Array(7)].map(()=>[t+=.4+rnd()*6,...[0,0,0].map(()=>(rnd()-.5)*(rnd()<.4?.5:80))]);
+ for(const k of K)path(K,k[0]).forEach((v,j)=>{if(Math.abs(v-k[j+1])>1e-6)miss++});
+ for(let i=0;i<6;i++)for(let u=0;u<=1;u+=.05){const x=K[i][0]+(K[i+1][0]-K[i][0])*u,p=path(K,x),r=path(K,x+1e-4);p.forEach((v,j)=>{const a=K[i][j+1],b=K[i+1][j+1];if(v<Math.min(a,b)-1e-6||v>Math.max(a,b)+1e-6)out++;if(Math.abs(r[j]-v)>.1)jump++})}}
+console.log(out,miss,jump)"""
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
+    ck("카메라 길이 두 점 밖으로 튀지 않는다 · 점은 그대로 지난다 · 끊기지 않는다", r.stdout.split() == ["0", "0", "0"], r.stdout + r.stderr[-300:])
 
 print("── 봇(가짜 API) ──")
 NS = types.SimpleNamespace
@@ -279,6 +307,20 @@ FACTS = [{"fact": f"사실 {i}", "url": f"https://site{i % 4}.kr/{i}"} for i in 
 RES = {"lane": "wonder", "topic": "새 주제", "question": "왜?", "payoff": "답", "picture": "그림", "facts": FACTS, "careful": ""}
 ck("주제 검사: 꼴 · 사실 수 · 사이트 수 · 겹친 주제", not A.check_research({**RES, "shape": "map"}, [], "map") and A.check_research({**RES, "shape": "map"}, [], "quiz")
    and A.check_research({**RES, "shape": "map"}, [{"topic": "새 주제"}], "map") and A.check_research({**RES, "shape": "map", "facts": FACTS[:3]}, [], "map"))
+# 이맘때 이야기(12/26 사용자 "계절이나 그 시기 또는 해당 일자에 있었던 유명한 이야기")
+D, AL = dt.date, A.AL
+ck("달력: 절기 · 명절 · 음력을 코드가 적는다", [AL.names(D(2027, *x)) for x in ((1, 20), (2, 4), (2, 6), (2, 7), (2, 21), (9, 15), (12, 22), (3, 9))]
+   == [["대한"], ["입춘"], ["섣달그믐"], ["설날"], ["정월 대보름"], ["추석"], ["동지"], []], [AL.names(D(2027, *x)) for x in ((1, 20), (2, 4), (2, 6), (2, 7), (2, 21), (9, 15), (12, 22), (3, 9))])
+ck("달력: 해마다 절기 스물넷이 빠짐없이 차례대로 든다", all([t for i in range(366) if (t := AL.term(D(y, 1, 1) + dt.timedelta(days=i))) and (D(y, 1, 1) + dt.timedelta(days=i)).year == y]
+   == AL.TERMS[19:] + AL.TERMS[:19] for y in (2027, 2028, 2036)))
+nt = AL.note(D(2027, 2, 3))
+ck("달력 쪽지: 다가오는 명절과 그날 일을 모아 둔 쪽이 적힌다 · 음력 표가 끝난 뒤에도 멈추지 않는다", "2월 7일 설날" in nt and "2월 4일 입춘" in nt and "wikipedia.org/wiki/2%EC%9B%94_3%EC%9D%BC" in nt and "음력" not in AL.note(D(2040, 5, 5)) and "어린이날" in AL.note(D(2040, 5, 5)), nt)
+ck("날짜에 얽힌 일은 나가는 날 앞뒤 사흘 안(해가 바뀌어도)", AL.fits(D(2027, 1, 1), "12-30") and AL.fits(D(2027, 2, 3), "02-05") and not AL.fits(D(2027, 2, 3), "02-10") and not AL.fits(D(2027, 2, 3), "언젠가") and not AL.fits(D(2027, 2, 28), "02-30"))
+dy = {**RES, "shape": "map", "lane": "day"}
+ck("주제 검사: 날짜가 안 맞거나 이맘때 이야기가 이어지면 돌려보낸다(명절날은 괜찮다)", not A.check_research({**dy, "when": "02-24"}, [], "map", D(2027, 2, 24)) and A.check_research({**dy, "when": "03-24"}, [], "map", D(2027, 2, 24))
+   and A.check_research(dy, [{"day": "2027-02-23-2000", "lane": "day"}], "map", D(2027, 2, 24)) and not A.check_research(dy, [{"day": "2027-02-06-2000", "lane": "day"}], "map", D(2027, 2, 7))
+   and not A.check_research(dy, [{"day": "2027-02-22-2000", "lane": "day"}, {"day": "2027-02-23-2000", "lane": "now"}], "map", D(2027, 2, 24)))
+ck("'오늘이 그날'이라는 말은 거른다(끼니 인사는 괜찮다)", all(A.TODAY.search(x) for x in ("백 년 전 오늘이었어요", "오늘은 대한이에요", "오늘이 무슨 날이냐면요")) and not any(A.TODAY.search(x) for x in ("오늘도 끼니 거르지 마시고요", "오늘은 정말 추운 날이네요", "오늘 저녁에 하늘 한번 보세요")))
 web = [NS(type="web_fetch_tool_result", content=NS(type="web_fetch_result", url="https://www.a.kr/x/")), NS(type="web_fetch_tool_result", content=NS(type="web_fetch_tool_result_error", error_code="url_not_accessible")), NS(type="text", text="b")]
 ck("연 페이지만 센다(못 연 것은 안 센다)", A.opened_in(web) == {"a.kr/x"} and A.page("http://m.a.kr/x#1") == "a.kr/x", A.opened_in(web))
 so = [{"title": "가", "url": "https://a.kr/x"}, {"title": "나", "url": "https://b.kr/y"}, {"title": "다", "url": "https://c.kr/z"}]
@@ -362,9 +404,15 @@ with tempfile.TemporaryDirectory() as tmp:
        and [f["opened"] for f in A.jload(os.path.join(ep, "research.json"))["facts"]] == [True] * 5 + [False] * 4 and "(원문 봄) 사실 0" in next(t for k, _, t in log if k == "확인"))
     ck("썸네일은 찍힌 것을 보고 고치고, 고친 것도 다시 본다", E["thumb"]["cam"] == [0, 1, 2, 3, 4, 5, 44] and sum("이렇게 나왔다" in t for k, _, t in log if k == "썸네일") == 2)
     ck("쓴 돈이 남는다", info["usd"] > 0 and info["runs"][0]["error"] is None and not info["drop"], info)
+    ck("주제 찾기에 나가는 날 달력이 들어간다", "나가는 날 달력" in next(t for k, _, t in log if k == "주제") and "12월 31일 한 해 마지막 날" in next(t for k, _, t in log if k == "주제"))
     n0 = len(log)
     quiet(A.write, ep, wk, dt.date(2026, 12, 28), tmp, "", None, None, fk)
     ck("다 쓴 편을 다시 돌리면 아무것도 더 묻지 않는다(이어 가기)", len(log) == n0, len(log) - n0)
+    A.jsave(os.path.join(ep, "research.json"), {**A.jload(os.path.join(ep, "research.json")), "when": "12-28"})
+    quiet(A.write, ep, wk, dt.date(2026, 12, 30), tmp, "", None, None, fk)
+    ck("날짜 이야기를 쓰다 하루이틀 늦은 편은 이어서 쓴다", len(log) == n0, len(log) - n0)
+    quiet(A.write, ep, wk, dt.date(2027, 1, 5), tmp, "", None, None, fk)
+    ck("날짜 이야기를 쓰다 그 날짜가 지나가면 처음부터 다시 쓴다", len(log) > n0 and not A.jload(os.path.join(ep, "research.json"), {}).get("when"), len(log) - n0)
     A.Bot.__init__.__defaults__ = tick
     for k, v in keep.items():
         setattr(B, k, v)

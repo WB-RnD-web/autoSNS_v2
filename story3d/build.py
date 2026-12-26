@@ -300,8 +300,20 @@ def still_times(e: dict, per: int = 2) -> list[float]:
     return sorted({min(t, round(e["dur"] - .7, 2)) for t in out})
 
 
+COVER = .86   # 자막 위쪽이 이만큼 한 덩이 색이면 뭔가가 카메라 앞을 막은 것이다. 1월 스물일곱 편 8,373장으로 쟀다: 막힌 순간 .89, 일부러 어둡게 만든 밤바다 .83
+
+
+def covered(im) -> float:
+    """화면(자막 자리 빼고)에서 무늬 없이 한 가지 색으로 이어진 자리의 비율."""
+    import numpy as np
+    a = np.asarray(im.convert("RGB").resize((160, 90)), float)[4:66]
+    g = np.abs(np.diff(a, axis=0)).sum(2)[:, :-1] + np.abs(np.diff(a, axis=1)).sum(2)[:-1]
+    c = a[:-1, :-1][g < 7]
+    return float((np.abs(c - np.median(c, 0)).max(1) < 12).sum() / g.size) if len(c) else 0.
+
+
 def stills(ep: str, work: str, e: dict, out: str, ts: list[float] | None = None) -> dict:
-    """장면을 찍고 기계로 본다. {files, problems}."""
+    """장면을 찍고 기계로 본다. {files, problems}. 줄마다 두 장으로는 그 사이 1~2초를 놓쳐서, 작은 그림으로 1초마다 한 번 더 훑는다(막힘)."""
     from PIL import Image, ImageChops, ImageStat
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
@@ -310,9 +322,11 @@ def stills(ep: str, work: str, e: dict, out: str, ts: list[float] | None = None)
     tick = 1 / FPS
     n = max(1, min(4, os.cpu_count() or 2, len(ts)))
     jobs = [(out, ts[i::n]) for i in range(n)] + [(os.path.join(out, "mv"), sorted([t for p in probe for t in (p, round(p + tick, 2), round(p + .6, 2))]))]
+    sw = [round(.6 + i, 2) for i in range(int(e["dur"])) if .6 + i < e["dur"] - .5]
+    jobs += [(os.path.join(out, "sw"), sw[i::n], .25) for i in range(n)]
     with cf.ThreadPoolExecutor(n) as ex:
         res = list(ex.map(lambda j: node(["--ep", ep, "--work", work, "--scene", e["n"], "--mode", "still",
-                                          "--t", ",".join(map(str, j[1])), "--out", j[0]], 600), [j for j in jobs if j[1]]))
+                                          "--t", ",".join(map(str, j[1])), "--out", j[0], *(["--pr", j[2]] if j[2:] else [])], 600), [j for j in jobs if j[1]]))
     problems = _notable("\n".join(x[1] for x in res))
     if any(c for c, _ in res) and not any(p.startswith("오류") for p in problems):
         problems.append("오류 " + (res[0][1] or "찍기 실패")[-400:])
@@ -329,6 +343,10 @@ def stills(ep: str, work: str, e: dict, out: str, ts: list[float] | None = None)
             problems.append(f"멈춤 {s}초: 화면이 거의 안 움직인다")
         if ImageStat.Stat(ImageChops.difference(x, y)).mean[0] > 11:
             problems.append(f"깜빡임 {s}초: 한 프레임 사이에 화면이 확 바뀐다. 카메라가 너무 빠르거나(더 천천히), 난수나 쌓아 가는 값, 겹친 판 때문이다")
+    for f in sorted(glob.glob(os.path.join(out, "sw", "*.jpg"))):
+        v = covered(Image.open(f))
+        if v > COVER:
+            problems.append(f"막힘 {os.path.basename(f)[:-4].split('_')[-1]}초: 벽이나 물건이 카메라 앞을 덮어서 한 가지 색만 보인다({v * 100:.0f}%). 카메라 길을 옮긴다")
     return {"files": files, "problems": problems}
 
 
