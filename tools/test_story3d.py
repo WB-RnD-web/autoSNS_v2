@@ -189,8 +189,9 @@ print("── 봇(가짜 API) ──")
 NS = types.SimpleNamespace
 
 
-def msg(text, stop="end_turn", out=1000):
-    return NS(content=[NS(type="text", text=text)], stop_reason=stop, usage=NS(input_tokens=2000, cache_creation_input_tokens=0, cache_read_input_tokens=0, output_tokens=out, server_tool_use=None))
+def msg(text, stop="end_turn", out=1000, urls=()):
+    pages = [NS(type="web_fetch_tool_result", content=NS(type="web_fetch_result", url=u)) for u in urls]
+    return NS(content=pages + [NS(type="text", text=text)], stop_reason=stop, usage=NS(input_tokens=2000, cache_creation_input_tokens=0, cache_read_input_tokens=0, output_tokens=out, server_tool_use=None))
 
 
 class Fake:
@@ -262,10 +263,15 @@ FACTS = [{"fact": f"사실 {i}", "url": f"https://site{i % 4}.kr/{i}"} for i in 
 RES = {"lane": "wonder", "topic": "새 주제", "question": "왜?", "payoff": "답", "picture": "그림", "facts": FACTS, "careful": ""}
 ck("주제 검사: 꼴 · 사실 수 · 사이트 수 · 겹친 주제", not A.check_research({**RES, "shape": "map"}, [], "map") and A.check_research({**RES, "shape": "map"}, [], "quiz")
    and A.check_research({**RES, "shape": "map"}, [{"topic": "새 주제"}], "map") and A.check_research({**RES, "shape": "map", "facts": FACTS[:3]}, [], "map"))
+web = [NS(type="web_fetch_tool_result", content=NS(type="web_fetch_result", url="https://www.a.kr/x/")), NS(type="web_fetch_tool_result", content=NS(type="web_fetch_tool_result_error", error_code="url_not_accessible")), NS(type="text", text="b")]
+ck("연 페이지만 센다(못 연 것은 안 센다)", A.opened_in(web) == {"a.kr/x"} and A.page("http://m.a.kr/x#1") == "a.kr/x", A.opened_in(web))
+so = [{"title": "가", "url": "https://a.kr/x"}, {"title": "나", "url": "https://b.kr/y"}, {"title": "다", "url": "https://c.kr/z"}]
+ck("설명란 자료는 정말로 연 페이지만 · 둘이 안 되면 그대로", [s["title"] for s in A.sources_of({"sources": so}, {"facts": [{"url": "https://b.kr/y", "opened": True}]}, {"a.kr/x"})] == ["가", "나"]
+   and len(A.sources_of({"sources": so}, {"facts": []}, {"a.kr/x"})) == 3)
 with tempfile.TemporaryDirectory() as tmp:
     json.dump({"done": {"2026-12-28-2000": {"slug": "lotto14", "video_id": "v1", "shape": "what_if", "topic": "로또"}}}, open(os.path.join(tmp, "state.json"), "w"))
     pk = SH.pick(A.shaped(A.past(tmp), None))
-    ck("지난 편의 꼴을 보고 다음 꼴을 고른다", pk == next(k for k in SH.ORDER if k != "what_if"), pk)
+    ck("지난 편의 꼴을 보고 다음 꼴을 고른다", pk == next(k for k in SH.ORDER if k not in {"what_if"} | {A.jload(os.path.join(A.S3, "eps", s, "episode.json"), {}).get("shape") for s in json.loads(rd("story3d", "stock.json"))}), pk)
     # 처음부터 끝까지 — 목소리 · 브라우저만 흉내 낸다
     ep, wk, log = os.path.join(tmp, "draft"), os.path.join(tmp, "w"), []
     CODE = "```js\n" + ok + "export const cues=(L,X,D)=>[];\n```"
@@ -278,7 +284,7 @@ with tempfile.TemporaryDirectory() as tmp:
         log.append((kind, p["model"], text))
         n = sum(k == kind for k, *_ in log)
         if kind == "주제":
-            return msg(json.dumps({**RES, "shape": pk}, ensure_ascii=False))
+            return msg(json.dumps({**RES, "shape": pk}, ensure_ascii=False), urls=[] if n == 1 else [f["url"] + "/" for f in FACTS[:5]])
         if kind == "대본":
             x = script_of(pk)
             x.pop("shape")
@@ -291,7 +297,7 @@ with tempfile.TemporaryDirectory() as tmp:
         if kind == "눈":
             return msg(json.dumps({"scenes": [{"name": "a1", "fix": "배를 크게"}], "thumb": {"scene": "a0", "t": "L0", "why": ""}}, ensure_ascii=False))
         if kind == "썸네일":
-            return msg("OK" if "이렇게 나왔다" in text else json.dumps({"scene": "a0", "t": "L0+1", "cam": None, "big": "이게 뭘까", "small": "끝까지 보세요"}, ensure_ascii=False))
+            return msg("OK" if n == 3 else json.dumps({"scene": "a0", "t": "L0+1", "cam": None if n == 1 else [0, 1, 2, 3, 4, 5, 44], "big": "이게 뭘까", "small": "끝까지 보세요"}, ensure_ascii=False))
         return msg("OK" if "기계 검사 결과" in text and "배를 크게" not in text else CODE if "지금 코드는" not in text else "<<<<\n45\n====\n40\n>>>>")
 
     def prep(ep_, work_):
@@ -328,11 +334,14 @@ with tempfile.TemporaryDirectory() as tmp:
     ck("처음부터 끝까지: 주제 → 대본(검사에 걸려 한 번 고침) → 사실 확인(틀린 줄 고치고 다시 확인) → 장면 → 마지막 눈 → 썸네일",
        isinstance(info, dict) and not B.check(ep) and E.get("shape") == pk and E["thumb"]["big"] == "이게 뭘까" and os.path.exists(os.path.join(ep, "finished.json")), (info, out[-900:]))
     kinds = collections.Counter(k for k, *_ in log)
-    ck("물은 횟수가 적다(배치만 썼다)", kinds["대본"] == 3 and kinds["확인"] == 2 and kinds["주제"] == 1 and fk.live == 0, (kinds, fk.live))
+    ck("물은 횟수가 적다(배치만 썼다)", kinds["대본"] == 3 and kinds["확인"] == 2 and kinds["주제"] == 2 and kinds["썸네일"] == 3 and fk.live == 0, (kinds, fk.live))
     ck("적재적소: 대본과 사실 확인은 Opus, 주제 · 장면 · 마지막 눈 · 썸네일은 Sonnet", {(k, m_) for k, m_, _ in log} ==
        {(k, "claude-opus-5-6") for k in ("대본", "확인")} | {(k, "claude-sonnet-5-6") for k in ("주제", "장면", "눈", "썸네일")}, {(k, m_) for k, m_, _ in log})
     ck("꼴 설명이 주제 · 대본 · 장면까지 간다", all(any(SH.SHAPES[pk]["name"] in t for k, _, t in log if k == kk) for kk in ("주제", "대본", "장면")))
     ck("마지막 눈이 짚은 장면만 고쳤다", "[0,0,0],40)" in open(os.path.join(ep, "s_a1.js")).read() and "[0,0,0],45)" in open(os.path.join(ep, "s_a0.js")).read())
+    ck("원문을 안 열고 낸 주제는 돌려보낸다 · 연 페이지는 코드가 표시한다", "정말로 페이지를 열어서" in [t for k, _, t in log if k == "주제"][1]
+       and [f["opened"] for f in A.jload(os.path.join(ep, "research.json"))["facts"]] == [True] * 5 + [False] * 4 and "(원문 봄) 사실 0" in next(t for k, _, t in log if k == "확인"))
+    ck("썸네일은 찍힌 것을 보고 고치고, 고친 것도 다시 본다", E["thumb"]["cam"] == [0, 1, 2, 3, 4, 5, 44] and sum("이렇게 나왔다" in t for k, _, t in log if k == "썸네일") == 2)
     ck("쓴 돈이 남는다", info["usd"] > 0 and info["runs"][0]["error"] is None and not info["drop"], info)
     n0 = len(log)
     quiet(A.write, ep, wk, dt.date(2027, 1, 5), tmp, "", None, None, fk)

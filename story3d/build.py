@@ -344,8 +344,8 @@ def sheet(files: list[str], out: str, cols: int = 3, w: int = 512, per: int = 12
             x, y = i % cols * w, i // cols * h
             im.paste(Image.open(f).resize((w, h)), (x, y))
             t = os.path.basename(f)[:-4].split("_")[-1].lstrip("0")
-            dr.rectangle((x + w - 66, y, x + w, y + 16), fill="black")
-            dr.text((x + w - 62, y + 2), ("0" if t.startswith(".") else "") + t + "s", fill="yellow")
+            dr.rectangle((x + w - 50, y + h - 15, x + w, y + h), fill="black")          # 오른쪽 아래 — 위쪽 글씨와 자막을 안 가린다
+            dr.text((x + w - 47, y + h - 14), ("0" if t.startswith(".") else "") + t + "s", fill="yellow")
         p = f"{out}_{k // per + 1}.jpg"
         im.save(p, quality=82)
         res.append(p)

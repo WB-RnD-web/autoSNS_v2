@@ -38,12 +38,13 @@ function find(u) {
       const o = {}; for (const e of JSON.parse(fs.readFileSync(path.join(WORK, 'timing.json')))) { if (A.only && A.only !== e.n) continue; const p = await open(e.n); o[e.n] = await p.evaluate(() => window.CUES()); await p.close(); } fs.writeFileSync(A.out, JSON.stringify(o));
     } else if (A.mode === 'thumb') {
       const S = JSON.parse(fs.readFileSync(A.spec)); const p = await open(S.scene);
-      await p.evaluate(S => {
+      const cam = await p.evaluate(S => {
         window.draw(S.t); if (S.cam) { K.cam(S.cam.slice(0, 3), S.cam.slice(3, 6), S.cam[6] || 45); RR.render(K.S, K.C); }
         for (const e of document.querySelectorAll('#hud,#cap,#note,#fade,#ask,#tbar,.lab')) e.style.display = 'none';
         const mk = (txt, top, size, col, max, st) => { const d = document.createElement('div'); d.textContent = txt; d.style.cssText = `position:absolute;left:44px;top:${top}px;font:800 ${size}px/1.02 P;letter-spacing:-.03em;color:${col};-webkit-text-stroke:${Math.round(size * .15)}px ${st};paint-order:stroke fill;white-space:nowrap`; document.body.appendChild(d); let s = size; while (d.offsetWidth > max && s > 60) { s -= 4; d.style.fontSize = s + 'px'; d.style.webkitTextStrokeWidth = Math.round(s * .15) + 'px'; } return top + d.offsetHeight; };
         const [c1, c2, st] = S.colors || ['#ffe100', '#ffffff', '#111a2e']; const y = mk(S.big, S.top || 30, 176, c1, S.max || 1190, st); mk(S.small, y + 10, 112, c2, S.max || 1190, st);
-      }, S); await p.screenshot(A.out.endsWith('.jpg') ? { path: A.out, type: 'jpeg', quality: 93 } : { path: A.out });
+        return K.now.map(x => Math.round(x * 100) / 100);
+      }, S); fs.writeFileSync(path.join(WORK, 'thumb_cam.json'), JSON.stringify(cam)); await p.screenshot(A.out.endsWith('.jpg') ? { path: A.out, type: 'jpeg', quality: 93 } : { path: A.out });
     } else err('모르는 mode ' + A.mode);
   } catch (e) { err(e.stack || e); }
   await br.close(); srv.close(); process.exit(bad ? 1 : 0);

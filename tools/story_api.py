@@ -51,6 +51,7 @@ BATCH_WAIT = 40 * 60                    # 배치 하나를 기다리는 시간
 HOURS = float(os.environ.get("STORY_HOURS") or 2.8)     # 이만큼 지나면 배치를 그만두고 바로 묻는다(잡이 끊기지 않게)
 PRICE = {"claude-opus-5-6": (4.0, 20.0, 0.20), "claude-sonnet-5-6": (2.0, 10.0, 0.10)}   # 입력, 출력, 캐시 읽기(달러/100만)
 SEARCH_USD = 0.01
+REDO = 3                                # 마지막에 본 사람이 고치라고 한 장면을 몇 개까지 다시 하나
 TRIES = 3                               # 한 편을 이어서 써 보는 횟수
 LANES = {"now": "요즘 뉴스에서 다들 궁금해하는 것(정세 · 경제 · 나라 살림 · 바뀌는 제도)",
          "people": "돈이나 운명이 뒤집힌 사람들의 진짜 이야기(이름은 안 밝힌다)",
@@ -94,7 +95,8 @@ RESEARCHER = f"""너는 한국 유튜브 채널 '왕별이'의 이야기꾼이�
 찾는 법:
 - 한국어로 먼저 검색해서 요즘 무엇이 화제인지 본다. 후보를 다섯 개쯤 견준 다음 하나를 고른다.
 - 고른 뒤에는 사실을 모은다. 숫자와 날짜는 검색 요약만 믿지 말고 페이지를 열어서 본다. 기사, 공공기관, 논문, 백과를 우선한다.
-- 자료끼리 숫자가 다르면 careful에 적는다. 확인 못 한 것은 넣지 않는다.
+- 어느 페이지를 정말로 열었는지는 코드가 따로 적는다. 대본의 뼈대가 되는 숫자와 날짜는 꼭 연 페이지에서 가져온다. 안 열리면 같은 말을 하는 다른 자료를 연다.
+- 자료끼리 숫자가 다르면 careful에 적는다. 확인 못 한 것은 넣지 않는다. '세계에서 제일', '아직도' 같은 말은 지금도 맞는지 본다(그 뒤에 깨진 기록이 많다).
 
 출력은 JSON 객체 하나만(설명, 코드펜스 없이):
 {{"lane":"now|people|wonder|past","topic":"주제 한 줄","question":"처음에 던질 궁금증 한 줄","payoff":"끝에 밝혀지는 것 한 줄","why_now":"왜 지금 볼까",
@@ -113,8 +115,11 @@ WRITER = f"""너는 한국 유튜브 채널 '왕별이'의 이야기꾼이다. �
 - 가운데로 갈수록 새로운 것이 자꾸 나온다. 한 장면이 끝날 때마다 다음이 궁금하게 남긴다.
 - 제일 궁금했던 것은 끝 무렵에 밝힌다.
 - 여는 말, 이어 가는 말, 제목은 지난 편들과 다르게 한다.
+- 던진 물음에는 꼭 답을 한다. 설명이 네 줄 넘게 이어지면 그 사이에 눈으로 볼 일을 하나 넣는다.
+- 옛날 얘기를 할 때 '했어요'와 '해요'가 왔다 갔다 하지 않게 한다. '~대요'만 줄줄이 이어지지 않게 한다.
 - 마지막 장면은 짧게. 듣는 분께 하나 물어보고("댓글에 살짝 적어 주세요") "오늘도 끼니 거르지 마시고요. 또 올게요."처럼 다정하게 끝낸다. 끝인사는 매번 조금씩 다르게.
-- 사실에 없는 숫자나 일은 쓰지 않는다. 자료가 엇갈리면 "기사마다 조금씩 다른데요"처럼 말로 푼다. '만약에'로 상상하는 대목은 상상인 게 말에서 드러나게 한다.
+- 사실에 없는 숫자나 일은 쓰지 않는다. 자료가 엇갈리면 "기사마다 조금씩 다른데요"처럼 말로 푼다. '만약에'로 상상하는 대목은 상상인 게 말에서 드러나게 한다. 있는 숫자로 해 보는 쉬운 셈과 다정한 물음은 해도 된다.
+- 검색 요약만 본 사실은 이야기의 뼈대로 쓰지 않는다. 쓰더라도 '~라고 하더라고요'로 가볍게.
 
 출력은 JSON 객체 하나만(설명, 코드펜스 없이):
 {{"slug":"영어소문자-짧게","title":"유튜브 제목 8~45자. 궁금하게, 낚시는 안 되게. 영상에서 꼭 답해 주는 것만","topic":"주제 한 줄","lane":"…",
@@ -123,7 +128,7 @@ WRITER = f"""너는 한국 유튜브 채널 '왕별이'의 이야기꾼이다. �
 "sources":[{{"title":"매체와 날짜","url":"https://…"}}],
 "scenes":[{{"name":"영어소문자 2~16자","chapter":"설명란 시간표에 쓸 짧은 한국어 이름","idea":"이 장면에서 3D로 벌어질 일. 어디이고, 무엇이 크게 보이고, 줄마다 무엇이 새로 나오거나 움직이는지 순서대로 구체적으로",
  "lines":[{{"say":"읽는 말. 숫자와 영어는 소리 나는 대로 한글로(팔백십사 미터, 이천이십칠 년)","show":"화면 글자. 짧게. 두 줄이면 | 로 나눈다. 강조는 <b>…</b>. 숫자는 아라비아 숫자로","gap":0.45}}]}}]}}
-- 장면과 줄과 글자 수는 꼴에 적힌 만큼. 늘어지지 않게. say 하나는 130자까지, show는 한 줄 {B.SHOW_MAX}자까지 두 줄.
+- 장면과 줄과 글자 수는 꼴에 적힌 만큼. 늘어지지 않게. say 하나는 띄어쓰기까지 130자까지, show는 한 줄 {B.SHOW_MAX}자까지 두 줄.
 - gap은 그 줄 뒤에 쉬는 시간(초). 보통 0.45, 눈으로 볼 것이 있으면 1~3. 둘이 말하는 꼴이면 줄마다 "who":1 이나 2 를 적고 gap은 0.2~0.4로 바짝 붙인다.
 - 3D 무대가 준비돼 있다: 바다, 항구, 도시(낮과 밤), 시골 마을, 산, 사막, 얼음 나라, 바닷속, 우주, 땅속(잘라 본 모습), 옛날 안방. 지구본과 진짜 지도도 있다.
   물건도 준비돼 있다: 화물선, 유조선, 고깃배, 여객선, 비행기, 버스, 트럭, 기차, 로켓, 아파트, 63빌딩, 롯데월드타워, 남산타워, 다리, 공장, 항구 크레인, 공사장 크레인, 기름 퍼 올리는 기계, 풍차, 등대, 드럼통, 컨테이너, 돈다발, 금화, 쌀가마, 옛날 텔레비전, 장독, 연탄, 불, 연기, 비, 새, 물고기.
@@ -132,19 +137,20 @@ WRITER = f"""너는 한국 유튜브 채널 '왕별이'의 이야기꾼이다. �
 
 고쳐 달라는 말을 들으면 전체를 다시 쓰지 말고 고칠 것만 낸다(줄 번호는 지금 대본 그대로, 0부터):
 {{"set":{{"title":"…"}},"edits":[{{"at":"장면이름[3]","say":"…","show":"…"}},{{"at":"장면이름[5]","drop":true}},{{"after":"장면이름[6]","say":"…","show":"…","gap":0.45}},{{"at":"장면이름","idea":"…"}}]}}
-set에는 title, about, tags, thumb, slug, topic, lane, sources를 넣을 수 있다. 바뀌는 칸만 적는다."""
+set에는 title, about, tags, thumb, slug, topic, lane, sources를 넣을 수 있다. 바뀌는 칸만 적는다. 말이 바뀌어 그림도 달라져야 하면 그 장면 idea도 같이 고친다."""
 
 CHECKER = f"""너는 방송 대본의 사실을 확인하는 사람이다. 대본을 쓴 사람과 다른 사람이고, 틀린 말이 나가면 네 책임이다.
 대본 줄마다 사실이라고 말한 것(숫자, 날짜, 누가 무엇을 했다, 왜 그렇다)을 찾아 자료 주소를 열어 확인한다. 자료에 없으면 웹에서 찾아본다.
+사실마다 (원문 봄)과 (요약만 봄)이 적혀 있다. 요약만 본 것부터 네가 직접 연다. 끝내 안 열리면 서로 다른 자료 두 곳이 같은 말을 할 때만 통과시킨다.
 
 {RULES}
 문제로 적을 것:
-- wrong: 틀렸거나, 자료로 확인이 안 되거나, 자료보다 부풀렸거나, 살아 있는 사람을 나쁘게 말하거나, 한쪽 편을 들었다.
-- fix: 말은 맞지만 오해하기 쉽다. 날짜가 지나면 틀린 말이 된다. 제목이 영상에서 답하지 않는 것을 약속한다.
+- wrong: (고쳐서 다시 확인한다. 끝까지 남으면 이 편은 버린다) 틀렸거나, 자료로 확인이 안 되거나, 자료보다 부풀렸거나, 살아 있는 사람을 나쁘게 말하거나, 한쪽 편을 들었다.
+- fix: (한 번 고치고 넘어간다) 말은 맞지만 오해하기 쉽다. 날짜가 지나면 틀린 말이 된다. 제목이 영상에서 답하지 않는 것을 약속한다.
 어림수(약 814m를 팔백 미터 넘게), 누가 봐도 상상인 대목, 다정한 말은 문제가 아니다. 말투 취향은 적지 않는다.
 
 출력은 JSON 객체 하나만:
-{{"problems":[{{"line":"장면이름[줄번호] 또는 title","level":"wrong|fix","why":"무엇이 어떻게 다른지","fix":"이렇게 고치면 된다","url":"확인한 주소"}}],"checked":확인한 사실 개수}}
+{{"problems":[{{"line":"장면이름[줄번호] 또는 title","level":"wrong|fix","why":"무엇이 어떻게 다른지","fix":"이렇게 고치면 된다","url":"네가 연 주소. 못 열었으면 빈칸"}}],"checked":확인한 사실 개수}}
 문제가 없으면 problems는 빈 목록."""
 
 SCENER = """너는 three.js로 짧은 3D 이야기를 만드는 사람이다. 채널은 '왕별이', 보시는 분은 쉰다섯 넘은 분들이다.
@@ -165,27 +171,42 @@ SCENER = """너는 three.js로 짧은 3D 이야기를 만드는 사람이다. �
 LOOK = """기계 검사 결과:
 {problems}
 
-줄마다 두 장씩 찍은 사진이다(오른쪽 위가 시각). 처음 보는 어르신 눈으로 본다.
+줄마다 두 장씩 찍은 사진이다(오른쪽 아래가 시각). 처음 보는 어르신 눈으로 본다.
 - 줄에서 말한 것이 그 시각 화면에 크게 보이나? 앞을 가리거나 잘린 것, 땅에 묻히거나 떠 있는 것, 텅 빈 데는 없나?
 - 비슷한 화면이 세 장 넘게 이어지지 않나? 첫 장면이면 첫 3초가 눈길을 잡나?
 {more}
 고칠 데가 있으면 <<<< ==== >>>> 꼴로 고칠 데만 낸다. 기계 검사에 남은 것이 없고 보기에도 좋으면 OK 만 답한다."""
 
 REVIEWER = """너는 유튜브 채널 '왕별이'의 새 영상을 올리기 전에 마지막으로 보는 사람이다. 처음 보는 어르신 눈으로 대본과 사진을 같이 본다.
-사진은 장면마다 줄마다 두 장씩 찍은 것이고 오른쪽 위에 그 장면 안의 시각이 있다.
+사진은 장면마다 줄마다 두 장씩 찍은 것이고 오른쪽 아래에 그 장면 안의 시각이 있다.
 찾을 것: 말과 그림이 어긋난 데, 무엇인지 못 알아볼 물건, 화면이 비었거나 가려진 데, 장면끼리 똑같아 보이는 데, 민망하거나 오해를 살 그림.
-크게 거슬리는 것만 고른다. 취향은 적지 않는다.
+크게 거슬리는 것만 고른다. 취향은 적지 않는다. **제일 거슬리는 장면부터 많아야 셋.** 한 장면에 고칠 데가 여럿이면 fix 하나에 모아 적는다.
 출력은 JSON 객체 하나만: {"scenes":[{"name":"장면이름","fix":"몇 초의 무엇을 어떻게"}],"thumb":{"scene":"장면이름","t":"L3+1.2","why":"썸네일로 제일 좋은 순간"}}
 고칠 장면이 없으면 scenes는 빈 목록. thumb의 t는 'L줄번호+초' 또는 'X줄번호+초' 꼴이고, 글자 두 줄이 왼쪽 위에 크게 올라가니 왼쪽 위가 복잡하지 않은 순간으로 고른다."""
 
 THUMBER = """썸네일을 정한다. 휴대폰에서 손톱만 하게 보인다. 장면의 한 순간을 찍고 왼쪽 위에 큰 글자(노랑)와 둘째 줄(흰색)을 얹는다.
 JSON 객체 하나만 낸다: {"scene":"장면이름","t":"L3+1.2","cam":[카메라x,y,z,보는x,y,z,화각] 또는 null,"big":"2~9자","small":"2~14자"}
-cam을 null로 두면 그 순간 카메라 그대로다. 주인공이 오른쪽이나 아래에 크게 오고 글자와 안 겹치게 잡는다. 영상에 없는 것을 약속하지 않는다.
+자막과 이름표, 왼쪽 위 숫자는 빠지고 찍힌다. cam은 처음에는 null(그 순간 카메라 그대로)로 둔다. 찍은 뒤에 그때 카메라 숫자를 알려 주니, 그걸 조금씩 바꿔서 주인공을 오른쪽에 크게 두고 글자와 안 겹치게 한다.
+큰 글자는 짧을수록 크게 보인다. 두 글자에서 다섯 글자가 제일 좋다. 제목을 되풀이하지 말고 제목이 더 궁금해지는 말을 쓴다. 영상에 없는 것을 약속하지 않는다.
 사진을 보여 주면 보고, 좋으면 OK 만 답하고, 아니면 고친 JSON을 다시 낸다."""
 
 
 class Budget(RuntimeError):
     """편 한도를 넘었다."""
+
+
+def page(url: str) -> str:
+    """주소 견주기 — http/https, www/m, 뒤의 # 과 / 는 같은 페이지로 본다."""
+    return re.sub(r"^https?://(?:www\.|m\.)?", "", str(url or "").split("#")[0]).rstrip("/").lower()
+
+
+def opened_in(content) -> set[str]:
+    out = set()
+    for b in content or []:
+        c = getattr(b, "content", None)
+        if getattr(b, "type", "") == "web_fetch_tool_result" and getattr(c, "type", "") == "web_fetch_result":
+            out.add(page(getattr(c, "url", "")))
+    return out - {""}
 
 
 class Bot:
@@ -199,6 +220,7 @@ class Bot:
         self.batch = BATCH if batch is None else batch
         self.tick, self.t0 = tick, time.time()
         self.tok: dict[str, dict] = {}
+        self.opened: set[str] = set()                 # 정말로 연 페이지(웹 페이지 열기 결과에서 센다. 모델이 하는 말은 안 믿는다)
         self.lock = threading.Lock()
 
     def _add(self, model: str, usage, half: bool) -> None:
@@ -267,6 +289,7 @@ class Bot:
                                                  extra_body={"output_config": p["output_config"], "cache_control": {"type": "ephemeral"}}, **live) as st:
                     m = st.get_final_message()
             self._add(model, m.usage, half)
+            self.opened |= opened_in(m.content)
             msgs.append({"role": "assistant", "content": m.content})
             if m.stop_reason == "pause_turn":
                 continue
@@ -333,11 +356,13 @@ def bullets(xs: list[str]) -> str:
     return "\n".join(f"- {x}" for x in xs) or "- 없음"
 
 
-def ask_json(bot: Bot, system: str, msgs: list[dict], label: str, check, tries: int = 4, merge=None, d: dict | None = None, **kw) -> dict:
-    """검사를 넘을 때까지 고쳐 받는다. merge 가 있으면 두 번째부터는 고칠 것만 받아 d 에 얹는다."""
+def ask_json(bot: Bot, system: str, msgs: list[dict], label: str, check, tries: int = 4, merge=None, d: dict | None = None, ok: bool = False, **kw) -> dict:
+    """검사를 넘을 때까지 고쳐 받는다. merge 가 있으면 두 번째부터는 고칠 것만 받아 d 에 얹는다. ok 면 'OK' 도 답이다(빈 dict)."""
     errs: list[str] = []
     for n in range(1, tries + 1):
         text = bot.ask(system, msgs, f"{label} {n}", **kw)
+        if ok and re.fullmatch(r"\W*OK\W*", text.strip()):
+            return {}
         try:
             x = parse(text)
             d = merge(d, x) if merge and d else x
@@ -437,9 +462,20 @@ def research(bot: Bot, ep: str, day: dt.date, state: str | None, radar: str | No
     else:
         shape = shape or SH.pick(shaped(used, radar))
         msg.append("## " + SH.brief(shape))
-    d = ask_json(bot, RESEARCHER, [user("\n".join(msg))], "주제 찾기", lambda x: check_research(x, used, shape), model=SCENE_MODEL, web=(10, 10))
+    left = [2]                                           # 원문을 거의 안 열었으면 두 번까지 돌려보낸다(페이지 열기가 통째로 막힌 날은 넘어간다)
+
+    def chk(x: dict) -> list[str]:
+        errs = check_research(x, used, shape)
+        n = sum(page(f["url"]) in bot.opened for f in x["facts"]) if not errs else 0
+        if not errs and n < min(5, len(x["facts"]) // 2) and left[0] > 0:
+            left[0] -= 1
+            return [f"정말로 페이지를 열어서 본 사실이 {n}개뿐이다. 뼈대가 되는 숫자와 날짜가 있는 페이지를 열어 확인하고, 안 열리면 다른 자료로 바꾼다"]
+        return errs
+    d = ask_json(bot, RESEARCHER, [user("\n".join(msg))], "주제 찾기", chk, model=SCENE_MODEL, web=(10, 10))
+    for f in d["facts"]:
+        f["opened"] = page(f["url"]) in bot.opened
     jsave(p, d)
-    print(f"   꼴: {SH.of(d)['name']} · 주제: [{d['lane']}] {d['topic']} · 사실 {len(d['facts'])}개", flush=True)
+    print(f"   꼴: {SH.of(d)['name']} · 주제: [{d['lane']}] {d['topic']} · 사실 {len(d['facts'])}개(원문 본 것 {sum(f['opened'] for f in d['facts'])}개)", flush=True)
     return d
 
 
@@ -512,6 +548,13 @@ def check_checker(d: dict) -> list[str]:
     return []
 
 
+def sources_of(d: dict, r: dict, opened: set[str]) -> list[dict]:
+    """설명란에 적을 자료 — 누군가 정말로 연 페이지만. 그런 게 둘도 안 되면 대본에 적힌 그대로 둔다."""
+    ok = opened | {page(f["url"]) for f in r["facts"] if f.get("opened")}
+    keep = [s for s in d["sources"] if page(s["url"]) in ok]
+    return keep if len(keep) >= 2 else d["sources"]
+
+
 def script(bot: Bot, ep: str, r: dict, day: dt.date, state: str | None) -> dict:
     """대본을 쓰고 다른 대화에서 사실을 확인한다. 틀린 줄이 남으면 버린다."""
     p, pc = os.path.join(ep, "episode.json"), os.path.join(ep, "checked.json")
@@ -519,7 +562,7 @@ def script(bot: Bot, ep: str, r: dict, day: dt.date, state: str | None) -> dict:
         return jload(p)
     used = past(state)
     shape = r["shape"]
-    msgs = [user(f"# 본보기(1편 대본. 말투와 숨 쉬는 간격을 본다. 내용과 짜임은 따라 하지 않는다)\n{sample()}\n\n"
+    msgs = [user(f"# 본보기(1편 대본. 말투와 숨 쉬는 간격을 본다. 내용과 짜임은 따라 하지 않는다. chapter 와 idea 가 빠져 있으니 출력에서는 채운다)\n{sample()}\n\n"
                  f"# 지난 편 제목\n" + bullets([str(u.get("title")) for u in used][-12:]) +
                  f"\n\n# {SH.brief(shape)}\n\n# 이번 편(나가는 날 {day})\n{json.dumps(r, ensure_ascii=False, indent=1)}")]
     d = ask_json(bot, WRITER, msgs, "대본", lambda x: check_draft(x, used, shape), tries=5, merge=merge_script)
@@ -530,7 +573,7 @@ def script(bot: Bot, ep: str, r: dict, day: dt.date, state: str | None) -> dict:
         seen |= {re.sub(r"^\S+\[\d+\] ", "", x) for x in text.splitlines()}
         only = "" if n == 1 else "\n\n# 이번에는 새로 고친 이 줄들만 확인한다(나머지는 앞에서 확인했다)\n" + "\n".join(new)
         q = [user(f"# 오늘 {dt.datetime.now(KST):%Y-%m-%d} · 나가는 날 {day}\n# 모아 둔 사실과 주소\n"
-                  + "\n".join(f"- {f['fact']} {f['url']}" for f in r["facts"]) + f"\n조심할 것: {r.get('careful', '')}\n\n# 대본\n" + text + only)]
+                  + "\n".join(f"- ({'원문 봄' if f.get('opened') else '요약만 봄'}) {f['fact']} {f['url']}" for f in r["facts"]) + f"\n조심할 것: {r.get('careful', '')}\n\n# 대본\n" + text + only)]
         c = ask_json(bot, CHECKER, q, f"사실 확인 {n}회", check_checker, tries=2, web=(8, 12) if n == 1 else (4, 5))
         log.append(c)
         jsave(os.path.join(ep, "check_log.json"), log)
@@ -538,6 +581,7 @@ def script(bot: Bot, ep: str, r: dict, day: dt.date, state: str | None) -> dict:
         for x in ps:
             print(f"     [{x['level']}] {x.get('line')}: {str(x['why'])[:160]}", flush=True)
         if not ps or (n > 1 and not any(x["level"] == "wrong" for x in ps)):
+            d["sources"] = sources_of(d, r, bot.opened)
             jsave(p, d)
             jsave(pc, {"rounds": n, "left": ps, "checked": c.get("checked")})
             return d
@@ -674,39 +718,49 @@ def finish(bot: Bot, ep: str, work: str, d: dict, tm: list[dict]) -> dict:
         return []
     v = ask_json(bot, REVIEWER, [user(order + "\n\n" + script_text(d), sheets)], "마지막 눈", chk, tries=2, model=SCENE_MODEL)
     jsave(os.path.join(ep, "review.json"), v)
-    system = scener_system() if v["scenes"] else ""
-    for s in v["scenes"][:2]:
+    system, redone = scener_system() if v["scenes"] else "", []
+    for s in v["scenes"][:REDO]:
         k = names.index(s["name"])
         keep = open(os.path.join(ep, f"s_{s['name']}.js"), encoding="utf-8").read()
         print(f"   다시 고침 {s['name']}: {s['fix'][:160]}", flush=True)
         try:
             scene(bot, ep, work, d, tm, k, system, rounds=2, more=s["fix"])
+            redone.append(s)
         except (RuntimeError, ValueError) as e:          # 고치다 나빠지면 원래 것으로(이미 검사를 넘은 코드다)
             if isinstance(e, Budget):
                 raise
             print(f"     되돌림: {e}", flush=True)
             shoot(ep, work, tm[k], keep)
+    pick = (v.get("thumb") or {}).get("scene")
+    some = [q for n in dict.fromkeys([pick if pick in names else names[0], names[0]]) for q in sorted(glob.glob(os.path.join(work, f"sheet_{n}_*.jpg")))]
     msgs = [user(f"꼴: {SH.of(d)['name']}\n줄과 시각:\n" + "\n".join(f"{e['n']} L{i} {ln['s']:.1f}~{ln['e']:.1f}초 {B.plain(ln['c'])}" for e in tm for i, ln in enumerate(e["L"]))
                  + f"\n\n제목: {d['title']}\n처음 생각한 글자: {json.dumps(d['thumb'], ensure_ascii=False)}\n눈여겨본 순간: {json.dumps(v.get('thumb'), ensure_ascii=False)}\n"
-                 + order, sheets)]
-    png = os.path.join(work, "thumb.jpg")
-    for n in range(1, 3):
-        th = ask_json(bot, THUMBER, msgs, f"썸네일 {n}", lambda x: check_thumb(x, tm), tries=3, model=SCENE_MODEL)
+                 + "사진 순서: " + ", ".join(os.path.basename(q)[6:-4] for q in some), some)]
+    png, camp = os.path.join(work, "thumb.jpg"), os.path.join(work, "thumb_cam.json")
+    th = ask_json(bot, THUMBER, msgs, "썸네일", lambda x: check_thumb(x, tm), tries=3, model=SCENE_MODEL)
+    good = None
+    for n in range(1, 4):                                # 찍은 것을 꼭 보고 넘어간다
         d["thumb"] = {k: th.get(k) for k in ("scene", "t", "cam", "big", "small")}
         jsave(p, d)
         errs = B.thumb(ep, work, tm, png)
-        if errs:
-            msgs.append(user("찍다가 오류가 났다. 다시 정한다.\n" + bullets(errs)))
-            continue
-        msgs.append(user("이렇게 나왔다. 글자가 주인공을 가리지 않고 한눈에 궁금한가? 좋으면 OK, 아니면 고친 JSON.", [png]))
-        if n < 2 and re.fullmatch(r"\W*OK\W*", bot.ask(THUMBER, msgs, f"썸네일 보기 {n}", model=SCENE_MODEL).strip()):
+        good = good if errs else dict(d["thumb"])
+        if n == 3:
             break
-        if n < 2:
-            msgs.append(user("고친 JSON 만 낸다."))
+        msgs.append(user("찍다가 오류가 났다. 고친 JSON 을 낸다.\n" + bullets(errs)) if errs else
+                    user(f"이렇게 나왔다. 지금 카메라는 {json.dumps(jload(camp))} (카메라 x,y,z, 보는 곳 x,y,z, 화각)이다. "
+                         "글자가 주인공을 가리지 않나? 손톱만 하게 줄여도 주인공이 보이고 궁금한가? 좋으면 OK, 아니면 고친 JSON.", [png]))
+        x = ask_json(bot, THUMBER, msgs, f"썸네일 보기 {n}", lambda x: check_thumb(x, tm), tries=3, ok=not errs, model=SCENE_MODEL)
+        if not x:
+            break
+        th = x
+    if errs and good:                                    # 마지막 고침이 안 찍히면 마지막으로 잘 찍힌 것으로
+        d["thumb"] = good
+        jsave(p, d)
+        B.thumb(ep, work, tm, png)
     errs = B.check(ep)
     if errs or not os.path.exists(png):
         raise RuntimeError("마지막 검사에서 걸렸다: " + (errs or ["썸네일 없음"])[0])
-    jsave(os.path.join(ep, "finished.json"), {"at": f"{dt.datetime.now(KST):%Y-%m-%d %H:%M}", "review": v["scenes"]})
+    jsave(os.path.join(ep, "finished.json"), {"at": f"{dt.datetime.now(KST):%Y-%m-%d %H:%M}", "redone": redone, "left": v["scenes"][REDO:]})
     return d
 
 
