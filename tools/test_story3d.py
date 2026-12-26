@@ -49,6 +49,7 @@ def rd(*p):
 
 print("── 꼴 돌리기(shapes.py) ──")
 html, shot = rd("story3d", "kit", "ep.html"), rd("story3d", "kit", "shot.js")
+ck("뉴스 꼴 자막 판은 줄이 바뀔 때 사라지지 않는다(글만 바뀐다)", "if(look=='news'){let b=0;" in html and "cap.firstChild.style.opacity" in html)
 songs = {t["file"].split(".mp3")[0] for t in json.loads(rd("pipeline", "assets", "bgm", "tracks.json"))["tracks"] if not t.get("credit")}
 ck("꼴마다 설명 · 길이 · 화면 느낌 · 목소리 · 곡이 다 있다(화면 느낌은 CSS 와 썸네일 색이 있고, 곡은 출처 표기가 필요 없는 것)",
    all(all(s.get(k) for k in ("name", "pick", "how", "show", "lines", "chars", "scenes", "minutes")) and s["voice"] in SH.VOICES
