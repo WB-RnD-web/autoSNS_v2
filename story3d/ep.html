@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:800;src:url(Pretendard-ExtraBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.woff2)}
+body{margin:0;width:1280px;height:720px;overflow:hidden;font-family:P;background:#9fd0ff}canvas{position:absolute;inset:0;width:1280px;height:720px}
+#cap{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-weight:800;font-size:48px;line-height:1.24;color:#fff;-webkit-text-stroke:10px #10203a;paint-order:stroke fill;letter-spacing:-1px}#cap b{color:#ffe14a}
+#hud{position:absolute;left:44px;top:34px;font-weight:800;color:#fff;-webkit-text-stroke:8px #10203a;paint-order:stroke fill}#cnt{font-size:62px;letter-spacing:-2px}#hh{font-size:36px;color:#ffe14a}
+.lab{position:absolute;transform:translate(-50%,-100%);font-weight:800;font-size:34px;color:#fff;-webkit-text-stroke:8px #10203a;paint-order:stroke fill;white-space:nowrap;text-align:center;opacity:0}.lab:after{content:"";display:block;width:5px;height:26px;margin:3px auto 0;background:#fff;box-shadow:0 0 0 2px #10203a}
+#note{position:absolute;right:24px;top:20px;font-size:20px;font-weight:700;color:#fff;text-shadow:0 0 4px #10203a,0 0 4px #10203a,0 0 2px #10203a}#fade{position:absolute;inset:0;background:#0b1326;opacity:0}
+</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<div id="hud" style="opacity:0"><div id="cnt"></div><div id="hh"></div></div><div id="note" style="opacity:0"></div><div id="cap"></div><div id="fade"></div>
+<script type="module">
+import {T,make,sm} from './lib.js';const q=new URLSearchParams(location.search),n=q.get('s'),pr=+(q.get('pr')||1);const TM=await (await fetch('timing.json')).json();const E=TM.find(x=>x.n==n);
+await document.fonts.load('800 80px P','가1');await document.fonts.load('700 20px P','가1');
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(pr);r.setSize(1280,720);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;document.body.prepend(r.domElement);
+const K=make(r,1280,720);const L=i=>E.L[i].s,X=i=>E.L[i].e;const m=await import('./s_'+n+'.js');const D=m.default(K,L,X,E.dur);const cap=document.getElementById('cap'),fd=document.getElementById('fade');let cur=-1;
+window.DUR=E.dur;window.K=K;window.RR=r;window.draw=t=>{D(t);let i=-1;for(let j=0;j<E.L.length;j++){const nx=j+1<E.L.length?E.L[j+1].s:E.dur;if(t>=E.L[j].s-.05&&t<Math.min(nx-.08,E.L[j].e+.9))i=j}if(i!=cur){cap.innerHTML=i<0?'':E.L[i].c.replace('|','<br>');cur=i}if(i>=0){const p=Math.min(1,(t-E.L[i].s+.05)/.2);cap.style.opacity=p;cap.style.transform=`scale(${.88+.12*(1-(1-p)**3)})`}
+const f=n=='city'?0:1-sm(0,.55,t);fd.style.opacity=Math.max(f,n=='end'?sm(E.dur-1.6,E.dur-.2,t):sm(E.dur-.55,E.dur-.05,t));r.render(K.S,K.C)};window.ready=true;
+</script></body></html>
