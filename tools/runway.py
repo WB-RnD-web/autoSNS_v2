@@ -146,7 +146,7 @@ def wangbyul(today: dt.date) -> list[dict]:
                     sum(d >= today for d in eps), ended=f"{LF27_STOPPED:%m/%d}부터 접음(3D 이야기로 바꿈 · 워크플로도 지움)" if today >= LF27_STOPPED else "",
                     refill="pipeline/longform_2027_more.json 에 이어 가는 편(E17~ · from · 월·수·금) → catalog --write",
                     note="이어 가는 편이 없으면 끝난 뒤 왕별이 롱폼 0편(주간 롱폼은 11/02 부터 꺼짐)"))
-    out.append(_row(ch, "wb_story", "12:50 · 17:30 · 20:00 3D 이야기 롱폼(하루 최대 세 편 · wb-story.yml · 달 크레딧만큼 · 꼴 열 가지를 돌려 쓴다)", "open",
+    out.append(_row(ch, "wb_story", "12:50 · 20:00 3D 이야기 롱폼(하루 두 편 · wb-story.yml · 달 크레딧만큼 · 꼴 열 가지를 돌려 쓴다)", "open",
                     refill="없음 — 봇이 주제를 찾아 새로 쓴다(tools/story_api.py · 꼴은 story3d/shapes.py) · 준비된 편을 먼저 내려면 story3d/stock.json",
                     note=_story_stock(today)))
     wi = _mod("wisdom_card")

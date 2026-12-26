@@ -64,7 +64,7 @@ for i in range(140):
     k = SH.pick(past)
     seq.append(k)
     past.append({"shape": k, "views": int(100 * like[k] * random.lognormvariate(0, .5))})
-ck("다섯 편 이어서 같은 꼴이 없다(하루 세 편은 늘 서로 다르다)", all(len(set(seq[i:i + SH.REST + 1])) == SH.REST + 1 for i in range(len(seq) - SH.REST)), seq[:20])
+ck("다섯 편 이어서 같은 꼴이 없다(하루 두 편은 늘 서로 다르다)", all(len(set(seq[i:i + SH.REST + 1])) == SH.REST + 1 for i in range(len(seq) - SH.REST)), seq[:20])
 ck("처음 한 바퀴는 안 해 본 꼴부터 하나씩", set(seq[:len(SH.ORDER) - 1]) == set(SH.ORDER) - {"what_if"}, seq[:12])
 c = collections.Counter(seq)
 top, low = sorted(like, key=like.get)[-3:], sorted(like, key=like.get)[:3]
@@ -85,12 +85,12 @@ def st0(**k):
 
 SHORTS = ("06:00", "07:40", "09:40", "10:40", "12:00", "13:40", "15:40")
 mm = lambda h: int(h[:2]) * 60 + int(h[3:])  # noqa: E731
-ck("공개 시각이 쇼츠와 40분 넘게 떨어져 있다(하루 세 칸)", len(RUN.SLOTS) == 3 and all(abs(mm(a) - mm(b)) >= 40 for a in RUN.SLOTS for b in SHORTS), RUN.SLOTS)
+ck("공개 시각이 쇼츠와 40분 넘게 떨어져 있다(하루 두 칸 · 워크플로 기본값과 같다)", RUN.SLOTS == ["20:00", "12:50"] and "vars.STORY_SLOTS || '20:00,12:50' " in rd(".github", "workflows", "wb-story.yml") and all(abs(mm(a) - mm(b)) >= 40 for a in RUN.SLOTS for b in SHORTS), RUN.SLOTS)
 _stock, RUN.stock = RUN.stock, lambda st, k: None
 now = at("2027-01-05 06:00")
 ck("빈 칸은 날짜 차례, 하루 안에서는 20:00 부터 · 36시간 앞까지", RUN.open_slots(st0(), now) ==
-   ["2027-01-05-2000", "2027-01-05-1250", "2027-01-05-1730", "2027-01-06-1250", "2027-01-06-1730"], RUN.open_slots(st0(), now))
-ck("이미 낸 칸 · 너무 가까운 칸은 건너뛴다", RUN.plan(st0(done={"2027-01-05-2000": {}}), at("2027-01-05 09:00"))["slot"] == "2027-01-05-1730",
+   ["2027-01-05-2000", "2027-01-05-1250", "2027-01-06-1250"], RUN.open_slots(st0(), now))
+ck("이미 낸 칸 · 너무 가까운 칸은 건너뛴다", RUN.plan(st0(done={"2027-01-05-2000": {}}), at("2027-01-05 09:00"))["slot"] == "2027-01-06-2000",
    RUN.plan(st0(done={"2027-01-05-2000": {}}), at("2027-01-05 09:00")))
 ck("오늘까지 쓸 몫을 넘으면 쉰다 · 달 한도도 지킨다", RUN.plan(st0(spend={"2027-01": 60.}, costs=[2.]), now)["go"] == 0
    and RUN.plan(st0(spend={"2027-01": 165.}, costs=[2.]), at("2027-01-31 06:00"), manual=True)["go"] == 0
@@ -116,8 +116,8 @@ def month(cost, wakes=(3, 15), y=2027, m=1):
     return len(st["done"]), max(per.values()), max(st["spend"].values()), len(per)
 
 
-n1, n2, n3 = month(1.5), month(2.5), month(4.)
-ck("싸게 되면 하루 세 편을 꽉 채운다", n1[0] >= 78 and n1[1] == 3, n1)
+n1, n2, n3 = month(1.8), month(3.5), month(5.)
+ck("어림한 값(1.8달러)이면 하루 두 편을 꽉 채우고 달 한도가 남는다", n1[0] >= 54 and n1[1] == 2 and n1[2] <= 115, n1)
 ck("비싸지면 편 수를 줄이되 날마다 고르게, 달 한도 안에서", n2[0] < n1[0] and n3[0] < n2[0] and n3[3] >= 27 and max(n1[2], n2[2], n3[2]) <= RUN.MONTH_USD + 4, (n1, n2, n3))
 s = st0()
 RUN.spent(s, "x", {"runs": [{"usd": 1.}]}, now, ok=False)
