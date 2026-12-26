@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:800;src:url(./fonts/Pretendard-ExtraBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(./fonts/Pretendard-Bold.woff2)}
+body{margin:0;width:1280px;height:720px;overflow:hidden;font-family:P;background:#9fd0ff}canvas{position:absolute;inset:0;width:1280px;height:720px}
+#cap{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-weight:800;font-size:48px;line-height:1.24;color:#fff;-webkit-text-stroke:10px #10203a;paint-order:stroke fill;letter-spacing:-1px}#cap b{color:#ffe14a}
+#hud{position:absolute;left:44px;top:34px;font-weight:800;color:#fff;-webkit-text-stroke:8px #10203a;paint-order:stroke fill}#cnt{font-size:62px;letter-spacing:-2px}#hh{font-size:36px;color:#ffe14a}
+.lab{position:absolute;transform:translate(-50%,-100%);font-weight:800;font-size:34px;color:#fff;-webkit-text-stroke:8px #10203a;paint-order:stroke fill;white-space:nowrap;text-align:center;opacity:0}.lab:after{content:"";display:block;width:5px;height:26px;margin:3px auto 0;background:#fff;box-shadow:0 0 0 2px #10203a}
+#note{position:absolute;right:24px;top:20px;font-size:20px;font-weight:700;color:#fff;text-shadow:0 0 4px #10203a,0 0 4px #10203a,0 0 2px #10203a}#fade{position:absolute;inset:0;background:#0b1326;opacity:0}
+/* 꼴마다 다른 느낌(shapes.py 의 look) */
+.film .lab{-webkit-text-stroke:8px #2a1c0c}.film #cap{color:#fff6df;-webkit-text-stroke:9px #2a1c0c}.film #cap b{color:#ffd27a}
+.news #cap{bottom:0;padding:16px 60px 20px;background:linear-gradient(#0d2a5c,#081c40);border-top:7px solid #ff4b3a;-webkit-text-stroke:0;font-size:46px}.news .lab{background:#0d2a5c;color:#fff;-webkit-text-stroke:0;padding:4px 16px;border-radius:9px;border:3px solid #fff}.news .lab:after{display:none}
+.quiz #cap{color:#1b2440;-webkit-text-stroke:0;bottom:34px}.quiz #cap b{color:#d8261c}.quiz #cap span{display:inline-block;background:#fff7dc;border:6px solid #1b2440;border-radius:26px;padding:8px 34px;box-shadow:0 7px 0 #1b2440}
+.mini #cap{color:#3a2413;-webkit-text-stroke:10px #fffaf0}.mini #cap b{color:#d2381e}.mini .lab{color:#3a2413;-webkit-text-stroke:8px #fffaf0}.mini .lab:after{background:#3a2413;box-shadow:0 0 0 2px #fffaf0}
+.talk #cap{color:#fff3a6}.talk #cap.w2{color:#a9e4ff}.talk #cap b{color:#fff}
+.clean #cap{font-size:50px;font-weight:700;-webkit-text-stroke:0;text-shadow:0 0 12px rgba(0,10,30,.95),0 0 5px rgba(0,10,30,.95),0 2px 3px rgba(0,10,30,.9)}
+.tilt{display:none}.mini .tilt{display:block;position:absolute;left:0;right:0;height:230px;backdrop-filter:blur(5px)}
+.mini #t1{top:0;mask-image:linear-gradient(#000 35%,transparent)}.mini #t2{bottom:0;mask-image:linear-gradient(transparent,#000 70%)}
+#ask div{background:#fff7dc;color:#1b2440;border:6px solid #1b2440;border-radius:24px;padding:12px 30px 12px 18px;font:800 42px/1.1 P;box-shadow:0 7px 0 #1b2440;white-space:nowrap}#ask b{display:inline-block;background:#1f63d8;color:#fff;border-radius:50%;width:58px;height:58px;line-height:58px;text-align:center;margin-right:14px}#ask .ok{background:#ffd21f}#ask .ok b{background:#d8261c}#ask .no{opacity:.45}
+</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","topojson-client":"./node_modules/topojson-client/src/index.js"}}</script></head><body>
+<div class="tilt" id="t1"></div><div class="tilt" id="t2"></div>
+<div id="hud" style="opacity:0"><div id="cnt"></div><div id="hh"></div></div><div id="note" style="opacity:0"></div><div id="cap"></div><div id="fade"></div>
+<script type="module">
+// 한 장면을 띄운다. window.draw(초)를 부르면 그 순간이 그려진다(언제 불러도 똑같다).
+import {T,make,sm} from './lib.js';import {world} from './world.js';import {fx} from './fx.js';
+const q=new URLSearchParams(location.search),n=q.get('s'),pr=+(q.get('pr')||1);
+const TM=await (await fetch('timing.json')).json();const E=TM.find(x=>x.n==n);
+await document.fonts.load('800 80px P','가1');await document.fonts.load('700 20px P','가1');
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(pr);r.setSize(1280,720);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;document.body.prepend(r.domElement);
+const K=make(r,1280,720),L=i=>E.L[i].s,X=i=>E.L[i].e;
+const m=await import('./s_'+n+'.js');await world(K,m.need||{});const look=E.look||'bold';document.body.className=look;fx(K,r.domElement);const D=m.default(K,L,X,E.dur);
+const cap=document.getElementById('cap'),fd=document.getElementById('fade');let cur=-1;
+window.DUR=E.dur;window.K=K;window.RR=r;
+window.CUES=()=>m.cues?m.cues(L,X,E.dur):[];
+window.draw=t=>{K.fx0(t,look);D(t);let i=-1;
+ for(let j=0;j<E.L.length;j++){const nx=j+1<E.L.length?E.L[j+1].s:E.dur;if(t>=E.L[j].s-.05&&t<Math.min(nx-.08,E.L[j].e+.9))i=j}
+ if(i!=cur){cap.innerHTML=i<0?'':(look=='quiz'?'<span>':'')+E.L[i].c.replace('|','<br>');cap.className=i>=0&&E.L[i].p==2?'w2':'';cap.style.visibility=i<0?'hidden':'';cur=i}
+ if(i>=0){const p=Math.min(1,(t-E.L[i].s+.05)/.2);cap.style.opacity=p;cap.style.transform=`scale(${.88+.12*(1-(1-p)**3)})`}
+ // 첫 장면은 바로 시작하고, 마지막 장면은 천천히 어두워진다
+ const f=E.first?0:1-sm(0,.55,t);fd.style.opacity=Math.max(f,E.last?sm(E.dur-1.6,E.dur-.2,t):sm(E.dur-.55,E.dur-.05,t));r.render(K.S,K.C)};
+// 글자끼리 겹치거나 화면 밖으로 나간 데를 찾는다(기계 검사)
+window.QA=()=>{const ask=document.getElementById('ask'),aOn=+ask.style.opacity>.35;const out=[],R=e=>e.getBoundingClientRect(),hit=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>6&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>6;
+ const labs=[...document.querySelectorAll('.lab')].filter(e=>+e.style.opacity>.35).map(e=>[e.textContent,R(e)]);const c=R(cap),capOn=cap.textContent&&+cap.style.opacity>.35,hud=document.getElementById('hud'),hOn=+hud.style.opacity>.35&&hud.textContent.trim();
+ if(capOn&&(c.width>1300||cap.scrollWidth>1284||c.height>(look=='news'?170:look=='quiz'?165:150)))out.push('자막이 너무 길다: '+cap.textContent);
+ labs.forEach(([t,a],i)=>{if(a.left<4||a.right>1276||a.top<0)out.push(`이름표 '${t}'가 화면 밖으로 나간다`);if(capOn&&hit(a,c)&&a.bottom>c.top+14)out.push(`이름표 '${t}'가 자막과 겹친다`);if(hOn&&hit(a,R(hud)))out.push(`이름표 '${t}'가 왼쪽 위 숫자와 겹친다`);if(aOn&&[...ask.children].some(q=>hit(a,R(q))))out.push(`이름표 '${t}'가 보기 칸과 겹친다`);labs.slice(i+1).forEach(([u,b])=>{if(hit(a,b))out.push(`이름표 '${t}'와 '${u}'가 겹친다`)})});if(aOn){const z=R(ask.firstChild),y=R(ask.lastChild);if(z.left<10||y.right>1270)out.push('보기 칸이 화면 밖으로 나간다(글자를 줄인다)');if(hOn&&hit(z,R(hud)))out.push('보기 칸이 왼쪽 위 숫자와 겹친다')}return out};
+window.ready=true;
+</script></body></html>

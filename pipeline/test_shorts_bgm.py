@@ -238,7 +238,7 @@ def fake_upload(video, meta, retries=2):
 R.motion_short.build_motion = fake_build
 R.upload_with_retry = fake_upload
 R.has_credentials = lambda: True
-R.add_weekly_link = lambda meta, topic: None
+R.add_story_link = lambda meta, topic: None
 R.add_playlist = lambda *a, **kw: None
 _bgm_for, _outro_for = B.for_storyboard, O.for_storyboard
 # 시계를 대본 전날 저녁(12시간 먼저 렌더)으로 고정 — 실제 시계로 돌리면 12/3 이 지나 테스트가 깨진다

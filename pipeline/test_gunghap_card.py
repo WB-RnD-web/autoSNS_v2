@@ -156,7 +156,7 @@ fm = json.load(open(os.path.join(os.path.dirname(HERE), "tools", "pulse_formats.
 rules = fm["channels"]["wb"]["rules"]
 for d, tid in posts:
     t = G.title(d)
-    hit = next((r["key"] for r in rules if "title_re" in r and re.search(r["title_re"], t)
+    hit = next((r["key"] for r in rules if r.get("dur") != "long" and "title_re" in r and re.search(r["title_re"], t)
                 or "title_prefix" in r and t.startswith(r["title_prefix"])), None)
     if hit != "gunghap":
         ck(f"채널 맥박이 '{tid}' 편을 궁합표로 센다", False, hit)

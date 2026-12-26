@@ -356,7 +356,7 @@ def fake_upload(video, meta, retries=2):
 R.motion_short.build_motion = fake_build
 R.upload_with_retry = fake_upload
 R.has_credentials = lambda: True
-R.add_weekly_link = lambda meta, topic: None
+R.add_story_link = lambda meta, topic: None
 R.add_playlist = lambda *a, **kw: None
 # ★시계를 대본 날 아침으로 고정한다 — day_for 는 max(대본 날, 오늘)이라, 실제 시계로 돌리면
 #   10/27 부터 10/26 대본도 '오늘(끄는 날)'로 잡혀 테스트가 깨졌다(전체 테스트를 거치는 채우기·맥박 PR 이 막힘).
@@ -390,7 +390,7 @@ rp = open(os.path.join(HERE, "run_pipeline.py"), encoding="utf-8").read()
 proc = rp[rp.index("def process("):]
 ck("run_pipeline: 장면을 정한 뒤 · 렌더 전에 끝인사 · 설명란 한 줄은 표별 제목/설명을 다 정한 뒤",
    proc.index("news_card.build_spec(sb)") < proc.index("outro.for_storyboard(sb, spec)") < proc.index("motion_short.build_motion(")
-   and proc.index("name_card.meta(sb)") < proc.index("outro.with_line(meta[\"description\"])") < proc.index("add_weekly_link(meta"))
+   and proc.index("name_card.meta(sb)") < proc.index("outro.with_line(meta[\"description\"])") < proc.index("add_story_link(meta"))
 
 print("── 채널 맥박(게시일로 끝인사 있는 날 / 없는 날)")
 import pulse as PU      # noqa: E402

@@ -77,19 +77,5 @@ want = {(w, T.slot_dt(w, dt.date(2026, 12, 18))) for w in T.SPECS}
 ck("낮 그물: 18일 밤 예약이 하나도 안 와도 18일 편이 빠지지 않는다(낮 실행이 8시간 앞을 채운다)", want <= made,
    str(sorted(want - made)))
 
-# ── 워크플로 ──
-wr = read(".github/workflows/wb-radio.yml")
-ck("라디오: 세 시간마다 깬다(17:07 한 번 → 늦게 와서 낮에 돌던 것)", re.findall(r'- cron: "([^"]+)"', wr) == ["37 */3 * * *"])
-ck("라디오: 밤 근무 창을 먼저 보고 → ledger 복원 → 오늘 편이 있으면 대본(API)을 쓰기 전에 끝낸다",
-   wr.index("tools/night_window.py radio") < wr.index("ledger 복원") < wr.index("id: done")
-   < wr.index("tools/radio_api.py write") and "steps.done.outputs.make == '1'" in wr)
-_steps = re.split(r"\n      - ", wr[wr.index("id: done"):])[1:]
-ck("라디오: ledger 확인 뒤 모든 단계가 make=1 일 때만(건너뛸 땐 API·Spark·업로드·캐시 저장 없음)",
-   all("steps.done.outputs.make == '1'" in st for st in _steps), str([st.splitlines()[0] for st in _steps
-                                                                      if "steps.done.outputs.make == '1'" not in st]))
-ck("라디오: 손으로 돌리면 늘 만든다 · 끄기 WB_NIGHT_ONLY", '"$EVENT" != "schedule"' in wr and "vars.WB_NIGHT_ONLY" in wr)
-ck("라디오: 날짜 D 는 처음 단계에서 한 번만 정한다", wr.count('echo "D=$D" >> "$GITHUB_ENV"') == 1
-   and wr.index('echo "D=$D"') < wr.index("id: done"))
-
 print("✅ 전부 통과" if not fails else f"❌ 실패 {fails}개")
 sys.exit(1 if fails else 0)

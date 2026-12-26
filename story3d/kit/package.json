@@ -1,0 +1,11 @@
+{
+  "name": "story3d-kit",
+  "private": true,
+  "description": "3D 이야기 롱폼 렌더에 쓰는 것(버전 고정)",
+  "dependencies": {
+    "three": "0.170.0",
+    "playwright": "1.63.0",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}

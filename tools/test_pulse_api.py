@@ -239,6 +239,23 @@ with tempfile.TemporaryDirectory() as td:
        and _none is None, _um2[-300:])
     ck("API 절에 웹 정찰 쓰는 법(trends·actions 만 · evidence 금지)", "웹 정찰" in PA.API_NOTE and "evidence 에는 쓰지 않는다" in PA.API_NOTE)
 
+print("── 해석은 주 1회(due) ──")
+with tempfile.TemporaryDirectory() as _d:
+    def _day(day, fill=False, exps=()):
+        os.makedirs(os.path.join(_d, day), exist_ok=True)
+        json.dump({"experiments": list(exps)}, open(os.path.join(_d, day, "pulse.json"), "w"))
+        if fill:
+            open(os.path.join(_d, day, "fill.json"), "w").write("{}")
+    _e = {"id": "x-cut", "status": "scheduled", "judge": "2027-01-04"}
+    ck("처음이면 해석한다", PA.due("2027-01-01", _d)[0])
+    _day("2027-01-01", fill=True)
+    for _k in ("2027-01-02", "2027-01-03", "2027-01-05", "2027-01-08"):
+        _day(_k, exps=[_e])
+    _day("2027-01-04", exps=[_e])
+    ck("하루 이틀 뒤엔 쉰다 · 판정일이 온 날엔 한다", [PA.due(k, _d)[0] for k in ("2027-01-02", "2027-01-03", "2027-01-04")] == [False, False, True])
+    _day("2027-01-04", fill=True, exps=[_e])
+    ck("판정 PR 이 안 머지돼도 다음 날 또 하지 않는다 · 이레 뒤엔 다시 한다", not PA.due("2027-01-05", _d)[0] and not PA.due("2027-01-08", _d)[0] and PA.due("2027-01-11", _d)[0])
+
 print()
 if FAIL:
     print(f"❌ 실패 {FAIL}건")

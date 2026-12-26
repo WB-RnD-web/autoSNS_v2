@@ -114,7 +114,7 @@ ck("파일 경로 = output/news/<날짜>_fortune_tier_storyboard.json (shorts.ym
    path.replace("\\", "/").endswith("output/news/2026-10-08_fortune_tier_storyboard.json"))
 fm = json.load(open(os.path.join(os.path.dirname(HERE), "tools", "pulse_formats.json"), encoding="utf-8"))
 rules = fm["channels"]["wb"]["rules"]
-hit = next((r["key"] for r in rules if "title_re" in r and re.search(r["title_re"], T.title(d8))
+hit = next((r["key"] for r in rules if r.get("dur") != "long" and "title_re" in r and re.search(r["title_re"], T.title(d8))
             or "title_prefix" in r and T.title(d8).startswith(r["title_prefix"])), None)
 ck("채널 맥박이 등급표를 따로 센다(pulse_formats 'tier')", hit == "tier", hit)
 

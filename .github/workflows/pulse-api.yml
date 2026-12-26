@@ -90,8 +90,16 @@ jobs:
         if: steps.prep.outputs.skip != '1'
         run: python tools/pulse.py build --radar "$RUNNER_TEMP/radar" --out "$RUNNER_TEMP/w/out/output/pulse" --date "${{ steps.prep.outputs.day }}" --ypp "$RUNNER_TEMP/ypp"
 
-      - name: 해석(Claude API)
+      # ★2026-12-26 해석(API)은 이레에 한 번 + 실험 판정일에만(사용자 "불필요한 api사용이 있으면 정리"). 숫자(pulse.json)는 코드가 만들어 날마다 0원으로 쌓인다.
+      - name: 오늘 해석할 차례인가
+        id: due
         if: steps.prep.outputs.skip != '1'
+        env:
+          EVERY: ${{ github.event_name == 'workflow_dispatch' && '1' || vars.PULSE_EVERY_DAYS || '7' }}
+        run: python tools/pulse_api.py due --day "${{ steps.prep.outputs.day }}" --dir "$RUNNER_TEMP/w/out/output/pulse" --every "$EVERY" | tee -a "$GITHUB_OUTPUT"
+
+      - name: 해석(Claude API)
+        if: steps.prep.outputs.skip != '1' && steps.due.outputs.due == '1'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SCOUT_FILE: ${{ runner.temp }}/scout/${{ steps.prep.outputs.day }}.json
@@ -123,4 +131,4 @@ jobs:
           TREE=$(git --git-dir="$REPO" write-tree)
           COMMIT=$(git --git-dir="$REPO" commit-tree "$TREE" -m "data: 맥박 API 판 $DAY")
           git --git-dir="$REPO" push -f origin "$COMMIT:refs/heads/$DATA_BRANCH"
-          { echo '```json'; cat "$W/api/$DAY/api.json"; echo '```'; head -40 "$W/api/$DAY/report.md"; } >> "$GITHUB_STEP_SUMMARY" || true
+          if [ -f "$W/api/$DAY/api.json" ]; then { echo '```json'; cat "$W/api/$DAY/api.json"; echo '```'; head -40 "$W/api/$DAY/report.md"; } >> "$GITHUB_STEP_SUMMARY" || true; fi

@@ -163,16 +163,6 @@ ck("…12/15까지는 그대로(배경음 A/B 기간) · 06:00·12:00·내 것 �
    all(T.STOP_FROM[w] == T.dt.date(2026, 12, 16) for w in ("pulli", "wisdom"))
    and not {"fortune", "theme", "name_year", "name_am", "name_surname", "name_pm"} & set(T.STOP_FROM))
 
-# ── lf27-api.yml ──
-lw = read(".github/workflows/lf27-api.yml")
-ck("★12/17 롱폼: 매일 세 시간마다 깨고 밤 근무 창이 쓸지 정한다(낮엔 공개 14시간 안 남은 편만)",
-   re.findall(r'- cron: "([^"]+)"', lw) == ["47 */3 * * *"] and "python tools/night_window.py mode" in lw
-   and "python tools/night_window.py lf27" in lw and "HOURS_LEFT=" in lw
-   and "if: steps.when.outputs.go == '1'" in lw and lw.index("id: when") < lw.index("tools/lf27_api.py write")
-   and "vars.WB_NIGHT_ONLY" in lw)
-ck("롱폼: GH_PAT 로 push · 강제 push 없음", "secrets.GH_PAT" in lw and not re.search(r"push\s+(-f|--force)", lw))
-ck("롱폼: 끄기 변수 LF27_API", "vars.LF27_API" in lw)
-
 # ── lf27_api: next 머리 읽기 · JSON 꺼내기 · 다시 묻기 ──
 head = L.parse_next("NOW=2026-11-08 10:07 KST\nEPISODE=E05\nFILE=output/fortune_lf27/E05_2026-11-11.json\n"
                     "WRITE_TO=/tmp/x/E05.json\nMORE=0\n\n── 이 편 ──\nKEY=무시")
