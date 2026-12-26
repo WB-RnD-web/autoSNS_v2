@@ -418,7 +418,9 @@ def encode(work: str, tm: list[dict], out: str) -> dict:
             os.symlink(p, os.path.join(allf, f"{k:06d}.jpg"))
             k += 1
     subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-framerate", str(FPS), "-i", os.path.join(allf, "%06d.jpg"),
-                    "-i", os.path.join(work, "mix.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+                    "-i", os.path.join(work, "mix.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                    "-maxrate", "10M", "-bufsize", "20M",      # 옛날 필름 꼴은 자글자글한 점 때문에 720p 5분에 464MB 였다(12/26 2편)
+                    "-pix_fmt", "yuv420p",
                     "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                     "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:a", "aac", "-b:a", "192k", "-shortest",
                     "-movflags", "+faststart", out], check=True, timeout=3600)
