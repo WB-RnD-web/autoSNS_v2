@@ -139,7 +139,7 @@ export const cues=(L,X,DUR)=>[[L(0)+.5,'pop',.3,520]];   // 소리
 | `K.glow(색,크기,x,y,z,부모,세기)` | 빛무리 |
 | `K.clouds(n,반지름,y,두께,크기,세기)` `K.hills(n,d0,d1,h0,h1,색)` | 구름, 둘러싼 산 |
 | `K.ground(반지름,[색들],반복,바탕색)` | 둥근 땅 |
-| `K.pine(n,i=>[x,z,키,y],색)` `K.round(n,i=>[x,z,크기,y],[색들])` | 소나무, 둥근 나무 |
+| `K.pine(n,i=>[x,z,키,y],색,g)` `K.round(n,i=>[x,z,크기,y],[색들],g)` | 소나무, 둥근 나무. 셋째는 색이고 묶음 `g`는 넷째다(셋째 자리에 묶음을 넣으면 하얀 나무가 엉뚱한 데 선다) |
 | `K.house({w,d,h,rh,wall,roof,x,z,ry})` | 박공지붕 집. `집.wm.emissiveIntensity`로 창에 불 |
 | `K.car({color,taxi,x,z,ry})` | 자동차(+x가 앞, 길이 4.4). `차.wh`는 바퀴, `차.hl` `차.tl`은 앞뒤 불 |
 | `K.water(w,d,칸수,색)` | 물. draw에서 `물.up(t,물결높이)`, `물.h(x,z,t,높이)`는 그 자리 물 높이. 보통 물건이라 `물.position.y`로 차오르게 할 수 있다 |
