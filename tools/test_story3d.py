@@ -199,6 +199,21 @@ have = set(re.findall(r"\bK\.([A-Za-z0-9]+)\s*=", "".join(kit.values())))
 ask = set(re.findall(r"\bK\.([A-Za-z0-9]+)", guide + " ".join(s["show"] for s in SH.SHAPES.values()) + kit["example_stage.js"])) - {"T", "R", "S", "C", "W", "H", "sun", "hemi", "sky"}
 ck("안내와 꼴 설명에 적은 부품이 진짜 있다", not ask - have, ask - have)
 ck("본보기 장면이 검사를 넘는다", not B.check_js("example_stage", kit["example_stage.js"]))
+try:
+    import numpy  # noqa: F401
+    from PIL import Image, ImageDraw
+except ImportError:
+    print("· 막힘 검사 시험은 건너뛴다(numpy · pillow 없음)")
+else:
+    wall = Image.new("RGB", (480, 270), (88, 100, 92))                       # 벽이 거의 다 덮고 구석에만 마을이 보인다
+    dr = ImageDraw.Draw(wall)
+    [dr.rectangle((400 + i % 4 * 20, 4 + i // 4 * 14, 412 + i % 4 * 20, 12 + i // 4 * 14), fill=(200 - i * 6, 90 + i * 8, 60)) for i in range(12)]
+    dr.rectangle((0, 212, 480, 270), fill=(12, 34, 82))
+    sea = Image.new("RGB", (480, 270), (20, 30, 60))                         # 밤바다: 하늘과 물 색이 다르고 불빛이 있다
+    dr = ImageDraw.Draw(sea)
+    dr.rectangle((0, 120, 480, 270), fill=(8, 14, 30))
+    dr.ellipse((200, 60, 260, 120), fill=(255, 220, 120))
+    ck("막힘: 벽이 화면을 덮으면 잡고, 어두운 밤 장면은 둔다", B.covered(wall) > B.COVER and B.covered(sea) < B.COVER, (round(B.covered(wall), 2), round(B.covered(sea), 2)))
 ck("소리: 이름 · 시각 · 개수를 본다 · 곡 파일이 없으면 짐노페디", not sound.cue_problems("a", [[1, "bell", .3]], 5) and sound.cue_problems("a", [[1, "boom", .3]], 5)
    and sound.cue_problems("a", [[9, "bell", .3]], 5) and sound.track("")[1] == "gymnopedie1" and sound.track("없는곡")[1] == "gymnopedie1")
 ck("찍는 브라우저는 바깥 인터넷을 막고, 환경의 비밀을 넘기지 않는다", "rt.abort()" in shot and "KEY|TOKEN|SECRET|PASS|ANTHROPIC" in rd("story3d", "build.py"))
