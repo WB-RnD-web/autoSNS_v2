@@ -14,6 +14,8 @@ import json
 import os
 import random
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -200,6 +202,17 @@ ck("본보기 장면이 검사를 넘는다", not B.check_js("example_stage", ki
 ck("소리: 이름 · 시각 · 개수를 본다 · 곡 파일이 없으면 짐노페디", not sound.cue_problems("a", [[1, "bell", .3]], 5) and sound.cue_problems("a", [[1, "boom", .3]], 5)
    and sound.cue_problems("a", [[9, "bell", .3]], 5) and sound.track("")[1] == "gymnopedie1" and sound.track("없는곡")[1] == "gymnopedie1")
 ck("찍는 브라우저는 바깥 인터넷을 막고, 환경의 비밀을 넘기지 않는다", "rt.abort()" in shot and "KEY|TOKEN|SECRET|PASS|ANTHROPIC" in rd("story3d", "build.py"))
+
+# 카메라 길: 두 점 사이에서 그 밖으로 튀지 않고, 점은 그대로 지나고, 툭 끊기지 않는다(node 가 있을 때만 진짜로 셈한다)
+if shutil.which("node"):
+    js = re.search(r"export (const path=.*)", kit["lib.js"]).group(1) + """
+const rnd=(s=>()=>(s=s*16807%2147483647)/2147483647)(11);let out=0,miss=0,jump=0;
+for(let q=0;q<300;q++){let t=0;const K=[...Array(7)].map(()=>[t+=.4+rnd()*6,...[0,0,0].map(()=>(rnd()-.5)*(rnd()<.4?.5:80))]);
+ for(const k of K)path(K,k[0]).forEach((v,j)=>{if(Math.abs(v-k[j+1])>1e-6)miss++});
+ for(let i=0;i<6;i++)for(let u=0;u<=1;u+=.05){const x=K[i][0]+(K[i+1][0]-K[i][0])*u,p=path(K,x),r=path(K,x+1e-4);p.forEach((v,j)=>{const a=K[i][j+1],b=K[i+1][j+1];if(v<Math.min(a,b)-1e-6||v>Math.max(a,b)+1e-6)out++;if(Math.abs(r[j]-v)>.1)jump++})}}
+console.log(out,miss,jump)"""
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
+    ck("카메라 길이 두 점 밖으로 튀지 않는다 · 점은 그대로 지난다 · 끊기지 않는다", r.stdout.split() == ["0", "0", "0"], r.stdout + r.stderr[-300:])
 
 print("── 봇(가짜 API) ──")
 NS = types.SimpleNamespace
