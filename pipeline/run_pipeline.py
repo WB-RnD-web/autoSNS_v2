@@ -201,39 +201,29 @@ def add_fortune_playlist(vid: str) -> None:
     add_playlist(vid, FORTUNE_PLAYLIST, FORTUNE_PLAYLIST_DESC)
 
 
-def add_weekly_link(meta: dict, topic: str) -> str | None:
-    """운세 쇼츠 설명 끝에 최신 '주간 띠별 운세 풀이' 롱폼 한 줄(2026-10-01, weekly_fortune.py).
+STORY_PLAYLIST = "왕별이 3D 이야기"          # story3d/run.py 의 PLAYLIST 와 같다(test_story3d 가 본다)
 
-    쇼츠 피드 시청은 YPP 시청 시간에 안 들어간다 — 표를 본 사람이 이어 볼 롱폼으로 보낸다.
-    '주간 띠별 운세' 재생목록에서 공개된 가장 최근 영상을 찾는다(2~3 units). 없거나 실패하면 조용히 넘어간다.
-    끄기: WEEKLY_LINK=0. 설명 형식은 그대로 두고 맨 끝에 한 줄만 붙인다."""
+
+def add_story_link(meta: dict, topic: str) -> str | None:
+    """운세 쇼츠 설명 끝에 가장 최근에 공개된 3D 이야기 한 줄.
+
+    ★2026-12-26 사용자 "기존 롱폼에서 다루던건 다 빼버리고... 이걸로" → 주간 운세 · 2027 깊이 보기로 가던 줄을 바꿨다.
+    재생목록에서 공개된 것만 찾는다(2~3 units). 아직 없거나 실패하면 조용히 넘어간다. 끄기: STORY_LINK=0.
+    쇼츠 설명란 주소는 눌러지지 않는다(2023-08~) — 눌러서 가는 길은 스튜디오의 '관련 동영상'뿐이다."""
     if not str(topic or "").strip().lower().startswith("fortune"):
         return None
-    if (config.env("WEEKLY_LINK", "1") or "1").strip() in ("0", "false", "False", "off"):
+    if (config.env("STORY_LINK", "1") or "1").strip() in ("0", "false", "False", "off"):
         return None
     try:
         import upload_youtube_novel as N
         import weekly_fortune
-        yt = N.get_service()
-        # ★2026-11-02 첫 편 공개 뒤로는 주간 롱폼 대신 '2027 정미년 깊이 보기'(longform_2027.py)의 최신 공개 편으로 보낸다.
-        #   그 재생목록에 공개 편이 아직 없으면(첫 편 공개 전·조회 실패) 예전처럼 주간 롱폼.
-        try:
-            import longform_2027 as LF
-            if LF.link_series():
-                svid = weekly_fortune.latest_public_video(yt, title=LF.PLAYLIST)
-                if svid:
-                    meta["description"] = LF.append_link(meta["description"], svid)
-                    print(f"   🔗 2027 정미년 깊이 보기 링크: https://youtu.be/{svid}")
-                    return svid
-        except Exception as e:  # noqa: BLE001
-            print(f"   (2027 롱폼 링크 건너뜀: {str(e)[:120]})")
-        vid = weekly_fortune.latest_public_video(yt)
+        vid = weekly_fortune.latest_public_video(N.get_service(), title=STORY_PLAYLIST)
     except Exception as e:  # noqa: BLE001
-        print(f"   (주간 운세 링크 건너뜀: {str(e)[:120]})")
+        print(f"   (3D 이야기 링크 건너뜀: {str(e)[:120]})")
         return None
-    if vid:
-        meta["description"] = weekly_fortune.append_link(meta["description"], vid)
-        print(f"   🔗 주간 띠별 운세 풀이 링크: https://youtu.be/{vid}")
+    if vid and f"youtu.be/{vid}" not in meta["description"]:
+        meta["description"] = f"{meta['description'].rstrip()}\n\n📺 왕별이가 눈앞에 펼쳐 드리는 이야기도 보러 오세요: https://youtu.be/{vid}"
+        print(f"   🔗 3D 이야기 링크: https://youtu.be/{vid}")
     return vid
 
 
@@ -818,7 +808,7 @@ def process(sb_path, args, led):
 
     # ── YouTube (자격증명 있을 때) ──
     if has_credentials():
-        add_weekly_link(meta, sb.get("topic", ""))
+        add_story_link(meta, sb.get("topic", ""))
         try:
             vid = upload_with_retry(res["video"], meta)
             res["uploaded"] = f"https://youtu.be/{vid} ({meta['privacy']})"

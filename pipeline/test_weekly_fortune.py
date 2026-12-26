@@ -301,7 +301,7 @@ ck("…쿼터 2~3 units(목록 1 + 항목 1)", len(yt.calls) == 2, yt.calls)
 ck("재생목록이 없으면 None", WF.latest_public_video(FakeYT([("PL1", "다른 목록")])) is None)
 ck("공개 영상이 없으면 None", WF.latest_public_video(FakeYT([("PLW", WF.PLAYLIST)], [_it("s", "2026-10-11", "private")])) is None)
 
-print("── 매일 운세 쇼츠 → 주간 롱폼 링크 ──")
+print("── 매일 운세 쇼츠 → 롱폼 링크(12/26부터 3D 이야기) ──")
 base_desc = FC.meta({"topic": "fortune", "date": "2026-10-05"})["description"] + "\n\n🎙️ Voice: Supertonic"
 d2 = WF.append_link(base_desc, "VID1")
 ck("설명 형식은 그대로, 맨 끝에 한 줄만", d2.startswith(base_desc) and d2[len(base_desc):] == "\n\n" + WF.link_line("VID1")
@@ -310,28 +310,29 @@ ck("두 번 붙이지 않는다 · 영상이 없으면 그대로", WF.append_lin
 if P is not None:
     import upload_youtube_novel as N
     _gs, _lp = N.get_service, WF.latest_public_video
-    N.get_service = lambda: yt
+    N.get_service = lambda: FakeYT([("PLW", WF.PLAYLIST), ("PLS", P.STORY_PLAYLIST)],
+                                   [_it("new", "2026-12-29T11:00:00Z", "public"), _it("sched", "2026-12-30T11:00:00Z", "private")])
     try:
         m = {"description": base_desc}
-        ck("운세 쇼츠: 링크를 붙인다", P.add_weekly_link(m, "fortune") == "new" and m["description"].endswith("youtu.be/new"))
+        ck("운세 쇼츠: 링크를 붙인다", P.add_story_link(m, "fortune") == "new" and m["description"].endswith("youtu.be/new"))
         m2 = {"description": "정치"}
-        ck("다른 토픽(정치·AI·별자리)은 건드리지 않는다", P.add_weekly_link(m2, "politics") is None
-           and P.add_weekly_link(m2, "horoscope") is None and m2["description"] == "정치")
-        os.environ["WEEKLY_LINK"] = "0"
+        ck("다른 토픽(정치·AI·별자리)은 건드리지 않는다", P.add_story_link(m2, "politics") is None
+           and P.add_story_link(m2, "horoscope") is None and m2["description"] == "정치")
+        os.environ["STORY_LINK"] = "0"
         m3 = {"description": base_desc}
-        ck("WEEKLY_LINK=0 이면 끈다", P.add_weekly_link(m3, "fortune") is None and m3["description"] == base_desc)
-        os.environ.pop("WEEKLY_LINK")
+        ck("STORY_LINK=0 이면 끈다", P.add_story_link(m3, "fortune") is None and m3["description"] == base_desc)
+        os.environ.pop("STORY_LINK")
 
         def boom():
             raise RuntimeError("토큰 없음")
         N.get_service = boom
         m4 = {"description": base_desc}
-        ck("조회가 실패해도 조용히 넘어간다(업로드는 계속)", P.add_weekly_link(m4, "fortune") is None and m4["description"] == base_desc)
+        ck("조회가 실패해도 조용히 넘어간다(업로드는 계속)", P.add_story_link(m4, "fortune") is None and m4["description"] == base_desc)
     finally:
         N.get_service, WF.latest_public_video = _gs, _lp
     src = inspect.getsource(P.process)
     ck("process: 업로드 ★전에 링크를 붙인다(업로드 뒤 수정은 50 units)",
-       0 < src.find("add_weekly_link(meta") < src.find("upload_with_retry("))
+       0 < src.find("add_story_link(meta") < src.find("upload_with_retry("))
 
 print("── 롱폼 업로드 본문(카테고리·언어·아동용·예약) ──")
 import upload_youtube_novel as N  # noqa: E402

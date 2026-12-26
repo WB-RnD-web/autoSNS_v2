@@ -19,7 +19,7 @@ on:
       - "!routine/ai_*"
       # ★주간 띠별 운세(routine/weekly_fortune)는 받지 않는다 — 대본이 쌓인 누적 브랜치다(주간 롱폼 10/25 끝 · 그 워크플로는 12/6 지움).
       - "!routine/weekly_*"
-      # ★2027 정미년 깊이 보기 롱폼(routine/fortune_lf27)은 fortune-lf27.yml 이 처리한다(경로 output/fortune_lf27).
+      # ★2027 정미년 깊이 보기 롱폼(routine/fortune_lf27)도 접었다(12/26 · 대본만 쌓인 브랜치라 받지 않는다).
       #   루틴이 main + 대본 한 장으로 강제 push 해서 main 의 변경이 diff 에 섞일 수 있다 — 여기서는 아예 뺀다.
       - "!routine/fortune_lf27"
       - main              # (선택) main 에 storyboard 가 올라오면도 처리
@@ -115,8 +115,8 @@ jobs:
       VO_STT_CHECK: ${{ vars.VO_STT_CHECK || 'fix' }}   # 목소리 받아쓰기 대조(vo_check · Spark whisper) — fix 다르면 다시·edge · warn 경고만 · 0 끄기
       FORTUNE_TIER: ${{ vars.FORTUNE_TIER || 'ab' }}  # 운세 등급표 격일 A/B(10/9~22, tier_card) — 0 이면 끈다
       NEWS_CARD: ${{ vars.NEWS_CARD || '1' }}          # 정치·주식·AI '10초 한 장'(2026-10-04) — 0 이면 예전 40초 형식
-      # 운세 쇼츠 설명 끝에 최신 '주간 띠별 운세 풀이' 롱폼 한 줄(재생목록에서 찾는다 · 2~3 units). 끄기 = 0
-      WEEKLY_LINK: ${{ vars.WEEKLY_LINK || '1' }}
+      # 운세 쇼츠 설명 끝에 가장 최근 3D 이야기 한 줄(재생목록에서 찾는다 · 2~3 units). 끄기 = 0
+      STORY_LINK: ${{ vars.STORY_LINK || '1' }}
     steps:
       - uses: actions/checkout@v4
         with:

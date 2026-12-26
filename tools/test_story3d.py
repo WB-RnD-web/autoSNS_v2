@@ -362,8 +362,8 @@ ck("유튜브 토큰은 봇이 쓴 장면을 찍는 잡에 없다 · API 키는 
 ck("main · routine/* 에는 아무것도 안 민다", not re.search(r"git\b.*\bpush", wf) and "routine/" not in re.sub(r"(?m)^#.*$", "", wf) and "data/story3d" in rd("story3d", "push_state.sh"))
 ck("이어 부르기는 올린 다음에만 · 손으로 돌린 시험은 이어 부르지 않는다", "needs.upload.result == 'success'" in nxt and "inputs.chain" in nxt and "gh workflow run wb-story.yml" in nxt)
 ck("손으로 돌리면 올리지 않는 것이 기본", re.search(r"no_upload:\n(?:\s+.*\n)*?\s+default: true", wf) is not None)
-for n, v in (("wb-radio.yml", "RADIO_NIGHT"), ("lf27-api.yml", "LF27_API"), ("refill-api.yml", "REFILL_API"), ("scout-api.yml", "SCOUT_API")):
-    ck(f"{n}: 기본이 꺼짐(레포 변수 {v}=1 이면 다시 켜진다)", re.search(rf"vars\.{v} \|\| '0'", rd(".github", "workflows", n)) is not None)
+ck("scout-api.yml: 기본이 꺼짐(레포 변수 SCOUT_API=1 이면 다시 켜진다)", re.search(r"vars\.SCOUT_API \|\| '0'", rd(".github", "workflows", "scout-api.yml")) is not None)
+ck("쇼츠 설명 끝 한 줄이 찾는 재생목록 = 3D 이야기를 올리는 재생목록", f'STORY_PLAYLIST = "{RUN.PLAYLIST}"' in rd("pipeline", "run_pipeline.py"))
 
 print(f"❌ 실패 {FAIL}건" if FAIL else "✅ 전부 통과")
 sys.exit(1 if FAIL else 0)

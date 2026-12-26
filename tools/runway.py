@@ -133,7 +133,7 @@ def wangbyul(today: dt.date) -> list[dict]:
                     note="판정 pulse_experiments 'newyear-slot'"))
     eps = [dt.date.fromisoformat(e["publish"]) for e in lf.EPISODES]
     out.append(_row(ch, "wb_lf27", f"롱폼 '2027 정미년 깊이 보기'(월·수·금 20:00 · {len(eps)}편 — E17~ 이어 붙이기)", "off" if today >= LF27_STOPPED else "catalog", lf.last_day(),
-                    sum(d >= today for d in eps), ended=f"{LF27_STOPPED:%m/%d}부터 멈춤(3D 이야기로 바꿈 · 다시 켜려면 레포 변수 LF27_API=1)" if today >= LF27_STOPPED else "",
+                    sum(d >= today for d in eps), ended=f"{LF27_STOPPED:%m/%d}부터 접음(3D 이야기로 바꿈 · 워크플로도 지움)" if today >= LF27_STOPPED else "",
                     refill="pipeline/longform_2027_more.json 에 이어 가는 편(E17~ · from · 월·수·금) → catalog --write",
                     note="이어 가는 편이 없으면 끝난 뒤 왕별이 롱폼 0편(주간 롱폼은 11/02 부터 꺼짐)"))
     out.append(_row(ch, "wb_story", "12:50 · 17:30 · 20:00 3D 이야기 롱폼(하루 최대 세 편 · wb-story.yml · 달 크레딧만큼 · 꼴 열 가지를 돌려 쓴다)", "open",

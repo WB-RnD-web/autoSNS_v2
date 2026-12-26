@@ -458,40 +458,15 @@ ck("유튜브 중복 표식: E01 은 E01 만(E010 같은 것과 헷갈리지 않
 ck("쇼츠 설명란 링크: 첫 편 공개(11/2 20:00) 뒤부터 이 시리즈로", not LF.link_series(at("2026-11-02T19:00"))
    and LF.link_series(at("2026-11-02T20:30")) and LF.append_link("설명", "V9").endswith("youtu.be/V9")
    and LF.append_link(LF.append_link("설명", "V9"), "V9").count("V9") == 1)
-src = open(os.path.join(HERE, "run_pipeline.py"), encoding="utf-8").read()
-ck("run_pipeline.add_weekly_link: 시리즈 공개 편이 있으면 그 링크 · 없으면 주간 롱폼(예전대로)",
-   "LF.link_series()" in src and "title=LF.PLAYLIST" in src and src.index("title=LF.PLAYLIST") < src.index(
-       "vid = weekly_fortune.latest_public_video(yt)"))
 run_src = open(os.path.join(HERE, "run_longform_2027.py"), encoding="utf-8").read()
 ck("업로드 길: 주간 롱폼과 같은 publish(재생목록·썸네일·예약·카테고리 24·ko)",
    "N.publish(" in run_src and "playlist_title=LF.PLAYLIST" in run_src and "publish_at=at" in run_src
    and "category_id=LF.CATEGORY" in run_src and LF.CATEGORY == "24")
 
-print("── 9. 워크플로 연결(가드) ──")
-wf = os.path.join(ROOT, ".github", "workflows")
-flows = {n: open(os.path.join(wf, n), encoding="utf-8").read() for n in sorted(os.listdir(wf)) if n.endswith(".yml")}
-tramp, run = flows["fortune-lf27.yml"], flows["fortune-lf27-run.yml"]
-ck("fortune-lf27.yml: routine/fortune_lf27 의 output/fortune_lf27/** push 만 · @main 실행 파일 · 수동 기본 = 견본·업로드 없음",
-   '- "routine/fortune_lf27"' in tramp and '- "output/fortune_lf27/**"' in tramp
-   and "fortune-lf27-run.yml@main" in tramp and 'default: "docs/samples/longform_2027_E01.json"' in tramp)
-ck("run: 코드는 main · 새로 추가된 대본만 · 테스트 먼저 · ledger 접두 lf27-ledger- · 읽기 권한만",
-   "ref: main" in run and "--diff-filter=A" in run
-   and run.index("pipeline/test_longform_2027.py") < run.index("python run_longform_2027.py")
-   and "key: lf27-ledger-" in run and "restore-keys: lf27-ledger-" in run
-   and not re.search(r"(?m)^\s*contents:\s*write", run + tramp))
-others = [re.search(r"restore-keys:\s*(\S+)", t).group(1) for n, t in flows.items()
-          if n != "fortune-lf27-run.yml" and re.search(r"restore-keys:\s*(\S+)", t)]
-ck("…다른 워크플로의 restore-keys 접두가 우리 키를 집어 가지 않는다",
-   not any("lf27-ledger-x".startswith(o) for o in others), others)
-ck("shorts.yml 은 routine/fortune_lf27 을 뺀다(06:13 routine/fortune 은 그대로)",
-   '- "!routine/fortune_lf27"' in flows["shorts.yml"] and '- "routine/**"' in flows["shorts.yml"])
-ck("retry-no-runner 감시 목록에 들어 있다", "2027 정미년 깊이 보기 롱폼 (routine/fortune_lf27 push" in flows["retry-no-runner.yml"]
-   and re.search(r"^name:\s*2027 정미년 깊이 보기 롱폼 \(routine/fortune_lf27 push", tramp, re.M))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import find_orphan_storyboards as FO  # noqa: E402
 ck("미아 감시·복구: output/fortune_lf27 → routine/fortune_lf27",
-   "output/fortune_lf27/*.json" in FO.WATCH and FO.guess_topic("output/fortune_lf27/E01_2026-11-02.json") == "fortune_lf27"
-   and ("orphan-rescue.yml" not in flows or '"output/fortune_lf27/**.json"' in flows["orphan-rescue.yml"]))   # 12/6 orphan-rescue 지움
+   "output/fortune_lf27/*.json" in FO.WATCH and FO.guess_topic("output/fortune_lf27/E01_2026-11-02.json") == "fortune_lf27")
 ck("ledger·로그는 커밋하지 않는다", all(x in open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
                                   for x in ("/output/lf27_ledger.json", "/output/lf27_log.json")))
 ck("글쓰기 안내서가 있다(구조·분량·금지)", os.path.exists(os.path.join(HERE, "LONGFORM_2027_WRITING.md")))
