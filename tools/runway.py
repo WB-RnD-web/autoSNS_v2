@@ -78,6 +78,16 @@ def _const(path: str, name: str):
     raise KeyError(name)
 
 
+def _story_stock(today: dt.date) -> str:
+    """미리 만들어 둔 3D 이야기가 어디까지 있나(20:00 칸 · 없으면 봇이 쓴다)."""
+    try:
+        with open(os.path.join(ROOT, "story3d", "stock.json"), encoding="utf-8") as f:
+            on = sorted(x["on"] for x in json.load(f) if isinstance(x, dict) and x.get("on", "") >= today.isoformat())
+    except (OSError, ValueError):
+        return ""
+    return f"20:00 칸은 미리 만들어 둔 편 {len(on)}편({on[0][5:].replace('-', '/')}~{on[-1][5:].replace('-', '/')}) · 그 뒤로는 봇이 쓴다" if on else ""
+
+
 def _row(ch: str, id_: str, name: str, limit: str, last: dt.date | None = None, left: int | None = None,
          refill: str = "", note: str = "", judge: dt.date | None = None, ended: str = "") -> dict:
     return {"ch": ch, "id": id_, "name": name, "limit": limit, "last": last, "left": left, "refill": refill,
@@ -137,7 +147,8 @@ def wangbyul(today: dt.date) -> list[dict]:
                     refill="pipeline/longform_2027_more.json 에 이어 가는 편(E17~ · from · 월·수·금) → catalog --write",
                     note="이어 가는 편이 없으면 끝난 뒤 왕별이 롱폼 0편(주간 롱폼은 11/02 부터 꺼짐)"))
     out.append(_row(ch, "wb_story", "12:50 · 17:30 · 20:00 3D 이야기 롱폼(하루 최대 세 편 · wb-story.yml · 달 크레딧만큼 · 꼴 열 가지를 돌려 쓴다)", "open",
-                    refill="없음 — 봇이 주제를 찾아 새로 쓴다(tools/story_api.py · 꼴은 story3d/shapes.py) · 준비된 편을 먼저 내려면 story3d/stock.json"))
+                    refill="없음 — 봇이 주제를 찾아 새로 쓴다(tools/story_api.py · 꼴은 story3d/shapes.py) · 준비된 편을 먼저 내려면 story3d/stock.json",
+                    note=_story_stock(today)))
     wi = _mod("wisdom_card")
     w_stop = stop.get("wisdom")
     w_off = bool(w_stop and w_stop <= today)

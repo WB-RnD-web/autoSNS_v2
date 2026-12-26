@@ -83,7 +83,7 @@ def st0(**k):
 SHORTS = ("06:00", "07:40", "09:40", "10:40", "12:00", "13:40", "15:40")
 mm = lambda h: int(h[:2]) * 60 + int(h[3:])  # noqa: E731
 ck("공개 시각이 쇼츠와 40분 넘게 떨어져 있다(하루 세 칸)", len(RUN.SLOTS) == 3 and all(abs(mm(a) - mm(b)) >= 40 for a in RUN.SLOTS for b in SHORTS), RUN.SLOTS)
-_stock, RUN.stock = RUN.stock, lambda st: None
+_stock, RUN.stock = RUN.stock, lambda st, k: None
 now = at("2027-01-05 06:00")
 ck("빈 칸은 날짜 차례, 하루 안에서는 20:00 부터 · 36시간 앞까지", RUN.open_slots(st0(), now) ==
    ["2027-01-05-2000", "2027-01-05-1250", "2027-01-05-1730", "2027-01-06-1250", "2027-01-06-1730"], RUN.open_slots(st0(), now))
@@ -121,8 +121,23 @@ RUN.spent(s, "x", {"runs": [{"usd": 1.}]}, now, ok=False)
 RUN.spent(s, "x", {"runs": [{"usd": 1.}, {"usd": 2.}]}, now)
 ck("버린 편에 쓴 돈도 다음 편 값에 얹는다 · 달 합계는 그대로", s["costs"] == [3.] and s["spend"] == {"2027-01": 3.} and s["tries"] == {"x": 2}, s)
 RUN.stock = _stock
-ck("준비된 편이 있으면 그것부터(낸 편은 다시 안 낸다)", RUN.plan(st0(), now)["src"] == "stock"
-   and RUN.stock(st0(done={str(i): {"slug": x} for i, x in enumerate(json.loads(rd("story3d", "stock.json")))})) is None)
+_stocked, RUN.stocked = RUN.stocked, lambda: [{"slug": "a"}, {"slug": "b", "on": "2027-01-04", "only": True}, {"slug": "c", "on": "2027-01-04"}, {"slug": "d", "on": "2027-01-06"}]
+P = lambda t, *used, **k: RUN.plan(st0(done={**{f"x{i}": {"slug": u} for i, u in enumerate(used)}, **k}), at(t))  # noqa: E731
+ck("날짜 없는 준비된 편은 첫 빈 칸에", (P("2027-01-05 06:00")["slug"], P("2027-01-05 06:00")["slot"]) == ("a", "2027-01-05-2000"), P("2027-01-05 06:00"))
+ck("날짜가 적힌 편은 그날 20:00 에만 · 다음 날 것도 봇이 쓸 칸보다 먼저 만든다", [P("2027-01-05 11:00", "a", "c")[k] for k in ("src", "slug", "slot")] == ["stock", "d", "2027-01-06-2000"], P("2027-01-05 11:00", "a", "c"))
+ck("너무 이르면(36시간 넘게 남음) 봇 칸으로 · 미리 만든 편은 낮 칸에 안 나간다", P("2027-01-05 06:00", "a", "c")["src"] == "api", P("2027-01-05 06:00", "a", "c"))
+ck("그날을 놓친 편은 다음 날 20:00 으로 · 그날 얘기(only)는 안 낸다", (P("2027-01-05 06:00", "a")["slug"], P("2027-01-05 06:00", "a", "c", "d")["src"]) == ("c", "api"), P("2027-01-05 06:00", "a"))
+st = st0(tries={k: 3 for k in RUN.open_slots(st0(), at("2027-01-05 11:00"))}, spend={"2027-01": 999.}, done={"x": {"slug": "a"}, "y": {"slug": "c"}})
+ck("봇이 막히거나 돈을 다 써도 준비된 편은 나간다", RUN.plan(st, at("2027-01-05 11:00")).get("slug") == "d", RUN.plan(st, at("2027-01-05 11:00")))
+RUN.stocked = _stocked
+STOCK = json.loads(rd("story3d", "stock.json"))
+STOCK = [{"slug": x} if isinstance(x, str) else x for x in STOCK]
+on = [x["on"] for x in STOCK if x.get("on")]
+ck("stock.json: 편 폴더가 다 있고, 날짜는 하루에 하나", len(RUN.stocked()) == len(STOCK) == len({x["slug"] for x in STOCK}) and len(on) == len(set(on))
+   and all(re.fullmatch(r"20\d\d-\d\d-\d\d", d) and dt.date.fromisoformat(d) for d in on), STOCK)
+ck("…미리 만든 편도 이웃한 다섯 편은 꼴이 다르다", all(len(set(q)) == len(q) for q in (lambda s: [s[i:i + 5] for i in range(len(s))])(
+    [B.load(os.path.join(S3, "eps", x["slug"])).get("shape") for x in sorted((x for x in STOCK if x.get("on")), key=lambda x: x["on"])])))
+ck("다 낸 뒤에는 봇이 쓴다", RUN.stock(st0(done={str(i): {"slug": x["slug"]} for i, x in enumerate(STOCK)}), "2027-01-05-2000") is None)
 ep1 = B.load(os.path.join(S3, "eps", "lotto14"))
 ds = RUN.description(ep1, "2027-01-05-2000", "0:00 처음")
 ck("설명란: 찾아본 곳 · 시간표 · 표시. 음악 출처는 짐노페디를 썼을 때만", "찾아본 곳" in ds and "0:00 처음" in ds and RUN.marker("2027-01-05-2000") in ds
@@ -270,8 +285,11 @@ ck("설명란 자료는 정말로 연 페이지만 · 둘이 안 되면 그대�
    and len(A.sources_of({"sources": so}, {"facts": []}, {"a.kr/x"})) == 3)
 with tempfile.TemporaryDirectory() as tmp:
     json.dump({"done": {"2026-12-28-2000": {"slug": "lotto14", "video_id": "v1", "shape": "what_if", "topic": "로또"}}}, open(os.path.join(tmp, "state.json"), "w"))
-    pk = SH.pick(A.shaped(A.past(tmp), None))
-    ck("지난 편의 꼴을 보고 다음 꼴을 고른다", pk == next(k for k in SH.ORDER if k not in {"what_if"} | {A.jload(os.path.join(A.S3, "eps", s, "episode.json"), {}).get("shape") for s in json.loads(rd("story3d", "stock.json"))}), pk)
+    pk = SH.pick(A.shaped(A.near(A.past(tmp), dt.date(2026, 12, 28)), None))
+    ck("지난 편의 꼴을 보고 다음 꼴을 고른다", pk == next(k for k in SH.ORDER if k not in {"what_if"} | {A.jload(os.path.join(A.S3, "eps", x["slug"], "episode.json"), {}).get("shape") for x in STOCK if not x.get("on")}), pk)
+    nx = [{"slug": "p", "day": "2027-01-05-1250", "shape": "map"}, {"slug": "q", "on": "2027-01-05", "shape": "race"}, {"slug": "r", "on": "2027-01-06", "shape": "day"}, {"slug": "s", "on": "2027-01-09", "shape": "quiz"}]
+    ck("꼴은 다음 날까지 나갈 미리 만든 편도 보고 고른다(먼 날 것은 안 본다)", [e["slug"] for e in A.near(nx, dt.date(2027, 1, 5))] == ["p", "q", "r"])
+    ck("미리 만들어 둔 편의 주제는 봇이 지난 편으로 본다", {x["slug"] for x in STOCK} <= {e["slug"] for e in A.past(tmp)})
     # 처음부터 끝까지 — 목소리 · 브라우저만 흉내 낸다
     ep, wk, log = os.path.join(tmp, "draft"), os.path.join(tmp, "w"), []
     CODE = "```js\n" + ok + "export const cues=(L,X,D)=>[];\n```"
@@ -329,7 +347,7 @@ with tempfile.TemporaryDirectory() as tmp:
     B.prepare, B.node, B.stills, B.sheet, B.thumb = prep, node, lambda *a, **k: {"files": ["a.jpg"], "problems": []}, sheet, thumb
     tick, A.Bot.__init__.__defaults__ = A.Bot.__init__.__defaults__, (None, A.EP_USD, 0., True, 0.)
     fk = Fake(reply)
-    info, out = quiet(A.write, ep, wk, dt.date(2027, 1, 5), tmp, "", None, None, fk)
+    info, out = quiet(A.write, ep, wk, dt.date(2026, 12, 28), tmp, "", None, None, fk)
     E = A.jload(os.path.join(ep, "episode.json"), {})
     ck("처음부터 끝까지: 주제 → 대본(검사에 걸려 한 번 고침) → 사실 확인(틀린 줄 고치고 다시 확인) → 장면 → 마지막 눈 → 썸네일",
        isinstance(info, dict) and not B.check(ep) and E.get("shape") == pk and E["thumb"]["big"] == "이게 뭘까" and os.path.exists(os.path.join(ep, "finished.json")), (info, out[-900:]))
@@ -344,7 +362,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ck("썸네일은 찍힌 것을 보고 고치고, 고친 것도 다시 본다", E["thumb"]["cam"] == [0, 1, 2, 3, 4, 5, 44] and sum("이렇게 나왔다" in t for k, _, t in log if k == "썸네일") == 2)
     ck("쓴 돈이 남는다", info["usd"] > 0 and info["runs"][0]["error"] is None and not info["drop"], info)
     n0 = len(log)
-    quiet(A.write, ep, wk, dt.date(2027, 1, 5), tmp, "", None, None, fk)
+    quiet(A.write, ep, wk, dt.date(2026, 12, 28), tmp, "", None, None, fk)
     ck("다 쓴 편을 다시 돌리면 아무것도 더 묻지 않는다(이어 가기)", len(log) == n0, len(log) - n0)
     A.Bot.__init__.__defaults__ = tick
     for k, v in keep.items():

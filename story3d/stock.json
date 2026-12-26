@@ -1,1 +1,8 @@
-["lotto14", "peace-dam"]
+[
+ "lotto14",
+ "peace-dam",
+ {"slug": "first-sun", "on": "2027-01-01", "only": true},
+ {"slug": "short-february", "on": "2027-01-02"},
+ {"slug": "lifetime-walk", "on": "2027-01-03"},
+ {"slug": "antarctic-day", "on": "2027-01-04"}
+]
