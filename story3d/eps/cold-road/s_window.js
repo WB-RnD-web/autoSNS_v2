@@ -18,8 +18,8 @@ export default function(K,L,X,DUR){const {T,R,S}=K;
   // 바람이 온 길: 시베리아 → 몽골 → 중국 → 서해 → 우리 집
   const A=[[57,108],[52,107],[47,110],[42.5,116],[39,121],[37,124.6],[36.6,127.8]].map(a=>m.at(a[0],a[1],2.4));A.push([hx+16,2.6,hz+9]);
   const big=gust(K,A,330,{side:10,hi:9,lo:.4,len:6.5,w:.14}),near=gust(K,[[hx-30,3,hz-20],[hx-12,2.4,hz-6],[hx,2.4,hz+1.5],[hx+14,2.4,hz+7],[hx+30,3,hz+14]],130,{side:7,hi:8,lo:.2,len:5,w:.04,op:.75});
-  // 서울에서 부산 길이만큼씩 일곱 토막
-  const rt=K.route(A.slice(0,7).map(p=>[p[0],3.4,p[2]]),{color:0x7fd0ff,w:.4}),SG=[...Array(7)].map((_,i)=>{const p=[...Array(9)].map((_,j)=>{const q=rt.pt(1-(i+.06+j/8*.88)/7);return[q.x,4.1,q.z]});return K.route(p,{color:i%2?0xffffff:0xff6a3a,w:1.0})}),PN=[...Array(8)].map((_,i)=>{const q=rt.pt(1-i/7),g=K.grp(q.x,3.4,q.z);K.add(new T.SphereGeometry(1.75,16,12),K.std(i?0xffd23c:0xff3b2a,.4,{emissive:i?0x8a6000:0x7a1000}),0,1,0,g);return g});
+  // 서울에서 부산 길이만큼씩 여덟 토막
+  const rt=K.route(A.slice(0,7).map(p=>[p[0],3.4,p[2]]),{color:0x7fd0ff,w:.4}),SG=[...Array(8)].map((_,i)=>{const p=[...Array(9)].map((_,j)=>{const q=rt.pt(1-(i+.06+j/8*.88)/8);return[q.x,4.1,q.z]});return K.route(p,{color:i%2?0xffffff:0xff6a3a,w:1.0})}),PN=[...Array(9)].map((_,i)=>{const q=rt.pt(1-i/8),g=K.grp(q.x,3.4,q.z);K.add(new T.SphereGeometry(1.75,16,12),K.std(i?0xffd23c:0xff3b2a,.4,{emissive:i?0x8a6000:0x7a1000}),0,1,0,g);return g});
   // 시베리아 눈 마을
   const vz=m.at(57,109),V=K.grp(vz[0],1.8,vz[2]);[[-7,-3],[0,-6],[8,-3],[-3,3],[6,4]].forEach(([x,z],i)=>{const g=K.house({x,z,w:5,d:4,h:2.6,rh:2,wall:0x8a5f3c,roof:0xf6fafd,ry:(i-2)*.2},V);g.wm.emissiveIntensity=.9});K.pine(26,i=>{const a=i/26*6.28;return[Math.cos(a)*(13+R()*6),Math.sin(a)*(10+R()*5),3.4+R()*2.6]},0x5f8f86,V);
   const puff=K.clouds(16,1,0,0,1,.55).map(q=>{q.material.color.set(0xbfe2ff);return[q,R()*6.28,R(),7+R()*7]});
@@ -36,9 +36,9 @@ export default function(K,L,X,DUR){const {T,R,S}=K;
     const fly=sm(0,2.6,p<0?0:t<L(2)+.9?t:0),bk=sm(L(2)+1.2,L(2)+2.8,t);const u=clamp(t/3.2)*(1-bk);tub.position.set(hx-6+u*24,hy+.4+Math.abs(Math.sin(u*9))*2.6*(1-u*.3),hz+4.6+u*6);tub.rotation.set(u*5,0,-u*14);tub.visible=(u<.97||bk>0)&&t<L(4);dl.visible=t<L(5);hat.visible=t<L(5);
     const v=clamp((t-L(1)-1.2)/2.4)*(1-bk);dl.rotation.z=.05*Math.sin(t*30)*bl+.1*bl;dl.rotation.y=-.5;hat.position.set(hx+4.3+v*18,hy+2.1+Math.sin(v*3.1)*4.5,hz+2.6+v*3);hat.rotation.z=-v*9;
     rt.set(1);rt.visible=t>L(3)-.4&&t<L(6)+2;rt.material.opacity=1;
-    const cut=sm(X(4)+.2,X(4)+.8,t);SG.forEach((g,i)=>{const k=sm(L(4)+.5+i*.34,L(4)+.8+i*.34,t)*(1-cut);g.set(k)});PN.forEach((g,i)=>{const k=back(L(4)+.4+i*.34,L(4)+.75+i*.34,t)*(1-cut);g.visible=k>.01;g.scale.setScalar(Math.max(.01,k)*1.15)});
+    const cut=sm(X(4)+.2,X(4)+.8,t);SG.forEach((g,i)=>{const k=sm(L(4)+.5+i*.32,L(4)+.8+i*.32,t)*(1-cut);g.set(k)});PN.forEach((g,i)=>{const k=back(L(4)+.4+i*.32,L(4)+.75+i*.32,t)*(1-cut);g.visible=k>.01;g.scale.setScalar(Math.max(.01,k)*1.15)});
     puff.forEach(([q,a,r,s],i)=>{const w=a+t*.35;q.position.set(vz[0]+Math.cos(w)*(5+r*13),4+r*6,vz[2]+Math.sin(w)*(4+r*9));q.scale.set(s*1.5,s*.7,1);q.material.opacity=.5*sm(X(4)-.5,X(4)+1,t)*(1-sm(L(6)+1,L(6)+2.4,t));q.visible=q.material.opacity>.01});
-    old.forEach((g,i)=>{const k=back(L(6)+3.4+i*.5,L(6)+3.9+i*.5,t);g.visible=k>.01;g.scale.setScalar(1.5*Math.max(.01,k));g.rotation.y=.12*Math.sin(t*1.1+i*2)});
+    old.forEach((g,i)=>{const k=back(L(6)+4.7+i*.5,L(6)+5.2+i*.5,t);g.visible=k>.01;g.scale.setScalar(1.5*Math.max(.01,k));g.rotation.y=.12*Math.sin(t*1.1+i*2)});
     lb('w','서해',38.4,121.2,3,L(3)-.1,L(3)+1.0,t);lb('c','중국',43.5,123.5,3,L(3)+1.4,X(3)-.6,t);lb('mg','몽골',46.5,104,3,L(3)+2.8,X(3)+.7,t);
     lb('h','우리 집',38.6,133.5,4,L(4)+.6,X(4),t);lb('s','시베리아',59,103,5,L(4)+2.4,X(5)-.4,t)}}
-export const cues=(L,X,DUR)=>[[0,'wind',.3,L(2)+1.4,420,.1,.7],[.15,'thud',.35,120,.25],[.55,'thud',.28,140,.2],[1.0,'thud',.32,115,.25],[1.7,'thud',.24,150,.2],[2.4,'clang',.1],[L(1)+1.3,'whoosh',.25,.8,300,1200],[L(2)+1.0,'whoosh',.35,1.5,1400,250],[L(3)+.2,'pop',.16,420],[L(3)+1.5,'pop',.16,480],[L(3)+2.9,'pop',.16,540],...[...Array(7)].map((_,i)=>[L(4)+.5+i*.34,'pop',.2,360+i*50]),[L(5)+.2,'wind',.12,X(5)-L(5)+1.5,300,.8,1],[L(6)+3.5,'bell',.16,660,1.6]];
+export const cues=(L,X,DUR)=>[[0,'wind',.3,L(2)+1.4,420,.1,.7],[.15,'thud',.35,120,.25],[.55,'thud',.28,140,.2],[1.0,'thud',.32,115,.25],[1.7,'thud',.24,150,.2],[2.4,'clang',.1],[L(1)+1.3,'whoosh',.25,.8,300,1200],[L(2)+1.0,'whoosh',.35,1.5,1400,250],[L(3)+.2,'pop',.16,420],[L(3)+1.5,'pop',.16,480],[L(3)+2.9,'pop',.16,540],...[...Array(8)].map((_,i)=>[L(4)+.5+i*.32,'pop',.2,360+i*50]),[L(5)+.2,'wind',.12,X(5)-L(5)+1.5,300,.8,1],[L(6)+4.8,'bell',.16,660,1.6]];
