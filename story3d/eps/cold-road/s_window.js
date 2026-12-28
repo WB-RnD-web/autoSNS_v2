@@ -39,6 +39,6 @@ export default function(K,L,X,DUR){const {T,R,S}=K;
     const cut=sm(X(4)+.2,X(4)+.8,t);SG.forEach((g,i)=>{const k=sm(L(4)+.5+i*.32,L(4)+.8+i*.32,t)*(1-cut);g.set(k)});PN.forEach((g,i)=>{const k=back(L(4)+.4+i*.32,L(4)+.75+i*.32,t)*(1-cut);g.visible=k>.01;g.scale.setScalar(Math.max(.01,k)*1.15)});
     puff.forEach(([q,a,r,s],i)=>{const w=a+t*.35;q.position.set(vz[0]+Math.cos(w)*(5+r*13),4+r*6,vz[2]+Math.sin(w)*(4+r*9));q.scale.set(s*1.5,s*.7,1);q.material.opacity=.5*sm(X(4)-.5,X(4)+1,t)*(1-sm(L(6)+1,L(6)+2.4,t));q.visible=q.material.opacity>.01});
     old.forEach((g,i)=>{const k=back(L(6)+4.7+i*.5,L(6)+5.2+i*.5,t);g.visible=k>.01;g.scale.setScalar(1.5*Math.max(.01,k));g.rotation.y=.12*Math.sin(t*1.1+i*2)});
-    lb('w','서해',38.4,121.2,3,L(3)-.1,L(3)+1.0,t);lb('c','중국',43.5,123.5,3,L(3)+1.4,X(3)-.6,t);lb('mg','몽골',46.5,104,3,L(3)+2.8,X(3)+.7,t);
+    lb('w','서해',38.4,121.2,3,L(3)-.1,L(3)+1.0,t);lb('c','중국',43.5,123.5,3,L(3)+1.4,L(3)+3,t);lb('mg','몽골',46.5,104,3,L(3)+2.8,X(3)+.7,t);
     lb('h','우리 집',38.6,133.5,4,L(4)+.6,X(4),t);lb('s','시베리아',59,103,5,L(4)+2.4,X(5)-.4,t)}}
 export const cues=(L,X,DUR)=>[[0,'wind',.3,L(2)+1.4,420,.1,.7],[.15,'thud',.35,120,.25],[.55,'thud',.28,140,.2],[1.0,'thud',.32,115,.25],[1.7,'thud',.24,150,.2],[2.4,'clang',.1],[L(1)+1.3,'whoosh',.25,.8,300,1200],[L(2)+1.0,'whoosh',.35,1.5,1400,250],[L(3)+.2,'pop',.16,420],[L(3)+1.5,'pop',.16,480],[L(3)+2.9,'pop',.16,540],...[...Array(8)].map((_,i)=>[L(4)+.5+i*.32,'pop',.2,360+i*50]),[L(5)+.2,'wind',.12,X(5)-L(5)+1.5,300,.8,1],[L(6)+4.8,'bell',.16,660,1.6]];

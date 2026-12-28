@@ -332,6 +332,20 @@ ck("주제 검사: 날짜가 안 맞거나 이맘때 이야기가 이어지면 �
    and A.check_research(dy, [{"day": "2027-02-23-2000", "lane": "day"}], "map", D(2027, 2, 24)) and not A.check_research(dy, [{"day": "2027-02-06-2000", "lane": "day"}], "map", D(2027, 2, 7))
    and not A.check_research(dy, [{"day": "2027-02-22-2000", "lane": "day"}, {"day": "2027-02-23-2000", "lane": "now"}], "map", D(2027, 2, 24)))
 ck("'오늘이 그날'이라는 말은 거른다(끼니 인사는 괜찮다)", all(A.TODAY.search(x) for x in ("백 년 전 오늘이었어요", "오늘은 대한이에요", "오늘이 무슨 날이냐면요")) and not any(A.TODAY.search(x) for x in ("오늘도 끼니 거르지 마시고요", "오늘은 정말 추운 날이네요", "오늘 저녁에 하늘 한번 보세요")))
+e0 = script_of("map")
+e1 = json.loads(json.dumps(e0))
+e1["scenes"][-1]["lines"][-1]["say"] = "어디셨어요? 댓글에 살짝 적어 주세요."
+ck("편마다 똑같던 '댓글에 살짝 적어 주세요'는 봇 대본에서 돌려보낸다", any("댓글에 살짝" in x for x in A.check_draft(e1, [], "map")) and not any("댓글에 살짝" in x for x in A.check_draft(e0, [], "map")))
+cut = {**e0, "scenes": [{**x, "lines": x["lines"][:1]} for x in e0["scenes"]]}
+ck("소리 내어 읽기 검사: 그대로면 통과 · 줄을 뭉텅 빼면 돌려보낸다", not [x for x in A.check_ear(e0, e0, [], "map") if "숫자" in x or "줄을 너무" in x] and any("줄을 너무 많이" in x for x in A.check_ear(cut, e0, [], "map")))
+
+
+class Mute:
+    def ask(self, *a, **k):
+        return "모르겠어요"
+
+
+ck("소리 내어 읽기가 끝내 안 되면 고치기 전 대본으로 간다", quiet(A.ear, Mute(), e0, [], "map", os.devnull)[0] is e0)
 web = [NS(type="web_fetch_tool_result", content=NS(type="web_fetch_result", url="https://www.a.kr/x/")), NS(type="web_fetch_tool_result", content=NS(type="web_fetch_tool_result_error", error_code="url_not_accessible")), NS(type="text", text="b")]
 ck("연 페이지만 센다(못 연 것은 안 센다)", A.opened_in(web) == {"a.kr/x"} and A.page("http://m.a.kr/x#1") == "a.kr/x", A.opened_in(web))
 so = [{"title": "가", "url": "https://a.kr/x"}, {"title": "나", "url": "https://b.kr/y"}, {"title": "다", "url": "https://c.kr/z"}]
@@ -352,7 +366,7 @@ with tempfile.TemporaryDirectory() as tmp:
         sy = p["system"][0]["text"]
         last = p["messages"][-1]["content"]
         text = last if isinstance(last, str) else last[-1]["text"]
-        kind = ("주제" if sy == A.RESEARCHER else "대본" if sy == A.WRITER else "확인" if sy == A.CHECKER else "눈" if sy == A.REVIEWER else "썸네일" if sy == A.THUMBER else "장면")
+        kind = ("주제" if sy == A.RESEARCHER else "대본" if sy == A.WRITER else "귀" if sy == A.EAR else "확인" if sy == A.CHECKER else "눈" if sy == A.REVIEWER else "썸네일" if sy == A.THUMBER else "장면")
         log.append((kind, p["model"], text))
         n = sum(k == kind for k, *_ in log)
         if kind == "주제":
@@ -364,6 +378,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 x["scenes"][1]["lines"][0]["say"] = "놀랍게도 그랬어요."
                 return msg(json.dumps(x, ensure_ascii=False))
             return msg(json.dumps({"edits": [{"at": "a1[0]", "say": f"그게 그랬대요. {'한' * n}번 더 봤어요."}]}, ensure_ascii=False))
+        if kind == "귀":      # 첫 답은 없던 숫자를 만들어서 돌려받는다
+            return msg(json.dumps({"edits": [{"at": "a2[0]", "say": "이건 입에 붙게 고친 말이에요.", "show": "이건 987 고친 말" if n == 1 else "이건 입에 붙게 고친 말이에요"}]}, ensure_ascii=False))
         if kind == "확인":
             return msg(json.dumps({"problems": [{"line": "a1[0]", "level": "wrong", "why": "숫자가 다르다", "fix": "고친다"}] if n == 1 else [], "checked": 5}, ensure_ascii=False))
         if kind == "눈":
@@ -406,9 +422,11 @@ with tempfile.TemporaryDirectory() as tmp:
     ck("처음부터 끝까지: 주제 → 대본(검사에 걸려 한 번 고침) → 사실 확인(틀린 줄 고치고 다시 확인) → 장면 → 마지막 눈 → 썸네일",
        isinstance(info, dict) and not B.check(ep) and E.get("shape") == pk and E["thumb"]["big"] == "이게 뭘까" and os.path.exists(os.path.join(ep, "finished.json")), (info, out[-900:]))
     kinds = collections.Counter(k for k, *_ in log)
+    ck("소리 내어 읽기: 사실 확인보다 먼저 한 번 · 없던 숫자를 만들면 돌려보낸다 · 고친 줄이 확인으로 넘어가고 남는다", kinds["귀"] == 2 and "없던 숫자" in [t for k, _, t in log if k == "귀"][1]
+       and [k for k, *_ in log].index("귀") < [k for k, *_ in log].index("확인") and "입에 붙게" in next(t for k, _, t in log if k == "확인") and any("입에 붙게" in x for x in A.jload(os.path.join(ep, "ear.json"), {}).get("after", [])), kinds)
     ck("물은 횟수가 적다(배치만 썼다)", kinds["대본"] == 3 and kinds["확인"] == 2 and kinds["주제"] == 2 and kinds["썸네일"] == 3 and fk.live == 0, (kinds, fk.live))
-    ck("적재적소: 대본과 사실 확인은 Opus, 주제 · 장면 · 마지막 눈 · 썸네일은 Sonnet", {(k, m_) for k, m_, _ in log} ==
-       {(k, "claude-opus-5-6") for k in ("대본", "확인")} | {(k, "claude-sonnet-5-6") for k in ("주제", "장면", "눈", "썸네일")}, {(k, m_) for k, m_, _ in log})
+    ck("적재적소: 대본 · 소리 내어 읽기 · 사실 확인은 Opus, 주제 · 장면 · 마지막 눈 · 썸네일은 Sonnet", {(k, m_) for k, m_, _ in log} ==
+       {(k, "claude-opus-5-6") for k in ("대본", "귀", "확인")} | {(k, "claude-sonnet-5-6") for k in ("주제", "장면", "눈", "썸네일")}, {(k, m_) for k, m_, _ in log})
     ck("꼴 설명이 주제 · 대본 · 장면까지 간다", all(any(SH.SHAPES[pk]["name"] in t for k, _, t in log if k == kk) for kk in ("주제", "대본", "장면")))
     ck("마지막 눈이 짚은 장면만 고쳤다", "[0,0,0],40)" in open(os.path.join(ep, "s_a1.js")).read() and "[0,0,0],45)" in open(os.path.join(ep, "s_a0.js")).read())
     ck("원문을 안 열고 낸 주제는 돌려보낸다 · 연 페이지는 코드가 표시한다", "정말로 페이지를 열어서" in [t for k, _, t in log if k == "주제"][1]
