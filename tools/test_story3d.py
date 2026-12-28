@@ -163,6 +163,8 @@ def bad(f):
 ln0 = lambda d: d["scenes"][1]["lines"][0]  # noqa: E731
 ck("해명 · 운전 당부 · AI 말투를 막는다(12/26 사용자)", all("쓰지 않는 말" in bad(lambda d, w=w: ln0(d).update(say=w)) for w in
    ("이거 실제 이야기예요.", "운전하시는 분은 듣기만 하세요.", "지어낸 얘기가 아니에요.", "놀랍게도 그랬어요.", "하나 · 둘 이에요.")))
+ck("다른 영상으로 가라는 안내 멘트를 막는다(12/28 사용자 '이딴 멘트 최악이야')", all("쓰지 않는 말" in bad(lambda d, w=w: ln0(d).update(say=w)) for w in
+   ("답은 왕별이 긴 영상에 있어요.", "그날 얘기는 긴 영상에 있어요.", "결말은 본편에서 보세요.", "결말은 아래 링크를 눌러서 확인하세요.")))
 ck("읽는 말에 숫자나 영어가 있으면 막는다 · 화면 글자가 길어도", "한글로" in bad(lambda d: ln0(d).update(say="814미터예요."))
    and "두 줄까지" in bad(lambda d: ln0(d).update(show="가" * 40)))
 ck("화면 글자에 별표나 줄바꿈 글자가 있으면 막는다(그대로 찍힌다)", all("그대로 찍힌다" in bad(lambda d, w=w: ln0(d).update(show=w)) for w in ("이게 *답*이에요", "첫 줄\n둘째 줄")))
