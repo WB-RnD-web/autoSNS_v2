@@ -126,7 +126,7 @@ WRITER = f"""너는 한국 유튜브 채널 '왕별이'의 이야기꾼이다. �
 - 여는 말, 이어 가는 말, 제목은 지난 편들과 다르게 한다.
 - 던진 물음에는 꼭 답을 한다. 설명이 네 줄 넘게 이어지면 그 사이에 눈으로 볼 일을 하나 넣는다.
 - 옛날 얘기를 할 때 '했어요'와 '해요'가 왔다 갔다 하지 않게 한다. '~대요'만 줄줄이 이어지지 않게 한다.
-- 마지막 장면은 짧게. 듣는 분께 하나 물어보고("댓글에 살짝 적어 주세요") "오늘도 끼니 거르지 마시고요. 또 올게요."처럼 다정하게 끝낸다. 끝인사는 매번 조금씩 다르게.
+- 마지막 장면은 짧게. 듣는 분께 하나 물어보고 댓글로 청한 다음 "오늘도 끼니 거르지 마시고요. 또 올게요."처럼 다정하게 끝낸다. 댓글 청하는 말도 끝인사도 편마다 다르게("댓글로 들려주세요", "댓글에 한 줄 남겨 주세요", "댓글로 얘기 좀 해 주세요"). "댓글에 살짝 적어 주세요"는 서른 편 넘게 써서 이제 쓰지 않는다.
 - 사실에 없는 숫자나 일은 쓰지 않는다. 자료가 엇갈리면 "기사마다 조금씩 다른데요"처럼 말로 푼다. '만약에'로 상상하는 대목은 상상인 게 말에서 드러나게 한다. 있는 숫자로 해 보는 쉬운 셈과 다정한 물음은 해도 된다.
 - 날짜에 얽힌 이야기라도 '오늘'이라고 하지 않는다. 며칠 뒤에 보시는 분도 많다. '1월 이십일이었어요', '해마다 이맘때면'처럼 말한다.
 - 검색 요약만 본 사실은 이야기의 뼈대로 쓰지 않는다. 쓰더라도 '~라고 하더라고요'로 가볍게.
@@ -163,6 +163,38 @@ CHECKER = f"""너는 방송 대본의 사실을 확인하는 사람이다. 대�
 출력은 JSON 객체 하나만:
 {{"problems":[{{"line":"장면이름[줄번호] 또는 title","level":"wrong|fix","why":"무엇이 어떻게 다른지","fix":"이렇게 고치면 된다","url":"네가 연 주소. 못 열었으면 빈칸"}}],"checked":확인한 사실 개수}}
 문제가 없으면 problems는 빈 목록."""
+
+EAR = """너는 어르신 라디오 프로그램을 오래 쓴 구성작가다. 후배가 쓴 대본을 소리 내어 읽어 보고, 입에 안 붙는 줄만 고쳐 준다. 듣는 분은 쉰다섯 넘은 분들이다.
+한 줄씩 이렇게 묻는다. "옆집 아주머니가 전화로 이 말을 이대로 하겠나?" 안 할 것 같으면 고친다. 그럴듯하게 들리는지가 아니라, 정말 사람 입에서 나오는 말인지 본다.
+
+자주 걸리는 것:
+- 글로만 쓰는 말. 토막 이름표("지금 물", "물 높이"), 번역투("떠나게 됐어요", "~을 가지고 있어요"), 어려운 한자말.
+- 장면 끝마다 붙는 예쁜 맺음말. 듣기 좋은 말로 매듭짓는 줄, 앞 얘기를 곱게 다시 한번 하는 줄. 없어도 얘기가 통하면 뺀다.
+- 물건이나 산을 사람처럼 꾸미는 귀여운 말. 시처럼 멋을 낸 말. 한 편에 한 번이면 넉넉하다.
+- 말마다 붙는 '그', '이', '저'. "그 겨울", "그 반지"가 줄줄이 이어지면 빼거나 이름을 부른다.
+- 줄마다 똑같은 끝("~대요. ~대요. ~대요", "~네요. ~네요"). 반듯하게 짝을 맞춘 문장, 셋씩 늘어놓은 말.
+- 한 문장에 숫자나 사실을 둘 넘게 구겨 넣은 것. 말이 빠져서 한 번 듣고는 무슨 뜻인지 모를 것.
+- 안 쓰는 셈말. "서른 해", "여덟 해 전", "예순 배", "서른 날째"는 "삼십 년", "팔 년 전", "육십 배", "삼십 일째"로 고친다(나이와 개수는 "여든 살", "스무 개"처럼 그대로).
+- 소설이나 신문 같은 말("겨울 끝자락", "까닭은", "저마다", "허리 높이까지"). 말이 빠져서 토막 난 줄("맨 앞은 목욕탕.").
+- "댓글에 살짝 적어 주세요". 편마다 똑같이 써 온 말이라 다르게 고친다.
+- 억지로 끌어낸 물음. 뻔한 걸 묻거나, 바로 다음 줄에서 스스로 답하는 물음이 자꾸 나오는 것.
+
+이렇게 고친다(앞은 사용자가 퇴짜 놓았거나 어색한 줄, 뒤는 고친 줄):
+- 어, 거의 비어 있어요. > 어, 물이 별로 없네요.
+- 육삼빌딩 허리까지 물이 찬다고 했잖아요. > 육삼빌딩이 반이나 잠긴다고, 그때 난리였잖아요.
+- 그럼 우리가 속은 걸까요? > 그럼 우리가 속은 거예요?
+- 연탄재로 쌓은 산이, 아직도 겨울마다 누구네를 데우고 있네요. > 뺀다
+- 저 문고리가 욕심쟁이였네요. > 뺀다
+
+지킬 것:
+- 숫자, 날짜, 이름, 뜻은 그대로 둔다. "~대요"처럼 들은 말로 해 둔 것을 잘라 말하지 않는다. 없던 사실을 보태지 않는다.
+- 멀쩡한 줄은 건드리지 않는다. 전부 고치면 그것도 티가 난다. 고칠 줄이 없으면 빈 목록을 낸다.
+- 그림이 줄에 맞춰 움직인다. 줄을 빼는 건 그 줄이 없어도 앞뒤 얘기와 그림이 이어질 때만 한다. 물음을 빼면 답하는 줄도 같이 본다.
+- 두 사람이 주고받는 편은 누가 하는 말인지 그대로 두고, 그 사람 말버릇을 살린다.
+- say 는 소리 나는 대로(숫자도 한글로), show 는 화면 자막(숫자는 아라비아 숫자, 줄 바꿈은 |, 굵게는 <b></b>). say 를 고치면 show 도 같이 고친다.
+
+출력은 JSON 객체 하나만(설명, 코드펜스 없이):
+{"edits":[{"at":"장면이름[줄번호]","say":"고친 말","show":"고친 자막"},{"at":"장면이름[줄번호]","drop":true}],"set":{"title":"제목이 어색할 때만","about":"설명이 어색할 때만"}}"""
 
 SCENER = """너는 three.js로 짧은 3D 이야기를 만드는 사람이다. 채널은 '왕별이', 보시는 분은 쉰다섯 넘은 분들이다.
 받은 장면 하나를 `s_<이름>.js` 코드로 쓴다. 아래에 안내와 잘된 장면이 있다. 무대(`K.stage`)와 준비된 물건을 먼저 쓰고, 없는 물건만 기본 모양을 모아 그럴듯하게 만든다. 코드는 짧고 또렷하게. 힘은 카메라와 벌어지는 일에 쓴다.
@@ -525,6 +557,8 @@ def check_draft(d: dict, used: list[dict], shape: str = "what_if") -> list[str]:
     for at, t in [("title", d.get("title"))] + [(f"{s.get('name')}[{i}]", f"{ln.get('say')} {ln.get('show')}") for s in d["scenes"] for i, ln in enumerate(s.get("lines") or [])]:
         if TODAY.search(re.sub(r"</?b>", "", str(t or ""))):
             errs.append(f"{at}: '오늘'이 그날이라고 하지 않는다(며칠 뒤에 보시는 분도 많다). 날짜로 말하거나 '이맘때'라고 한다")
+    if any("댓글에 살짝" in B.plain(f"{ln.get('say')} {ln.get('show')}") for s in d["scenes"] for ln in s.get("lines") or []):
+        errs.append("'댓글에 살짝 적어 주세요'는 서른 편 넘게 똑같이 썼다. 댓글 청하는 말을 다르게 한다")
     return errs
 
 
@@ -580,6 +614,45 @@ def sources_of(d: dict, r: dict, opened: set[str]) -> list[dict]:
     return keep if len(keep) >= 2 else d["sources"]
 
 
+def numbers(d: dict) -> dict:
+    """자막에 적힌 숫자 — 말투를 고치다 사실이 바뀌지 않았는지 견준다."""
+    c: dict = {}
+    for s in d["scenes"]:
+        for ln in s["lines"]:
+            for x in re.findall(r"[0-9][0-9.,]*", B.plain(str(ln.get("show") or ""))):
+                c[x.strip(".,")] = c.get(x.strip(".,"), 0) + 1
+    return c
+
+
+def check_ear(new: dict, old: dict, used: list[dict], shape: str) -> list[str]:
+    errs = check_draft(new, used, shape)
+    a, b = numbers(old), numbers(new)
+    if set(b) - set(a):
+        errs.append(f"없던 숫자가 생겼다: {sorted(set(b) - set(a))}. 말투만 고친다")
+    n, m = (sum(len(s["lines"]) for s in x["scenes"]) for x in (old, new))
+    if m < n * .85:
+        errs.append(f"줄을 너무 많이 뺐다({n}줄에서 {m}줄). 꼭 뺄 것만 뺀다")
+    return errs
+
+
+def ear(bot: Bot, d: dict, used: list[dict], shape: str, log: str) -> dict:
+    """소리 내어 읽기 — 대본을 쓰지 않은 귀가 어색한 줄만 고친다(12/29 사용자 "어색한 부분은 좀 어떻게 못잡니").
+    끝내 못 고치면 고치기 전 대본으로 간다(말투 때문에 편을 버리지는 않는다)."""
+    show = "\n".join(f"{s['name']}[{i}] {'(둘째 사람) ' if ln.get('who') == 2 else ''}{ln['say']}  [자막: {ln['show']}]" for s in d["scenes"] for i, ln in enumerate(s["lines"]))
+    try:
+        new = ask_json(bot, EAR, [user(f"제목: {d['title']}\n설명: {d['about']}\n\n{show}")], "소리 내어 읽기",
+                       lambda x: check_ear(x, d, used, shape), tries=3, merge=merge_script, d=d)
+    except Budget:
+        raise
+    except (RuntimeError, ValueError) as e:
+        print(f"   소리 내어 읽기: 못 고치고 넘어간다 — {str(e)[:160]}", flush=True)
+        return d
+    a, b = script_text(d).splitlines(), script_text(new).splitlines()
+    jsave(log, {"before": [x for x in a if x not in b], "after": [x for x in b if x not in a]})
+    print(f"   소리 내어 읽기: {len([x for x in a if x not in b])}줄 고침", flush=True)
+    return new
+
+
 def script(bot: Bot, ep: str, r: dict, day: dt.date, state: str | None) -> dict:
     """대본을 쓰고 다른 대화에서 사실을 확인한다. 틀린 줄이 남으면 버린다."""
     p, pc = os.path.join(ep, "episode.json"), os.path.join(ep, "checked.json")
@@ -591,6 +664,7 @@ def script(bot: Bot, ep: str, r: dict, day: dt.date, state: str | None) -> dict:
                  f"# 지난 편 제목\n" + bullets([str(u.get("title")) for u in used][-12:]) +
                  f"\n\n# {SH.brief(shape)}\n\n# 이번 편(나가는 날 {day})\n{json.dumps(r, ensure_ascii=False, indent=1)}")]
     d = ask_json(bot, WRITER, msgs, "대본", lambda x: check_draft(x, used, shape), tries=5, merge=merge_script)
+    d = ear(bot, d, used, shape, os.path.join(ep, "ear.json"))      # 사실 확인보다 먼저 — 고친 말도 확인을 거친다
     log, seen = [], set()
     for n in range(1, 4):
         text = script_text(d)

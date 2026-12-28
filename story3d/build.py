@@ -155,7 +155,7 @@ def check_script(d: dict) -> list[str]:
         out.append(f"읽는 글자 {len(say_all):,}자 — {a:,.0f}~{b:,.0f}자")
     if d.get("shape") and not out:
         g, (a, b) = guess_minutes(d), shapes.of(d)["minutes"]
-        if not a <= g <= b:
+        if not a * .96 <= g <= b * 1.04:      # 어림이라 조금은 봐준다. 말을 늘려 풀어 쓴 줄 때문에 쉬는 틈을 줄이지 않게(12/29)
             out.append(f"어림 길이 {g:.1f}분 — {a}~{b}분. 줄을 더하거나 빼고, gap 도 본다")
     if two and sum(ln.get("who") == 2 for s in sc for ln in s.get("lines") or [] if isinstance(ln, dict)) < n_lines * .3:
         out.append("둘이 주고받는 꼴인데 둘째 사람(who 2) 줄이 너무 적다")
