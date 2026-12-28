@@ -312,6 +312,25 @@ def covered(im) -> float:
     return float((np.abs(c - np.median(c, 0)).max(1) < 12).sum() / g.size) if len(c) else 0.
 
 
+def jumpy(x, y) -> bool:
+    """이어진 두 프레임(320x180 흑백)이 확 바뀌었나. 카메라가 부드럽게 지나간 것은 뺀다.
+    ★12/28: 작은 창문이 많은 밤 도시를 지나가기만 해도 '깜빡임'으로 잡혀서 봇이 같은 장면을 세 번 못 넘고 하루치를 놓쳤다.
+    그래서 20점 칸마다 가장 잘 맞는 자리(8점 안)를 찾아 옮겨 놓고 남는 차이를 본다. 부드러운 움직임은 거의 지워지고 진짜 깜빡임은 남는다."""
+    import numpy as np
+    from PIL import Image
+    a, b = (np.asarray(im.convert("L").resize((320, 180), Image.BICUBIC), np.float32) for im in (x, y))
+    raw = float(np.abs(a - b).mean())
+    if raw <= 11:
+        return False
+    p, best = np.pad(b, 8, mode="edge"), None
+    for dy in range(17):
+        for dx in range(17):
+            d = np.abs(a - p[dy:dy + 180, dx:dx + 320]).reshape(9, 20, 16, 20).mean((1, 3))
+            best = d if best is None else np.minimum(best, d)
+    left = float(best.mean())
+    return left > 12 or left > .65 * raw
+
+
 def stills(ep: str, work: str, e: dict, out: str, ts: list[float] | None = None) -> dict:
     """장면을 찍고 기계로 본다. {files, problems}. 줄마다 두 장으로는 그 사이 1~2초를 놓쳐서, 작은 그림으로 1초마다 한 번 더 훑는다(막힘)."""
     from PIL import Image, ImageChops, ImageStat
@@ -341,7 +360,7 @@ def stills(ep: str, work: str, e: dict, out: str, ts: list[float] | None = None)
         s = os.path.basename(a)[:-4].split("_")[-1]
         if ImageStat.Stat(ImageChops.difference(x, z)).mean[0] < .55:
             problems.append(f"멈춤 {s}초: 화면이 거의 안 움직인다")
-        if ImageStat.Stat(ImageChops.difference(x, y)).mean[0] > 11:
+        if jumpy(x, y):
             problems.append(f"깜빡임 {s}초: 한 프레임 사이에 화면이 확 바뀐다. 카메라가 너무 빠르거나(더 천천히), 난수나 쌓아 가는 값, 겹친 판 때문이다")
     for f in sorted(glob.glob(os.path.join(out, "sw", "*.jpg"))):
         v = covered(Image.open(f))

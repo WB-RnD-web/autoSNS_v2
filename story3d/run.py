@@ -33,7 +33,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 SLOTS = [x.strip() for x in (os.environ.get("STORY_SLOTS") or "20:00,12:50").split(",") if x.strip()]     # 채우는 차례
 AHEAD_H = 36                                         # 이만큼 앞까지 채운다(깨는 때가 20시간씩 비기도 한다)
 NEED_H = {"stock": 2, "api": 5}                      # 공개까지 이만큼은 남아야 만든다(봇이 쓰면 배치를 기다리느라 길다)
-TRIES = 3                                            # 한 칸에 봇이 쓰는 횟수(실패해도 다음 깨어날 때 이어서)
+TRIES = 5                                            # 한 칸에 봇이 쓰는 횟수(실패해도 다음 깨어날 때 이어서 · 12/28 셋에서 늘림: 네 번째까지 쓰던 편을 잇고 그다음은 새로 쓴다)
 MONTH_USD = float(os.environ.get("STORY_MONTH_USD") or 165)
 GUESS_USD = 1.8                                      # 아직 기록이 없을 때 한 편 값(어림)
 PLAYLIST = "왕별이 3D 이야기"

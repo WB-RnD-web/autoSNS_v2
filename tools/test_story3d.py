@@ -95,7 +95,8 @@ ck("이미 낸 칸 · 너무 가까운 칸은 건너뛴다", RUN.plan(st0(done={
 ck("오늘까지 쓸 몫을 넘으면 쉰다 · 달 한도도 지킨다", RUN.plan(st0(spend={"2027-01": 60.}, costs=[2.]), now)["go"] == 0
    and RUN.plan(st0(spend={"2027-01": 165.}, costs=[2.]), at("2027-01-31 06:00"), manual=True)["go"] == 0
    and RUN.plan(st0(spend={"2027-01": 10.}, costs=[2.]), now)["go"] == 1)
-ck("한 칸에 세 번 넘게 쓰지 않는다", RUN.plan(st0(tries={k: 3 for k in RUN.open_slots(st0(), now)}), now)["go"] == 0)
+ck("한 칸에 다섯 번 넘게 쓰지 않는다 · 세 번 막힌 칸은 새로 쓸 틈이 있다", RUN.plan(st0(tries={k: RUN.TRIES for k in RUN.open_slots(st0(), now)}), now)["go"] == 0
+   and RUN.TRIES > A.TRIES + 1 and RUN.plan(st0(tries={k: 3 for k in RUN.open_slots(st0(), now)}), now)["go"] == 1)
 
 
 def month(cost, wakes=(3, 15), y=2027, m=1):
@@ -130,7 +131,7 @@ ck("날짜 없는 준비된 편은 첫 빈 칸에", (P("2027-01-05 06:00")["slug
 ck("날짜가 적힌 편은 그날 20:00 에만 · 다음 날 것도 봇이 쓸 칸보다 먼저 만든다", [P("2027-01-05 11:00", "a", "c")[k] for k in ("src", "slug", "slot")] == ["stock", "d", "2027-01-06-2000"], P("2027-01-05 11:00", "a", "c"))
 ck("너무 이르면(36시간 넘게 남음) 봇 칸으로 · 미리 만든 편은 낮 칸에 안 나간다", P("2027-01-05 06:00", "a", "c")["src"] == "api", P("2027-01-05 06:00", "a", "c"))
 ck("그날을 놓친 편은 다음 날 20:00 으로 · 그날 얘기(only)는 안 낸다", (P("2027-01-05 06:00", "a")["slug"], P("2027-01-05 06:00", "a", "c", "d")["src"]) == ("c", "api"), P("2027-01-05 06:00", "a"))
-st = st0(tries={k: 3 for k in RUN.open_slots(st0(), at("2027-01-05 11:00"))}, spend={"2027-01": 999.}, done={"x": {"slug": "a"}, "y": {"slug": "c"}})
+st = st0(tries={k: RUN.TRIES for k in RUN.open_slots(st0(), at("2027-01-05 11:00"))}, spend={"2027-01": 999.}, done={"x": {"slug": "a"}, "y": {"slug": "c"}})
 ck("봇이 막히거나 돈을 다 써도 준비된 편은 나간다", RUN.plan(st, at("2027-01-05 11:00")).get("slug") == "d", RUN.plan(st, at("2027-01-05 11:00")))
 RUN.stocked = _stocked
 STOCK = json.loads(rd("story3d", "stock.json"))
@@ -203,7 +204,7 @@ try:
     import numpy  # noqa: F401
     from PIL import Image, ImageDraw
 except ImportError:
-    print("· 막힘 검사 시험은 건너뛴다(numpy · pillow 없음)")
+    print("· 막힘 · 깜빡임 검사 시험은 건너뛴다(numpy · pillow 없음)")
 else:
     wall = Image.new("RGB", (480, 270), (88, 100, 92))                       # 벽이 거의 다 덮고 구석에만 마을이 보인다
     dr = ImageDraw.Draw(wall)
@@ -214,6 +215,14 @@ else:
     dr.rectangle((0, 120, 480, 270), fill=(8, 14, 30))
     dr.ellipse((200, 60, 260, 120), fill=(255, 220, 120))
     ck("막힘: 벽이 화면을 덮으면 잡고, 어두운 밤 장면은 둔다", B.covered(wall) > B.COVER and B.covered(sea) < B.COVER, (round(B.covered(wall), 2), round(B.covered(sea), 2)))
+    rnd = random.Random(3)
+    wide = Image.new("L", (400, 180), 14)                                    # 작은 창문이 빽빽한 밤 도시
+    dr = ImageDraw.Draw(wide)
+    [dr.rectangle((x, y, x + 3, y + 4), fill=235) for x in range(0, 400, 8) for y in range(0, 180, 9) if rnd.random() < .6]
+    town = lambda k: wide.crop((k, 0, k + 320, 180))  # noqa: E731
+    lit = Image.new("L", (320, 180), 60)
+    ck("깜빡임: 도시 앞을 부드럽게 지나가는 것은 두고, 화면이 확 밝아지는 것은 잡는다",
+       not B.jumpy(town(20), town(24)) and not B.jumpy(town(20), town(20)) and B.jumpy(town(20), Image.blend(town(20), lit.point(lambda v: 255), .4)))
 ck("소리: 이름 · 시각 · 개수를 본다 · 곡 파일이 없으면 짐노페디", not sound.cue_problems("a", [[1, "bell", .3]], 5) and sound.cue_problems("a", [[1, "boom", .3]], 5)
    and sound.cue_problems("a", [[9, "bell", .3]], 5) and sound.track("")[1] == "gymnopedie1" and sound.track("없는곡")[1] == "gymnopedie1")
 ck("찍는 브라우저는 바깥 인터넷을 막고, 환경의 비밀을 넘기지 않는다", "rt.abort()" in shot and "KEY|TOKEN|SECRET|PASS|ANTHROPIC" in rd("story3d", "build.py"))
