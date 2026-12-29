@@ -6,7 +6,8 @@ AZ = 118.                                              # 새해 첫 해가 나�
 
 def cuts(T):
     a, b = T.L(2) - .1, T.L(3) - .1
-    return [("beach", 0, a), ("dokdo", a, b), ("map", b, T.end)]
+    c = T.L(6) - .1
+    return [("beach", 0, a), ("dokdo", a, b), ("map", b, c), ("rise", c, T.end)]
 
 
 def labels(T):
@@ -74,8 +75,9 @@ def shot_map(T, t0, dur):
     move = w.shade(AZ)
     L = lambda i: T.L(i) - t0
     glow = w.light("ray", (1., .62, .12), 7)
-    line = w.box((0, 0, 0), (9e5, 2600, 1200), glow, rot=-radians(AZ))
-    line.visible_shadow = False
+    x0, y0 = P["간절곶"][0], P["간절곶"][1]                        # 간절곶에서 북쪽으로 곧게 그은 줄 — 호미곶은 그 오른쪽으로 나가 있다
+    pole = w.box((0, 0, 0), (1500, 1., 1200), w.light("ray", (1., .62, .12), 7))
+    pole.visible_shadow = False
 
     def edge(t):                                                 # 햇빛 끝이 어디까지 왔나(미터, 해 쪽에서부터)
         pts = [(-1, top - far["간절곶"] - 5e4), (L(3), top - far["간절곶"] - 34e3), (L(3) + 1.6, top - far["간절곶"] + 5e3), (L(4), top - far["호미곶"] - 5e3), (L(4) + .9, top - far["호미곶"] + 12e3), (L(5) - .2, top - far["정동진"] + 9e4), (L(5) + 1.5, 9e5)]
@@ -85,20 +87,52 @@ def shot_map(T, t0, dur):
         move(edge(t) - top, 24)                                    # 해 쪽 끝(top)에서 걷힌 만큼
         w.sun.data.energy = 7.5
         w.ambient.default_value = mix(1.05, .85, ramp(t, L(5), L(5) + 1.5))
-        k = ramp(t, L(6) + .4, L(7) + 3.4)                         # 겨울 해가 오는 쪽에서 빛줄기 하나가 밀고 온다
-        line.hide_render = t < L(6) + .3
-        q = mix(far["간절곶"] + 1.5e5, far["호미곶"] - 3e3, k)
-        line.location = w.v((*(d * q + np.array([-d[1], d[0]]) * -5e4), 9000))
+        k = ramp(t, L(5) + 1.2, L(5) + 2.6)
+        pole.hide_render = k <= 0
+        pole.scale = (1, max(1., 1.35e5 * k), 1)
+        pole.location = w.v((x0, y0 + 1.35e5 * k / 2, 6000))
     w.every(go)
     c = np.mean([P["간절곶"], P["호미곶"]], 0)
     A = ((c[0] + 9e4, c[1] - 1.5e5, 3.7e5), (c[0] + 5e4, c[1] + 2e4, 0))      # 바다 쪽에서 땅으로 미끄러져 들어온다
     B = ((c[0] - 1e4, c[1] - 1.7e5, 3.9e5), (c[0] - 2.4e4, c[1] + 1.2e4, 0))
-    C = ((c[0] - 5e3, c[1] - 1.35e5, 3.0e5), (c[0] - 1.6e4, c[1] + 2e3, 0))
+    C = ((c[0] - 2e3, c[1] - 7.5e4, 2.15e5), (c[0] - 2e3, c[1] - 4e3, 0))
     w.camera(0, L(3) + 1.3, A, B, lens=33, ease=1)
     w.camera(L(3) + 1.3, L(5), B, ((B[0][0], B[0][1] + 1.5e4, 3.7e5), B[1]), lens=33)
     w.camera(L(5), dur, ((B[0][0], B[0][1] + 1.5e4, 3.7e5), B[1]), C, lens=33)
     for k, p in P.items():
         if k == "독도":
             continue
+        w.pin(k, (p[0], p[1], p[2] + 3000))
+    return w
+
+
+def shot_rise(T, t0, dur):
+    """땅 쪽에서 바다를 본다. 해는 남동쪽에서 올라오고, 햇빛은 간절곶부터 닿는다."""
+    import numpy as np
+    from math import cos, radians, sin
+    from kit import World, ramp
+    import props as Q
+    w = World(36.9, 128.3, "dawn", unit=.0002, haze=900, clouds=.25, sun=(AZ, 15))
+    g = w.country("korea")
+    P = {k: w.spot(g, *AT[k], 1500) for k in ("간절곶", "호미곶")}
+    d = np.array([sin(radians(AZ)), cos(radians(AZ))])
+    far = {k: float(np.dot(d, p[:2])) for k, p in P.items()}
+    top = far["간절곶"]
+    L = lambda i: T.L(i) - t0
+    move = w.shade(AZ)
+    ball, at = Q.sun_ball(w, AZ, -1, 3e6, 2.2, (1, .50, .13), 6.5)
+
+    def go(t):
+        at(AZ, -3.2 + 5.6 * ramp(t, 0, dur))
+        e = np.interp(t, [0, L(7) - .2, L(7) + 1.4, L(7) + 3.0, dur], [top + 9e4, top + 3e4, top - 6e3, far["호미곶"] - 8e3, far["호미곶"] - 7e4])
+        move(-e, 15)                                              # e 보다 해 쪽인 땅만 밝다
+        w.sun.data.energy = 9.
+    w.sun.data.color = (1, .66, .34)
+    w.ambient.default_value *= 1.25
+    w.every(go)
+    c = np.mean([P["간절곶"], P["호미곶"]], 0)
+    q = lambda b, h: (c[0] - d[0] * b, c[1] - d[1] * b, h)
+    w.camera(0, dur, (q(1.8e5, 1.45e5), q(-4.5e4, 0)), (q(1.5e5, 1.15e5), q(-5.5e4, 0)), lens=25)
+    for k, p in P.items():
         w.pin(k, (p[0], p[1], p[2] + 3000))
     return w
