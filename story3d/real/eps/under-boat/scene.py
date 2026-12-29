@@ -233,24 +233,34 @@ def shot_drip(T, t0, dur):
     import numpy as np
     from kit import World
     w = World(36.35, 126.45, "under", unit=.05, haze=60, clouds=0)
-    w.ambient.default_value = .30
+    w.ambient.default_value = .52
     _bore(w)
     r = np.random.default_rng(7)
-    wt = w.paint("drop", (.70, .88, .95), .04, alpha=.85, glow=.5)
-    n = 900
-    X = np.concatenate([r.normal(c, .13, n // 5) for c in (-2.6, -1.0, .9, 2.2, 3.3)])
-    Y = np.concatenate([r.normal(c, .12, n // 5) for c in (7, 10, 5.4, 12, 8)])
-    f, z0 = r.uniform(0, 1, len(X)), 1.9 + np.sqrt(np.maximum(5.2 ** 2 - X ** 2, 0))
-    d = w.dots(np.stack([X, Y, z0], -1), .042, wt, "drop")
-    P = [w.ring((x, y, .02), 1, .05, w.light("rip", (.70, .90, 1.), 1.2, .5), sides=48) for x, y in ((-2.6, 7), (-1, 10), (.9, 5.4), (2.2, 12), (3.3, 8))]
+    wt = w.paint("drop", (.78, .90, .95), .05, alpha=.48, glow=.18)
+    C = ((-2.6, 7, 1.), (-1.0, 10, .8), (.9, 5.4, 1.3), (2.2, 12, 1.), (3.3, 8, .7), (-3.4, 14, .9), (.2, 17, 1.2))      # 새는 자리(옆, 앞, 굵기)
+    n = 420
+    j = np.repeat(np.arange(len(C)), n)
+    c = np.array(C)[j]
+    f, a, q = r.uniform(0, 1, len(j)), r.uniform(0, 6.28, len(j)), np.sqrt(r.uniform(0, 1, len(j))) * c[:, 2]
+    z0 = 1.9 + np.sqrt(np.maximum(5.2 ** 2 - c[:, 0] ** 2, 0))
+    d = w.dots(np.stack([c[:, 0], c[:, 1], z0], -1), .013, wt, "drop")      # 떨어지는 물은 빠르니 길쭉한 줄로 보인다
+    d.children[0].scale = (1, 1, 15)
+    m = 90                                                        # 바닥에 튀는 물
+    j2 = np.repeat(np.arange(len(C)), m)
+    c2, f2, a2, v2 = np.array(C)[j2], r.uniform(0, 1, len(j2)), r.uniform(0, 6.28, len(j2)), r.uniform(.4, 1.3, len(j2))
+    sp = w.dots(np.stack([c2[:, 0], c2[:, 1], c2[:, 1] * 0], -1), .013, wt, "splash")
+    P = [w.ring((x, y, .02), 1, .04, w.light("rip", (.70, .90, 1.), .8, .35), sides=48) for x, y, _ in C]
 
     def go(t):
-        k = (t * 1.15 + f) % 1
-        w.set_dots(d, np.stack([X, Y, z0 - (z0 - .05) * k ** 2], -1))
+        k = (t * 1.0 + f) % 1
+        u = .025 + .10 * k                                        # 내려올수록 조금 퍼진다
+        w.set_dots(d, np.stack([c[:, 0] + np.cos(a) * q * u, c[:, 1] + np.sin(a) * q * u, z0 - (z0 - .1) * (.12 * k + .88 * k ** 2)], -1))
+        e = (t * 2.6 + f2) % 1
+        w.set_dots(sp, np.stack([c2[:, 0] + np.cos(a2) * v2 * e * .55, c2[:, 1] + np.sin(a2) * v2 * e * .55, .02 + v2 * 1.5 * e * (1 - e)], -1))
         for i, o in enumerate(P):
-            q = (t * 1.6 + i * .37) % 1
-            o.scale = ((.06 + .42 * q) * w.M,) * 2 + (1,)
-            o.hide_render = q > .9
+            h = (t * 1.6 + i * .37) % 1
+            o.scale = ((.06 + .42 * h) * w.M,) * 2 + (1,)
+            o.hide_render = bool(h > .9)
     w.every(go)
     w.camera(0, dur, ((-.8, -4.2, 1.5), (.1, 9, 3.2)), ((.2, -1.8, 1.45), (.2, 9, 3.0)), lens=21)
     return w
