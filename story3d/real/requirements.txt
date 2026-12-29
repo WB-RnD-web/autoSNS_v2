@@ -1,0 +1,8 @@
+# 새 화질 쇼츠(블렌더 · 진짜 땅). 전부 무료. bpy 5.3 은 파이썬 3.13 만 된다.
+bpy==5.3.1
+numpy>=2.0
+scipy>=1.14
+pillow>=10.0
+rasterio>=1.4
+pyarrow>=17
+shapely>=2.0

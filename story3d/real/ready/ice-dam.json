@@ -1,0 +1,58 @@
+{
+ "slug": "ice-dam",
+ "title": "그때 낸 성금 600억, 다 어디로 갔을까요?",
+ "about": "육삼빌딩이 물에 잠긴다고 해서 다 같이 성금 냈던 그 댐, 지금은 어떤 모습인지 뒤쪽까지 넘어가 봤어요.",
+ "tags": [
+  "평화의 댐",
+  "63빌딩",
+  "국민 성금",
+  "1986년",
+  "금강산댐",
+  "그때 그 시절",
+  "옛날이야기"
+ ],
+ "sources": [
+  {
+   "title": "한국일보 2005-10-17 (1986년 발표와 63빌딩 그림, 댐이 다 되기까지)",
+   "url": "https://www.hankookilbo.com/news/article/200510170013440191"
+  },
+  {
+   "title": "한국일보 2002-07-20 (80m에서 125m로, 담을 수 있는 물)",
+   "url": "https://www.hankookilbo.com/news/article/200207200022745156"
+  },
+  {
+   "title": "한국일보 2002-05-02 (그해 1월에 밀려온 물)",
+   "url": "https://www.hankookilbo.com/news/article/200205020022482603"
+  },
+  {
+   "title": "한국일보 1993-09-10 (감사원 발표와 국회 조사)",
+   "url": "https://www.hankookilbo.com/news/article/199309100061837086"
+  },
+  {
+   "title": "프레시안 (여덟 시간 만에 나온 계산)",
+   "url": "https://www.pressian.com/pages/articles/149165"
+  },
+  {
+   "title": "경향신문 2009-08-30 (감사원 발표)",
+   "url": "https://www.khan.co.kr/article/200908301806115"
+  },
+  {
+   "title": "경향신문 2009-02-27 (첫 삽 뜬 날)",
+   "url": "https://www.khan.co.kr/article/200902271757105"
+  },
+  {
+   "title": "대구MBC (1986년 모금 운동)",
+   "url": "https://dgmbc.com/NewsArticle/611693"
+  },
+  {
+   "title": "쿠키뉴스 2024-08-11 (평소에는 비워 두는 댐)",
+   "url": "https://m.kukinews.com/article/view/kuk202408110035"
+  },
+  {
+   "title": "기네스 세계기록 2018-11 (댐 벽 그림)",
+   "url": "https://www.guinnessworldrecords.com/news/commercial/2018/11/huge-3d-art-with-message-of-peace-on-korean-dam-sets-anamorphic-painting-record-549847"
+  }
+ ],
+ "sec": 27.2,
+ "made": "2026-12-28 에 만들어 사용자에게 보여 준 편(그때 도구는 git show e96fc8d:story3d/real/dam_mv.py)"
+}

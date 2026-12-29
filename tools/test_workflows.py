@@ -133,12 +133,14 @@ print("\n── 4. 쓰기 권한은 데이터 브랜치·맥박 PR 브랜치 워
 # 맥박 API 판(pulse-api.yml, 2026-10-31)은 data/pulse-api 에만, 웹 정찰(scout-api.yml, 2026-10-31)은 data/scout 에만 쓴다.
 # (12/6 지운 것: 옛 맥박 PR 브랜치 pulse.yml · 인스타 API 판 · NT 트렌드 편 · 고양이 매일판 — 다 접은 것)
 WRITERS = {"trend-radar.yml": "data/trend-radar", "pulse-api.yml": "data/pulse-api", "scout-api.yml": "data/scout",
-           "wb-story.yml": "data/story3d"}      # ★12/26 3D 이야기 — push 는 story3d/push_state.sh 한 곳에만 있다
-_ps = open(os.path.join(ROOT, "story3d", "push_state.sh"), encoding="utf-8").read()
+           "wb-story.yml": "data/story3d",      # ★12/26 3D 이야기 — push 는 story3d/push_state.sh 한 곳에만 있다
+           "wb-real.yml": "data/real"}          # ★12/29 새 화질 쇼츠 — push 는 story3d/real/push_state.sh 한 곳에만 있다
+_sh = {w: open(os.path.join(ROOT, *p), encoding="utf-8").read() for w, p in (
+    ("wb-story.yml", ("story3d", "push_state.sh")), ("wb-real.yml", ("story3d", "real", "push_state.sh")))}
 _w = sorted(n for n, t in flows.items() if re.search(r"(?m)^\s*contents:\s*write", t))
-ck("contents: write 는 WRITERS(트렌드 레이더·맥박·웹 정찰·3D 이야기 — 데이터 브랜치)에만", _w == sorted(WRITERS), str(_w))
+ck("contents: write 는 WRITERS(트렌드 레이더·맥박·웹 정찰·3D 이야기·새 화질 쇼츠 — 데이터 브랜치)에만", _w == sorted(WRITERS), str(_w))
 for _wf, _br in WRITERS.items():
-    _t = flows.get(_wf, "") + ("\n" + _ps if _wf == "wb-story.yml" else "")
+    _t = flows.get(_wf, "") + ("\n" + _sh[_wf] if _wf in _sh else "")
     _p = [ln for ln in _t.splitlines() if "git" in ln and " push" in ln and not ln.strip().startswith("#")]
     ck(f"…{_wf}: push 는 {_br} 하나로만(main·routine/* 아님)",
        len(_p) == 1 and _br in _t and "routine/" not in _p[0] and "main" not in _p[0], str(_p))

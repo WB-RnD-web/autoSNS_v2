@@ -51,7 +51,7 @@ JS_BAD = (r"\bfetch\b", r"XMLHttpRequest", r"WebSocket", r"\bimport\s*\(", r"\be
           r"document\.cookie", r"window\.open", r"\blocation\b", r"navigator\.", r"\bWorker\b", r"postMessage", r"innerHTML",
           r"createElement\(\s*['\"](?:script|iframe|img|link)", r"https?://", r"Math\.random", r"Date\.now", r"new Date", r"performance\.now",
           r"requestAnimationFrame", r"setTimeout", r"setInterval")
-_EXPR = re.compile(r"^(?:([LX])(\d{1,2})|(D))?([+-]\d+(?:\.\d+)?)?$")
+_EXPR = re.compile(r"^(?:([LX])(\d{1,2})|(D))?([+-](?:\d+(?:\.\d+)?|\.\d+))?$")
 
 
 def load(ep: str) -> dict:

@@ -1,0 +1,190 @@
+{
+ "slug": "oil-parcel",
+ "title": "걸어서 20분인데, 참기름이 대전까지 갔다 왔어요",
+ "head": "옆 동네 부쳤는데|<b>대전</b>을 갔다 왔대요",
+ "head_until": 0,
+ "about": "옆 동네로 부친 택배가 왜 한가운데까지 갔다 오는지, 길을 다 이어 보면 알아요.",
+ "tags": [
+  "택배",
+  "대전",
+  "참기름"
+ ],
+ "sources": [
+  {
+   "title": "SBS 2025-05-05 (한 해 택배 물량과 한 사람이 받는 수)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008088854"
+  },
+  {
+   "title": "SBS 2010-06-13 (2010년 한 사람이 한 해 스물한 번)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?newsId=N1000757799"
+  },
+  {
+   "title": "SBS 2016-09-02 (밤새 상자 내리는 일, 한 시간에 천이백 상자)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?newsId=N1003764473"
+  },
+  {
+   "title": "SBS 2019-12-16 (주소 딱지를 읽고 작은 바퀴로 나누는 기계)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1005566021"
+  },
+  {
+   "title": "SBS 2024-11-28 (큰 물류센터와 동네 터미널을 잇는 트럭)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1007890575"
+  },
+  {
+   "title": "SBS 2021-01-20 (새벽 집하장 풍경)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1006179178"
+  },
+  {
+   "title": "한국일보 2019-09-06 (추석 앞 기사님 하루. 평소보다 이십 퍼센트 는 날이 이백구십여 개)",
+   "url": "https://www.hankookilbo.com/News/Read/201909051789773916"
+  },
+  {
+   "title": "서울신문 2020-12-02 (고용노동부가 기사님들한테 물은 하루 배송 수)",
+   "url": "https://go.seoul.co.kr/news/newsView.php?id=20201202010001"
+  },
+  {
+   "title": "SBS 2019-11-25 (절임배추와 문고리에 걸린 쪽지)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?newsId=N1005537440"
+  },
+  {
+   "title": "한국일보 2022-02-22 (물류센터 한 곳이 하루에 다루는 양)",
+   "url": "https://www.hankookilbo.com/News/Read/A2022022216580005324"
+  },
+  {
+   "title": "한국일보 2015-06-17 (서울에서 대전까지 곧게 잰 거리)",
+   "url": "https://www.hankookilbo.com/News/Read/201506171185595506"
+  },
+  {
+   "title": "소비자가 만드는 신문 (서울에서 서울로 보낸 택배가 대전에 들르는 까닭)",
+   "url": "http://www.consumernews.co.kr/news/articleView.html?idxno=518835"
+  },
+  {
+   "title": "서울경제 (택배가 돌고 도는 이유)",
+   "url": "https://www.sedaily.com/NewsView/1Z2YBB9IYG"
+  },
+  {
+   "title": "SBS Biz 2026-09-03 (요즘 하루에 오가는 상자 수)",
+   "url": "https://biz.sbs.co.kr/amp/article/20000332510"
+  },
+  {
+   "title": "KDI 경제정보센터, 국토교통부 추석 택배 자료 (같은 숫자)",
+   "url": "https://eiec.kdi.re.kr/policy/materialView.do?num=286266"
+  }
+ ],
+ "pair": "parcel-night",
+ "shape": "talk",
+ "scenes": [
+  {
+   "name": "s",
+   "lead": 0.25,
+   "lines": [
+    {
+     "say": "걸어서 이십 분이면 가는 딸네 집에, 참기름을 부쳤거든요.",
+     "show": "걸어서 <b>20분</b> 딸네 집에|참기름을 부쳤거든요",
+     "gap": 0.12
+    },
+    {
+     "say": "그런데 상자가 대전까지 내려가요.",
+     "show": "그런데 상자가|<b>대전</b>까지 내려가요",
+     "gap": 0.12
+    },
+    {
+     "say": "그러더니 밤새 도로 서울로 올라와요. 삼백 킬로미터를요.",
+     "show": "밤새 도로 서울로 와요|<b>300킬로미터</b>를요",
+     "gap": 0.12
+    },
+    {
+     "say": "길을 잘못 들었나 싶죠?",
+     "show": "길을 <b>잘못</b> 들었나 싶죠?",
+     "gap": 0.12
+    },
+    {
+     "say": "동네 백 군데를 서로 다 이으면, 길이 사천구백오십 줄이에요.",
+     "show": "동네 백 군데를 다 이으면|길이 <b>4,950줄</b>이에요",
+     "gap": 0.3
+    },
+    {
+     "say": "한가운데로 모으면요? 백 줄이면 돼요.",
+     "show": "한가운데로 모으면요?|<b>백 줄</b>이면 돼요",
+     "gap": 0.12
+    },
+    {
+     "say": "그래서 옆 동네 가는 참기름도, 대전 구경을 하고 온 거예요.",
+     "show": "그래서 참기름도|<b>대전 구경</b>을 하고 왔어요",
+     "gap": 0.12
+    },
+    {
+     "say": "병은 안 깨졌나 몰라요.",
+     "show": "병은 <b>안 깨졌나</b> 몰라요",
+     "gap": 0.12
+    }
+   ]
+  }
+ ],
+ "amb": [
+  [
+   "engine",
+   "L0",
+   "L4",
+   0.1
+  ],
+  [
+   "night",
+   "L0",
+   "L4",
+   0.04
+  ],
+  [
+   "deep",
+   "L4",
+   "D",
+   0.07
+  ]
+ ],
+ "cues": [
+  [
+   "L0",
+   "pop",
+   0.3,
+   500
+  ],
+  [
+   "L1+.6",
+   "whoosh",
+   0.2,
+   1.6,
+   200,
+   1800
+  ],
+  [
+   "L4",
+   "rise",
+   0.2,
+   2.6,
+   200,
+   1500
+  ],
+  [
+   "L5+1.2",
+   "whoosh",
+   0.3,
+   0.8,
+   200,
+   3000
+  ],
+  [
+   "L5+1.8",
+   "bell",
+   0.2,
+   880,
+   1.4
+  ],
+  [
+   "L7",
+   "bell",
+   0.14,
+   1500,
+   0.6
+  ]
+ ]
+}
