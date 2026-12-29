@@ -78,6 +78,13 @@ def check(ep: str) -> list[str]:
     for c in d["cues"]:
         if c[1] not in sound.SFX:
             out.append(f"'{c[1]}' 효과음은 없다")
+    import build as B
+    fake = {"dur": 60., "L": [{"s": i * 4., "e": i * 4. + 3} for i in range(len(L))]}
+    for x in [a[1] for a in d["amb"]] + [a[2] for a in d["amb"]] + [c[0] for c in d["cues"]]:
+        try:
+            B.at(x, fake)
+        except (ValueError, IndexError):
+            out.append(f"소리 시각을 읽을 수 없다: {x}")
     if not os.path.isfile(os.path.join(ep, "scene.py")):
         out.append("scene.py 가 없다")
     return out
@@ -112,6 +119,9 @@ def prep(ep: str, work: str, voice_only: bool = False) -> None:
     if not LEN[0] <= tm[0]["dur"] <= LEN[1]:
         raise SystemExit(f"길이가 {tm[0]['dur']:.1f}초 — {LEN[0]:.0f}~{LEN[1]:.0f}초여야 한다")
     if not voice_only:
+        m = os.path.join(work, "mix.wav")                      # 소리가 잘못된 편은 몇 시간 찍기 전에 여기서 멈춘다
+        print(f"소리 {mix(ep, work, m):.1f} LUFS")
+        os.remove(m)
         geo(ep, os.path.join(work, "geo"))
 
 
@@ -184,13 +194,20 @@ def mix(ep: str, work: str, out: str) -> float:
         lim = sound.SFX[c[1]]
         ar = [min(hi, max(lo, float(v))) for v, (lo, hi) in zip(c[3:], lim) if v is not None]
         put(X, K[c[1]](*ar), B.at(c[0], e), min(.8, max(0., float(c[2]))))
+    r = lambda b, a, c: 20 * np.log10(np.sqrt(np.mean(b[int(a * SR):int(c * SR)] ** 2)) + 1e-9)
+    duck, tt = np.ones(len(X)), np.arange(len(X)) / SR             # 말하는 동안 바탕 소리와 효과음을 목소리보다 9dB 아래로 내린다
+    for x in e["L"]:
+        q = r(V * 1.25, x["s"], x["e"]) - r(X, x["s"], x["e"])
+        if q < 9:
+            k = 10 ** ((q - 9) / 20)
+            duck = np.minimum(duck, np.interp(tt, [x["s"] - .22, x["s"] - .04, x["e"], x["e"] + .25], [1, k, k, 1]))
+    X = X * duck
     y = np.tanh((V * 1.25 + X)[:N] * 1.1)
     y[-400:] *= np.linspace(1, 0, 400)
     tmp = out[:-4] + "_d.wav"
     sf.write(tmp, y, SR)
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", tmp, "-af", f"loudnorm=I=-14.5:TP=-1.5:LRA=11,atrim=0:{end}", "-ar", "48000", "-ac", "2", out], check=True, timeout=300)
     os.remove(tmp)
-    r = lambda b, a, c: 20 * np.log10(np.sqrt(np.mean(b[int(a * SR):int(c * SR)] ** 2)) + 1e-9)
     gap = min(r(V * 1.25, x["s"], x["e"]) - r(X, x["s"], x["e"]) for x in e["L"])
     if gap < 7:
         raise SystemExit(f"목소리가 바탕 소리에 묻힌다({gap:.1f}dB — 7dB는 커야 한다)")
