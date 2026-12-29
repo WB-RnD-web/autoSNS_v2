@@ -1,0 +1,151 @@
+{
+ "slug": "seoul-sea",
+ "title": "고깃배가 아파트 17층 앞을 지나가요, 여기 서울이에요",
+ "head": "여기 <b>서울</b>|맞아요",
+ "head_until": 1,
+ "about": "남극과 그린란드 얼음이 다 녹으면 바닷물이 65미터쯤 올라온대요. 서울과 대구에 부어 봤어요.",
+ "tags": [
+  "남산",
+  "빙하",
+  "해수면",
+  "대구"
+ ],
+ "sources": [
+  {
+   "title": "SBS 2015-03-21 (남극 얼음의 부피와 두께, 다 녹으면 58m)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1002889317"
+  },
+  {
+   "title": "SBS 2022-07-21 (그린란드 얼음이 다 녹으면 7.5m)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?newsId=N1006831144"
+  },
+  {
+   "title": "SBS 2025-05-21 (두 곳 얼음을 합치면 약 65m)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008108324"
+  },
+  {
+   "title": "SBS 2015-10-01 (남극 얼음이 거의 다 녹는 때는 서기 1만 년)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?newsId=N1003193648"
+  },
+  {
+   "title": "카네기 과학연구소 (화석연료를 다 쓰면 처음 천 년에 약 30m)",
+   "url": "https://carnegiescience.edu/news/burning-remaining-fossil-fuel-could-cause-60-meter-sea-level-rise"
+  },
+  {
+   "title": "SBS 2021-12-20 (우리나라 바닷가는 해마다 3.03mm)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1006575176"
+  },
+  {
+   "title": "한국일보 2000-10-16 (컵 속의 얼음이 녹으면)",
+   "url": "https://www.hankookilbo.com/news/article/200010160017951083"
+  },
+  {
+   "title": "한국일보 2016-04-14 (용두산공원 194계단과 부산타워)",
+   "url": "https://www.hankookilbo.com/news/article/201604141661740287"
+  },
+  {
+   "title": "한국일보 2016-04-11 (안동 용계리 은행나무를 15m 올린 일)",
+   "url": "https://www.hankookilbo.com/news/article/201604111372771296"
+  },
+  {
+   "title": "국민일보 (안동 용계리 주민들이 은행나무를 살려 달라고 한 일)",
+   "url": "https://www.kmib.co.kr/article/view.asp?arcid=1730229634"
+  },
+  {
+   "title": "한국일보 2018-02-24 (독도의 높이)",
+   "url": "https://www.hankookilbo.com/news/article/201802240452325634"
+  },
+  {
+   "title": "땅 높이 자료 Terrain Tiles 설명서",
+   "url": "https://raw.githubusercontent.com/tilezen/joerd/master/docs/data-sources.md"
+  }
+ ],
+ "pair": "melted-ice",
+ "shape": "talk",
+ "scenes": [
+  {
+   "name": "s",
+   "lead": 0.25,
+   "lines": [
+    {
+     "say": "고깃배가 아파트 십칠 층 앞을 지나가요. 여기 서울이에요.",
+     "show": "고깃배가 아파트 <b>17층</b>|앞을 지나가요",
+     "gap": 0.12
+    },
+    {
+     "say": "저기 동그란 섬 보이시죠? 저게 남산이에요.",
+     "show": "저 동그란 섬이|<b>남산</b>이에요",
+     "gap": 0.12
+    },
+    {
+     "say": "남극이랑 그린란드 얼음이 다 녹으면, 이만큼 올라온대요.",
+     "show": "남극 얼음이 다 녹으면|<b>이만큼</b> 올라온대요",
+     "gap": 0.12
+    },
+    {
+     "say": "인천도 잠기고, 김제 들판도 바다가 되고요.",
+     "show": "<b>인천</b>도 잠기고|김제 들판도 바다예요",
+     "gap": 0.12
+    },
+    {
+     "say": "물이 낙동강을 거슬러서, 대구까지 들어와요.",
+     "show": "낙동강을 거슬러서|<b>대구까지</b> 들어와요",
+     "gap": 0.12
+    },
+    {
+     "say": "대구에 해수욕장이 생기는 거예요.",
+     "show": "대구에 <b>해수욕장</b>이|생기는 거예요",
+     "gap": 0.12
+    },
+    {
+     "say": "다 녹는 건 팔천 년 뒤 일이래요.",
+     "show": "다 녹는 건|<b>8천 년 뒤</b> 일이래요",
+     "gap": 0.12
+    },
+    {
+     "say": "그런데 절반은, 처음 천 년 안에 올라온대요.",
+     "show": "그런데 절반은|<b>처음 천 년</b> 안이래요",
+     "gap": 0.12
+    }
+   ]
+  }
+ ],
+ "amb": [
+  [
+   "sea",
+   "L0",
+   "D",
+   0.18
+  ],
+  [
+   "wind",
+   "L0",
+   "L3",
+   0.05
+  ]
+ ],
+ "cues": [
+  [
+   0.3,
+   "horn",
+   0.16,
+   180,
+   1.4
+  ],
+  [
+   "L3",
+   "whoosh",
+   0.3,
+   2.6,
+   120,
+   1600
+  ],
+  [
+   "L5",
+   "bell",
+   0.16,
+   1040,
+   1.2
+  ]
+ ]
+}

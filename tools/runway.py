@@ -88,6 +88,14 @@ def _story_stock(today: dt.date) -> str:
     return f"20:00 칸은 미리 만들어 둔 편 {len(on)}편({on[0][5:].replace('-', '/')}~{on[-1][5:].replace('-', '/')}) · 그 뒤로는 봇이 쓴다" if on else ""
 
 
+def _real_row(ch: str, today: dt.date) -> dict:
+    """18:00 새 화질 쇼츠(2주 시험) — 날짜표가 끝나면 저절로 멈춘다."""
+    with open(os.path.join(ROOT, "story3d", "real", "plan.json"), encoding="utf-8") as f:
+        on = [dt.date.fromisoformat(x["on"]) for x in json.load(f)]
+    return _row(ch, "wb_real", f"18:00 새 화질 쇼츠(2주 시험 {len(on)}편 · wb-real.yml)", "trial", max(on), sum(d >= today for d in on),
+                judge=dt.date(2027, 1, 16), refill="story3d/real/plan.json 에 편(story3d/real/eps) — 판정(pulse_experiments 'real-scene')이 '이어 간다'일 때만")
+
+
 def _row(ch: str, id_: str, name: str, limit: str, last: dt.date | None = None, left: int | None = None,
          refill: str = "", note: str = "", judge: dt.date | None = None, ended: str = "") -> dict:
     return {"ch": ch, "id": id_, "name": name, "limit": limit, "last": last, "left": left, "refill": refill,
@@ -149,6 +157,7 @@ def wangbyul(today: dt.date) -> list[dict]:
     out.append(_row(ch, "wb_story", "12:50 · 20:00 3D 이야기 롱폼(하루 두 편 · wb-story.yml · 달 크레딧만큼 · 꼴 열 가지를 돌려 쓴다)", "open",
                     refill="없음 — 봇이 주제를 찾아 새로 쓴다(tools/story_api.py · 꼴은 story3d/shapes.py) · 준비된 편을 먼저 내려면 story3d/stock.json",
                     note=_story_stock(today)))
+    out.append(_real_row(ch, today))
     wi = _mod("wisdom_card")
     w_stop = stop.get("wisdom")
     w_off = bool(w_stop and w_stop <= today)

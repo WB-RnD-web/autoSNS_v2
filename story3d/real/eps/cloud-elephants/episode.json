@@ -1,0 +1,168 @@
+{
+ "slug": "cloud-elephants",
+ "title": "저 뭉게구름 하나가 코끼리 백 마리 무게래요",
+ "head": "구름 하나 무게가|<b>코끼리 몇 마리?</b>",
+ "head_until": 1,
+ "about": "뭉게구름 한 덩이에 든 물이 오백 톤쯤 돼요. 코끼리로 세어 봤어요.",
+ "tags": [
+  "구름",
+  "코끼리",
+  "날씨"
+ ],
+ "sources": [
+  {
+   "title": "미국 지질조사국 물 과학 교실 (1km짜리 뭉게구름에 든 물 약 50만 kg)",
+   "url": "https://www.usgs.gov/water-science-school/science/how-much-does-a-cloud-weigh"
+  },
+  {
+   "title": "슈프링어 교재 Random Universe (구름 50만 kg, 코끼리 한 마리 5,000kg, 백 마리)",
+   "url": "https://link.springer.com/chapter/10.1007/978-3-030-50649-0_4"
+  },
+  {
+   "title": "SBS 2005-12-07 (폭 10m, 길이 20m 비닐하우스에 눈 50cm면 30톤 정도)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?newsId=N1000036155"
+  },
+  {
+   "title": "한국일보 2011-02-14 (습한 눈은 1㎥에 300kg, 마른 눈은 100kg)",
+   "url": "https://www.hankookilbo.com/news/article/201102140567239977"
+  },
+  {
+   "title": "SBS 2024-11-28 (기상청 연구, 같은 눈이라도 마른 눈 200~300kg, 습한 눈 600kg)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1007891754"
+  },
+  {
+   "title": "한국일보 2016-10-03 (롯데월드타워 75만 톤, 어른 1,000만 명 몸무게)",
+   "url": "https://www.hankookilbo.com/news/article/201610030864910029"
+  },
+  {
+   "title": "문화일보 2018-08-06 (롯데월드타워의 무게 75만 톤)",
+   "url": "https://www.munhwa.com/article/11096549"
+  },
+  {
+   "title": "문화일보 2017-02-01 김범준의 과학 이야기 (손바닥 하나에 어른 한 사람 무게, 손등 쪽에서도 같은 힘)",
+   "url": "https://www.munhwa.com/article/11019813"
+  },
+  {
+   "title": "SBS 2005년 12월 (폭 10m, 길이 20m 비닐하우스에 눈 50cm면 최대 30톤)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?newsId=N1000035660"
+  },
+  {
+   "title": "SBS 2026-12-15 (물기 많은 눈 10cm면 1㎡에 20kg쯤, 이 셈으로는 20톤)",
+   "url": "https://news.sbs.co.kr/english/endPagePrintPopup.do?news_id=N1008894576"
+  },
+  {
+   "title": "미국 국립기상청 옛 쪽 보관본 (1㎦ 공기 약 10억 kg)",
+   "url": "https://webarchive.library.unt.edu/eot2008/20090115222551/http:/www.wrh.noaa.gov/fgz/science/cloud.php?wfo=fgz"
+  },
+  {
+   "title": "표준대기 표 (높이 1~2km 공기 1㎥에 1.0~1.1kg)",
+   "url": "https://www.engineeringtoolbox.com/standard-atmosphere-d_604.html"
+  },
+  {
+   "title": "한국일보 2016-08-14 (뭉게구름은 맑은 날 햇볕에 생긴 상승기류를 타고 생긴다)",
+   "url": "https://www.hankookilbo.com/news/article/201608142016383476"
+  }
+ ],
+ "pair": "heavy-cloud",
+ "shape": "talk",
+ "scenes": [
+  {
+   "name": "s",
+   "lead": 0.25,
+   "lines": [
+    {
+     "say": "저기 뭉게구름 하나 떠 있죠.",
+     "show": "저기 <b>뭉게구름</b> 하나|떠 있죠",
+     "gap": 0.12
+    },
+    {
+     "say": "저 구름이 코끼리 몇 마리 무게일까요?",
+     "show": "저 구름이 <b>코끼리|몇 마리</b> 무게일까요?",
+     "gap": 0.12
+    },
+    {
+     "say": "열 마리, 서른 마리.",
+     "show": "열 마리, 서른 마리",
+     "gap": 0.3
+    },
+    {
+     "say": "백 마리예요.",
+     "show": "<b>백 마리</b>예요",
+     "gap": 0.5
+    },
+    {
+     "say": "구름 한 덩이에 든 물이, 오백 톤쯤 되거든요.",
+     "show": "구름 한 덩이에|<b>물이 500톤</b>쯤 돼요",
+     "gap": 0.12
+    },
+    {
+     "say": "코끼리 백 마리가 우리 머리 위에 떠 있는 거예요.",
+     "show": "코끼리 백 마리가|<b>머리 위에</b> 떠 있어요",
+     "gap": 0.12
+    },
+    {
+     "say": "그런데 왜 안 떨어질까요?",
+     "show": "그런데 왜|<b>안 떨어질까요?</b>",
+     "gap": 0.3
+    },
+    {
+     "say": "밑에서 받쳐 주는 게 있어요. 우리가 지금 마시는 이 공기요.",
+     "show": "밑에서 받쳐 줘요|우리 마시는 <b>공기</b>가요",
+     "gap": 0.12
+    }
+   ]
+  }
+ ],
+ "amb": [
+  [
+   "wind",
+   "L0",
+   "D",
+   0.09
+  ],
+  [
+   "birds",
+   "L0",
+   "L3",
+   0.05
+  ]
+ ],
+ "cues": [
+  [
+   "L2",
+   "thud",
+   0.4,
+   60,
+   0.5
+  ],
+  [
+   "L2+.7",
+   "thud",
+   0.45,
+   55,
+   0.6
+  ],
+  [
+   "L3",
+   "thud",
+   0.6,
+   45,
+   1
+  ],
+  [
+   "L3+.15",
+   "thud",
+   0.5,
+   50,
+   0.9
+  ],
+  [
+   "L5",
+   "rise",
+   0.16,
+   1.6,
+   120,
+   700
+  ]
+ ]
+}

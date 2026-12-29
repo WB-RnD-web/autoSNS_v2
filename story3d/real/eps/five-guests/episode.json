@@ -1,0 +1,182 @@
+{
+ "slug": "five-guests",
+ "title": "KTX 손님이 국밥 먹을 때, 걸어서 떠난 분은 어디쯤일까요?",
+ "head": "부산까지 다섯 분|<b>같이</b> 출발했어요",
+ "head_until": 1,
+ "about": "아침 여섯 시 서울에서 KTX, 새마을호, 완행열차, 증기기관차, 나그네가 한날한시에 출발해요.",
+ "tags": [
+  "KTX",
+  "완행열차",
+  "새마을호",
+  "경부선"
+ ],
+ "sources": [
+  {
+   "title": "SBS 2024.4.22 서울-부산 2시간 17분, KTX-청룡",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1007620689"
+  },
+  {
+   "title": "문화일보 2024.5 KTX-청룡 운행 시작",
+   "url": "https://www.munhwa.com/article/11427297"
+  },
+  {
+   "title": "한국일보 2004.1.1 경부고속철도 4월 개통(새마을호 4시간 10분)",
+   "url": "https://www.hankookilbo.com/news/article/200401010069969605"
+  },
+  {
+   "title": "SBS 2018.4.28 구형 새마을호 역사 속으로",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1004734894"
+  },
+  {
+   "title": "SBS 2004.3.31 고속철 시대(1905년 17시간 넘게)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?newsId=N0311587652"
+  },
+  {
+   "title": "우리역사넷 경부선(개통 때 30시간, 달린 시간 17시간 4분)",
+   "url": "https://contents.history.go.kr/mobile/km/view.do?levelId=km_022_0040_0020_0010"
+  },
+  {
+   "title": "한국철도일보 한국철도 130년(개통 초기 편도 30시간)",
+   "url": "https://www.korearailroad.kr/news/articleView.html?idxno=105"
+  },
+  {
+   "title": "문화일보 KTX와 비둘기호(1982년 완행열차)",
+   "url": "https://www.munhwa.com/article/10488085"
+  },
+  {
+   "title": "문화일보 대전역 플랫폼과 가락국수",
+   "url": "https://www.munhwa.com/article/10856729"
+  },
+  {
+   "title": "한국일보 1997.8.18 비둘기호의 추억",
+   "url": "https://www.hankookilbo.com/news/article/199708180025687393"
+  },
+  {
+   "title": "한국일보 2012.3.20 새마을호",
+   "url": "https://www.hankookilbo.com/news/article/201203201237611702"
+  },
+  {
+   "title": "한국일보 2010.12.27 기차는 더 이상 떠나지 않네",
+   "url": "https://www.hankookilbo.com/news/article/201012271236295575"
+  },
+  {
+   "title": "한국일보 2006.10.12 문경새재(열나흘 길, 고갯마루 빗방울)",
+   "url": "https://www.hankookilbo.com/news/article/200610122332515923"
+  },
+  {
+   "title": "한국일보 2008.9.3 문경새재(스무 명이 모여 넘던 고개)",
+   "url": "https://www.hankookilbo.com/news/article/200809030044276224"
+  },
+  {
+   "title": "한국일보 2024.1.20 주막의 역사",
+   "url": "https://www.hankookilbo.com/News/Read/A2024011615320005849"
+  }
+ ],
+ "pair": "seoul-busan-race",
+ "shape": "talk",
+ "scenes": [
+  {
+   "name": "s",
+   "lead": 0.25,
+   "lines": [
+    {
+     "say": "아침 여섯 시에, 다섯 손님이 서울에서 부산으로 떠났어요.",
+     "show": "<b>아침 6시</b> 다섯 손님이|부산으로 떠났어요",
+     "gap": 0.12
+    },
+    {
+     "say": "여덟 시 십칠 분. 케이티엑스 손님은 벌써 국밥 드시고요.",
+     "show": "<b>KTX 손님</b>은 8시쯤|벌써 국밥 드시고요",
+     "gap": 0.12
+    },
+    {
+     "say": "새마을호는 추풍령, 완행열차는 평택이에요.",
+     "show": "새마을호는 추풍령|<b>완행열차</b>는 평택이에요",
+     "gap": 0.12
+    },
+    {
+     "say": "걸어서 오시는 분은요? 아직 한강이에요.",
+     "show": "걸어서 오시는 분은요?|<b>아직 한강</b>이에요",
+     "gap": 0.12
+    },
+    {
+     "say": "완행열차 손님은, 열두 시간 만에 오셨고요.",
+     "show": "<b>완행열차</b> 손님은|열두 시간 만에 오셨고요",
+     "gap": 0.12
+    },
+    {
+     "say": "백이십 년 전 증기기관차는, 이튿날 점심때요.",
+     "show": "120년 전 <b>증기기관차</b>는|이튿날 점심때고요",
+     "gap": 0.12
+    },
+    {
+     "say": "걸어오신 분은 열나흘 뒤에 오셨어요.",
+     "show": "걸어오신 분은|<b>열나흘 뒤</b>에 오셨어요",
+     "gap": 0.12
+    },
+    {
+     "say": "그런데 오면서 본 얘기는, 이분이 제일 많더래요.",
+     "show": "그런데 본 얘기는|<b>이분이 제일</b> 많더래요",
+     "gap": 0.12
+    }
+   ]
+  }
+ ],
+ "amb": [
+  [
+   "train",
+   "L0",
+   "L4",
+   0.09
+  ],
+  [
+   "birds",
+   "L0",
+   "L2",
+   0.04
+  ],
+  [
+   "wind",
+   "L4",
+   "D",
+   0.07
+  ]
+ ],
+ "cues": [
+  [
+   0.3,
+   "horn",
+   0.14,
+   220,
+   1.2
+  ],
+  [
+   "L1",
+   "bell",
+   0.2,
+   1300,
+   1
+  ],
+  [
+   "L4",
+   "bell",
+   0.2,
+   1300,
+   1
+  ],
+  [
+   "L5",
+   "bell",
+   0.2,
+   1300,
+   1
+  ],
+  [
+   "L6+.5",
+   "bell",
+   0.22,
+   1300,
+   1.4
+  ]
+ ]
+}

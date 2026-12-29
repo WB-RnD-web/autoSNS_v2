@@ -1,22 +1,46 @@
-# 새 화질 시험 (진짜 지형 + 위성 사진 + 블렌더)
+# 새 화질 쇼츠 (진짜 땅 + 위성 사진 + 블렌더)
 
-2026-12-29에 '평화의 댐' 쇼츠 27초를 만든 도구다. **아직 시험이다. 어떤 워크플로도 이걸 부르지 않는다.** 배경은 `docs/handoff/knowledge/07_리서치_요약.md` 24절.
-사용자가 이 화면으로 가자고 하면 여기서 시작한다.
+매일 저녁 6시 한 편, 2026-12-31 ~ 2027-01-13 두 주 시험. 만들고 올리는 건 `.github/workflows/wb-real.yml`이 한다.
+왜 이걸 하나: 12/29 사용자가 "딱 이 정도 수준"이라며 보내 준 쇼츠가 진짜 지형 3D였다. 평화의 댐 한 편을 만들어 보여 드렸고 "이 화질로 2주 해보자"로 정해졌다.
+돈은 안 든다. 자료는 전부 키 없이 받는 공개 자료고, 찍는 건 GitHub 실행기 열두 대가 나눠 한다. API도 집 장비도 안 쓴다.
 
-빈 폴더 하나를 만들고 그 안에서 차례로 돌린다. 받는 자료와 그림이 그 폴더에 쌓인다(`mkdir geo` 먼저).
+## 파일
+| 파일 | 하는 일 |
+|---|---|
+| `plan.json` | 날짜표. 그날을 놓친 편은 표가 빈 뒷날로 간다. `only`면 그날이 지나면 안 낸다 |
+| `eps/<편>/episode.json` | 제목, 대사, 소리, 찾아본 곳 |
+| `eps/<편>/scene.py` | 장면. `PLACES`(받을 땅) · `cuts`(언제 어느 장면) · `labels`(이름표) · `shot_<이름>` |
+| `ready/<편>.mp4` + `.json` | 다 만들어 둔 영상. 찍지 않고 그대로 올린다(1/10 평화의 댐) |
+| `place.py` | 땅 높이, 위성 사진, 땅 쓰임새, 건물, 길을 받는다 |
+| `kit.py` | 무대. 땅·나무·물·구름·건물·길·카메라·이름표 자리 |
+| `props.py` | 소품. 집·사람·배·기차·차·불빛·바람·눈·연기 |
+| `render.py` | 찍기. `--part 3/12`처럼 나눠 찍는다 |
+| `short.py` | 대사 검사, 목소리와 시간표, 자막, 소리, mp4 |
+| `daily.py` · `push_state.sh` | 이번에 만들 편 고르기, 예약으로 올리기, `data/real`에 기록 |
 
-| 순서 | 파일 | 하는 일 |
-|---|---|---|
-| 1 | `dem.py` → `tex.py` → `jan.py` | 댐 둘레 땅 높이, 봄 위성 사진, 겨울 위성 사진. `sat.py`는 구름 없는 날을 눈으로 고를 때 |
-| 2 | `seoul_get.py`, `ov.py building` | 여의도 땅 높이와 사진, 건물 모양과 높이 |
-| 3 | `voice.py` | 대사 목소리와 시간표(`w_dam/timing.json`). `STORY_VOICE_DIR`, `STORY_NODE_MODULES`가 있어야 한다 |
-| 4 | `seoul_mv.py 480 852 12 A:all:mv/A B:all:mv/B` | 물에 잠긴 여의도 두 장면 |
-| 5 | `dam_mv.py 480 852 12 C:all:mv/C D:all:mv/D`, 그다음 `dam_mv.py 480 852 12 F:all:mv/F` | 댐 앞에서 뒤로, 물 채우기, 겨울 얼음 물살. F는 겨울이라 따로 돌린다 |
-| 6 | `node sp.cjs`, `mix.py`, `comp.py 나갈파일.mp4` | 자막과 이름표 그림, 소리, 이어 붙이기 |
+## 한 편 만들어 보기
+블렌더(bpy)는 파이썬 3.13만 된다. 목소리는 `story3d/requirements.txt`가 있는 파이썬으로 돌린다.
 
-- 쓴 것: `bpy==5.3.1`, `rasterio`, `pyarrow`, `shapely`, `scipy`, `numpy`, `pillow`, `soundfile`, ffmpeg, playwright. 전부 무료다.
-- 4코어에서 한 장에 17~24초. 다 하면 한 시간 남짓이고 메모리는 9GB까지 쓴다.
-- 장면은 초당 5~12장만 그리고 사이는 ffmpeg가 채운다. 얼음처럼 잘게 움직이는 장면은 8장이면 뭉개진다. 12장은 되어야 한다.
-- 파일 경로를 이 폴더용으로 바꾼 뒤에는 처음부터 끝까지 다시 돌려 보지 않았다.
-- 올릴 때는 설명란에 출처를 적는다: OpenStreetMap과 Overture, "Contains modified Copernicus Sentinel data", 지형 자료(Mapzen, SRTM).
-- 겨울 얼음 물살의 크기는 연출이다. 실제 높이를 확인한 자료는 없다.
+```bash
+python story3d/real/short.py check  story3d/real/eps/sun-first
+python story3d/real/short.py prep   story3d/real/eps/sun-first --work W
+python3.13 story3d/real/render.py   story3d/real/eps/sun-first --work W --size 270x480 --spp 8 --at 1,8,15,22 --out look
+python story3d/real/short.py sheet  story3d/real/eps/sun-first --work W --frames look --out W/look.jpg
+```
+
+- PR에서 진짜 실행기로 끝까지 찍어 보려면 마지막 커밋 글에 `찍어보기: sun-first` 줄을 넣는다. 올리지 않고 아티팩트로만 남는다.
+- 손으로 한 편: Actions → '왕별이 새 화질 쇼츠' → Run workflow → slug에 편 이름. `no_upload`가 기본으로 켜져 있어서 끄기 전에는 안 올라간다.
+- 끄기: 레포 변수 `REAL_SHORTS=0`.
+
+## 장면을 짤 때 배운 것
+- 첫 장면에서 무슨 얘기인지 보여야 한다. 말하는 물건이 화면 가운데서 크게 보이게 카메라를 가까이 둔다. 멀리서 넓게 찍으면 빈 땅만 보인다.
+- 자막은 화면 아래 3분의 1에 앉는다. 사람 발치나 집이 그 밑에 숨지 않게 카메라를 낮추거나 위를 본다.
+- 재질의 잔무늬(bump)는 미터로 크기를 맞춘다. 깊으면 멀리서 모래알처럼 지글거린다.
+- 김과 연기는 `soft`, 불빛 번짐은 `halo`, 구름은 `puff`를 쓴다. 공을 겹치면 팝콘처럼 보인다.
+- 밤 도시 창문 불빛은 생각보다 훨씬 약하게 둔다.
+- 멀리 내려다볼 때 안개(`haze`)는 230 넘게. 60이면 들판이 허옇게 뜬다.
+- 대사를 고치면 이름표 시간이 밀린다. `sheet`를 다시 돌려 '이름표 자리 괜찮다'가 나오는지 본다.
+- 평화의 댐을 만든 첫 도구는 `git show e96fc8d:story3d/real/dam_mv.py`에 있다. 그 영상 끝의 얼음 물살 크기는 자료를 못 찾아 짐작으로 그렸다.
+
+## 출처 표기
+설명란에 `daily.CREDIT`이 저절로 붙는다: AWS Terrain Tiles(Mapzen, SRTM, GMRT) · ESA WorldCover(Copernicus Sentinel, CC BY 4.0) · OpenStreetMap과 Overture Maps · Natural Earth.

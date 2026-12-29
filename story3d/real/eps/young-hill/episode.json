@@ -1,0 +1,189 @@
+{
+ "slug": "young-hill",
+ "title": "서울에 어르신보다 어린 산이 하나 있어요",
+ "head": "어르신보다|<b>나이 어린 산</b>",
+ "head_until": 1,
+ "about": "납작하던 꽃섬 난지도가 쓰레기 산이 되고, 하늘공원이 되기까지 한자리에서 봐요.",
+ "tags": [
+  "난지도",
+  "하늘공원",
+  "꽃섬",
+  "서울"
+ ],
+ "sources": [
+  {
+   "title": "한국일보 2009-10-25 (산의 높이, 흙 두께, 가스 관과 우물, 꺼진 자리에 생긴 습지)",
+   "url": "https://www.hankookilbo.com/news/article/200910252375759535"
+  },
+  {
+   "title": "한국일보 2020-11-14 (1978년 3월 시작, 하루 트럭 3,000대, 꽃섬)",
+   "url": "https://www.hankookilbo.com/News/Read/A2020111115190005789"
+  },
+  {
+   "title": "한국일보 2022-03-19 (난지도에서 일한 사람들, 연탄재)",
+   "url": "https://www.hankookilbo.com/News/Read/A2022031413540000192"
+  },
+  {
+   "title": "한국일보 1992-11-28 (난지도 주민 수)",
+   "url": "https://www.hankookilbo.com/news/article/199211280029375377"
+  },
+  {
+   "title": "한국일보 1993-02-15 (빈 병과 고철, 합동결혼식)",
+   "url": "https://www.hankookilbo.com/news/article/199302150098856099"
+  },
+  {
+   "title": "한국일보 1991-07-08 (쓰레기 한 겹, 흙 한 겹)",
+   "url": "https://www.hankookilbo.com/news/article/199107080091545221"
+  },
+  {
+   "title": "한국일보 2005-05-31 (처음 계획은 45m)",
+   "url": "https://www.hankookilbo.com/news/article/200505310023203807"
+  },
+  {
+   "title": "SBS (1965년 난지도 사진, 나룻배와 포플러 길)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N0311185194"
+  },
+  {
+   "title": "SBS 2007-08-29 (땅콩밭, 80m 파 본 이야기)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1000304100"
+  },
+  {
+   "title": "SBS (하늘공원 억새 축제)",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1007842657"
+  },
+  {
+   "title": "내 손안에 서울 (겨울에도 남겨 두는 억새)",
+   "url": "https://mediahub.seoul.go.kr/archives/2016809"
+  },
+  {
+   "title": "뉴스핌 2026-01-14 (겨울에도 남겨 두는 억새)",
+   "url": "https://www.newspim.com/news/view/20260114001093"
+  },
+  {
+   "title": "서울의 공원 월드컵공원 안내 (가스로 데우는 건물)",
+   "url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6"
+  },
+  {
+   "title": "비건뉴스 2026 (매립가스로 만든 열이 가는 곳)",
+   "url": "https://www.vegannews.co.kr/news/article.html?no=412672"
+  }
+ ],
+ "pair": "nanjido-hill",
+ "shape": "talk",
+ "scenes": [
+  {
+   "name": "s",
+   "lead": 0.25,
+   "lines": [
+    {
+     "say": "서울에, 어르신보다 나이가 어린 산이 있어요.",
+     "show": "서울에 어르신보다|<b>어린 산</b>이 있어요",
+     "gap": 0.12
+    },
+    {
+     "say": "오십 년 전에는 납작한 섬이었어요. 땅콩 심던 꽃섬이요.",
+     "show": "50년 전에는 납작한|<b>꽃섬</b>이었어요",
+     "gap": 0.12
+    },
+    {
+     "say": "서울 쓰레기가 하루에 트럭 삼천 대씩 들어왔고요.",
+     "show": "서울 쓰레기가 하루에|<b>트럭 3천 대</b>씩 왔어요",
+     "gap": 0.12
+    },
+    {
+     "say": "열다섯 해 만에, 아파트 서른 층 높이가 됐어요.",
+     "show": "<b>15년</b> 만에 아파트|30층 높이가 됐어요",
+     "gap": 0.12
+    },
+    {
+     "say": "지금은 이래요. 난지도 하늘공원이요.",
+     "show": "지금은 이래요|난지도 <b>하늘공원</b>이요",
+     "gap": 0.12
+    },
+    {
+     "say": "그런데 이 산이, 나이가 드니까 키가 줄더래요.",
+     "show": "그런데 나이가 드니까|<b>키가 줄더래요</b>",
+     "gap": 0.12
+    },
+    {
+     "say": "많이 준 데는 사오 미터나요.",
+     "show": "많이 준 데는|<b>4, 5미터</b>나요",
+     "gap": 0.12
+    },
+    {
+     "say": "저 속에 뭐가 들었는지 아시죠? 그 시절 연탄재가 다 저기 있어요.",
+     "show": "저 속에 그 시절|<b>연탄재</b>가 다 있어요",
+     "gap": 0.12
+    }
+   ]
+  }
+ ],
+ "amb": [
+  [
+   "birds",
+   "L0",
+   "L2",
+   0.06
+  ],
+  [
+   "river",
+   "L0",
+   "L2",
+   0.1
+  ],
+  [
+   "engine",
+   "L2",
+   "L4",
+   0.13
+  ],
+  [
+   "birds",
+   "L4",
+   "D",
+   0.06
+  ],
+  [
+   "wind",
+   "L4",
+   "D",
+   0.07
+  ]
+ ],
+ "cues": [
+  [
+   "L2",
+   "thud",
+   0.35,
+   70,
+   0.6
+  ],
+  [
+   "L2+1.2",
+   "thud",
+   0.35,
+   65,
+   0.6
+  ],
+  [
+   "L3+.3",
+   "rise",
+   0.2,
+   2.2,
+   90,
+   500
+  ],
+  [
+   "L4",
+   "bell",
+   0.16,
+   880,
+   1.5
+  ],
+  [
+   "L5+1.8",
+   "sad",
+   0.2
+  ]
+ ]
+}
