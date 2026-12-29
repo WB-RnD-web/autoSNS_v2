@@ -9,7 +9,7 @@ def cuts(T):
 
 
 def labels(T):
-    return [("난지도", "산", T.L(1) + .3, T.L(2) - .2), ("예전 키", "줄", T.L(5) + .9, T.X(6) + .2)]
+    return [("난지도", "산", T.L(1) + .3, T.L(2) - .2), ("30층", "아파트", T.L(3) + 1.9, T.L(4) - .25), ("예전 키", "줄", T.L(5) + .9, T.X(6) + .2)]
 
 
 def _hills(w, n, f):
@@ -75,11 +75,9 @@ def _land(w, n, f, H=None, old=0., season="summer"):
     return k, H0, c
 
 
-def _cam(w, dur, k0=0., k1=1.):
-    a, b = ((-980, -1010, 330), (60, 60, 60)), ((-640, -900, 235), (40, 60, 62))
-    from kit import mix
-    f = lambda q: (mix(a[0], b[0], q), mix(a[1], b[1], q))
-    w.camera(0, dur, f(k0), f(k1), lens=26)
+def _cam(w, dur, a, b):
+    """강 위에서 섬 쪽으로 다가간다(멀리 서 있으면 반이 강물이라 심심하다)."""
+    w.camera(0, dur, a, b, lens=26)
 
 
 def shot_now(T, t0, dur):
@@ -88,7 +86,7 @@ def shot_now(T, t0, dur):
     _finish(w, n, f, c)
     w.trees(n, (-1700, 1900, -1300, 1900), step=9, size=5)
     w.buildings(n, "nanji_b")
-    _cam(w, dur, 0, .45)
+    _cam(w, dur, ((-700, -880, 280), (60, 60, 60)), ((-400, -540, 135), (70, 80, 62)))
     return w
 
 
@@ -126,8 +124,8 @@ def shot_island(T, t0, dur):
     w.pin("산", (x, y, 30))
     import props as Q
     b = Q.boat(w, scale=1.6)                                      # 강을 건너는 나룻배
-    w.every(lambda t: w.move(b, (-560 + 7 * t, -560 + 5 * t, 3.4), (-550 + 7 * t, -553 + 5 * t, 3.4)))
-    _cam(w, dur, 0., .5)
+    w.every(lambda t: w.move(b, (-470 + 7 * t, -455 + 2 * t, 3.4), (-460 + 7 * t, -452 + 2 * t, 3.4)))
+    _cam(w, dur, ((-640, -700, 170), (40, 60, 0)), ((-300, -350, 105), (90, 190, 0)))
     return w
 
 
@@ -135,17 +133,18 @@ def shot_heap(T, t0, dur):
     """트럭이 줄지어 들어오고 산이 솟는다."""
     import numpy as np
     import props as Q
-    from kit import along, bpy, noise, ramp
+    from kit import along, bpy, nd, noise, ramp
     w, n, f = _base()
     k, H0, c = _land(w, n, f, old=1.)
     m = c.shape[0] // k.shape[0]
     kk = np.repeat(np.repeat(np.clip(k * 1.4, 0, 1), m, 0), m, 1)[..., None]
     s = np.abs(noise(c.shape[:2], 1.2, 8))
-    junk = np.array([.27, .22, .165]) * (1 + .30 * noise(c.shape[:2], 5, 6))[..., None]
+    junk = np.array([.27, .22, .165]) * (1 + .16 * np.clip(noise(c.shape[:2], 5, 6), -1.5, 1.5))[..., None]
     r = np.random.default_rng(4)
     col = np.array([(.62, .60, .56), (.16, .25, .40), (.50, .18, .12), (.45, .42, .34), (.70, .66, .55)])[r.integers(0, 5, c.shape[:2])]
     junk = np.where((s > 1.55)[..., None], col, junk)
     H1 = H0 + (n.H - H0) * 1.06 + k * noise(n.H.shape, 3, 5) * 1.6
+    H1 = np.maximum(H1, nd.gaussian_filter(nd.maximum_filter(H1, 9), 5) - 9)      # 군데군데 꺼진 구멍 메우기
     o = _finish(w, n, f, c * (1 - kk) + junk * kk, H1)
     w.morph(o, n, H0)
     L3 = T.L(3) - t0
@@ -166,9 +165,39 @@ def shot_heap(T, t0, dur):
         w.sc.collection.objects.link(e)
         cars.append(e)
     one.hide_render = True
+    # 쓰레기 더미 — 봉지 · 상자 · 널빤지. 산이 솟으면 같이 올라간다
+    p = r.uniform(-1, 1, (26000, 2)) * np.array([620, 480]) + np.array([x0, y0])
+    ix, iy = np.abs(n.X[None] - p[:, :1]).argmin(1), np.abs(n.Y[None] - p[:, 1:]).argmin(1)
+    p = p[k[iy, ix] > .55]
+    za, zb = H0z(p[:, 0], p[:, 1]), n.z(p[:, 0], p[:, 1])
+    box = np.array([(a, b, c_) for a in (-.5, .5) for b in (-.5, .5) for c_ in (-.5, .5)])
+    bf = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    J = []
+    for q, (rgb, dim) in enumerate((((.70, .68, .62), (1, .8, .7)), ((.10, .22, .42), (1.1, .7, .6)), ((.48, .15, .10), (.9, .9, .5)), ((.10, .10, .11), (1, .9, .8)), ((.42, .30, .17), (2.2, .5, .25)), ((.62, .55, .20), (.8, .7, .6)))):
+        i = np.arange(len(p)) % 6 == q
+        sh = []
+        for a in range(3):
+            u, v = r.uniform(-.6, .6), r.uniform(0, 3.1)
+            Rz, Rx = np.array([(np.cos(v), -np.sin(v), 0), (np.sin(v), np.cos(v), 0), (0, 0, 1)]), np.array([(1, 0, 0), (0, np.cos(u), -np.sin(u)), (0, np.sin(u), np.cos(u))])
+            sh.append((box * np.array(dim) @ Rx.T @ Rz.T, bf))
+        w.rng = np.random.default_rng(50 + q)                     # 어느 점이 어느 모양인지 다시 셀 수 있게
+        w.scatter(f"junk{q}", np.column_stack([p, za])[i], sh, 2.6, w.paint(f"junk{q}", rgb, .8), True)
+        which = np.random.default_rng(50 + q).integers(0, 3, int(i.sum()))
+        J += [(bpy.data.objects[f"junk{q}_p{a}"], p[i][which == a], za[i][which == a], zb[i][which == a]) for a in range(3)]
+
+    ax, ay = -40, -330                                            # 키를 대 볼 아파트 서른 층
+    apt, *_ = Q.apartment(w, (ax, ay, float(H0z(ax, ay)) - .5), 30, 4, rot=-.72)
+    w.pin("아파트", (ax, ay, float(H0z(ax, ay)) + 88))
+    L3b = L3 + .5
 
     def go(t):
         w.set_morph(o, grow(t))
+        u = ramp(t, L3b, L3b + 1.6)
+        apt.location.z = (float(H0z(ax, ay)) - .5 - 86 * (1 - u)) * w.M
+        for e in apt.children_recursive:
+            e.hide_render = bool(u <= 0)
+        for e, pp, a, b in J:
+            w.set_dots(e, np.column_stack([pp, a + (b - a) * grow(t) + .5]))
         for i, e in enumerate(cars):
             q = (i / len(cars) + t * .030) % 1
             a, b = along(np.column_stack([R, R[:, 0] * 0]), q), along(np.column_stack([R, R[:, 0] * 0]), min(1, q + .01))
@@ -177,7 +206,7 @@ def shot_heap(T, t0, dur):
             e.scale = (3.4,) * 3                                  # 멀리서도 보이게 크게
     w.every(go)
     dust = [w.puff((x0 - 330 + 60 * i, y0 + 180 - 30 * i, 60), (150, 120, 60), f"dust{i}", .06, i + 3, blobs=8) for i in range(0)]
-    _cam(w, dur, .1, .8)
+    _cam(w, dur, ((-470, -580, 190), (50, 40, 8)), ((-290, -510, 30), (110, -40, 58)))
     return w
 
 
