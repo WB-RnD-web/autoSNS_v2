@@ -146,30 +146,30 @@ def shot_off(T, t0, dur):
 
 
 def shot_plane(T, t0, dur):
-    """구름 위에서 머리를 돌리는 비행기."""
+    """불 꺼진 서울 위까지 왔다가 머리를 돌리는 비행기."""
     import math
-    import numpy as np
-    from kit import World, noise, ramp
+    from kit import World, ramp
     import props as Q
-    w = World(37.57, 126.9835, "night", haze=70, clouds=0, sun=(40, 26), seed=5)
-    n = 420                                                     # 달빛 받은 구름 바다
-    x, y = np.meshgrid(np.linspace(-1500, 1500, n), np.linspace(-400, 4200, n))
-    z = noise((n, n), 44, 5) * 38 + noise((n, n), 17, 3) * 24 + noise((n, n), 7, 4) * 9 + noise((n, n), 3, 6) * 2.4
-    i = np.arange(n * n).reshape(n, n)
-    w.mesh("cloudsea", np.stack([x, y, z - 330], -1).reshape(-1, 3) * w.M, np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4), w.paint("cl", (.62, .68, .80), 1.))
-    w.lamp(300, 24, 2.0, (.66, .78, 1.))
-    w.lamp(195, 34, 1.7, (.78, .86, 1.))
-    w.ball((1500, 5200, 1700), 120, w.light("moon", (.95, .95, .86), 3.))
+    w = World(37.5700, 126.9835, "night", haze=60, clouds=.35, sun=(200, 38), seed=5)
+    n, f = w.town("jongno", "jongno_f", sea=None)
+    w.streets(n, "jongno_r", wide={"motorway": 20, "trunk": 22, "primary": 20, "secondary": 13, "tertiary": 8})
+    w.buildings(n, "jongno_b", old=True, lit=.30)
+    for k in w.vals:
+        if k.endswith(".lit"):
+            w.vals[k].default_value *= .05
+    w.lamp(210, 44, 1.0, (.52, .64, 1.))
+    x, y = w.xy(37.5702, 126.9835)
+    y -= 420
     g = Q.plane(w)
 
     def go(t):
         k = ramp(t, .5, dur + .8)
-        a = math.radians(-8 - 80 * k)                            # 오른쪽(일본 쪽)으로 크게 돈다
+        a = math.radians(-8 - 96 * k)                            # 오른쪽(일본 쪽)으로 크게 돈다
         R = 62
-        g.location = w.v((-22 + R * (1 - math.cos(-a)), 62 + R * math.sin(-a) * .8, 2 + 7 * k))
+        g.location = w.v((x - 24 + R * (1 - math.cos(-a)), y + 62 + R * math.sin(-a) * .8, 420 + 6 * k))
         g.rotation_euler = (.02, .16 + .42 * math.sin(math.pi * min(1, .1 + k * .8)), a)
     w.every(go)
-    w.camera(0, dur, ((-26, -38, 24), (-6, 78, 0)), ((-6, -30, 26), (10, 92, 4)), lens=25)
+    w.camera(0, dur, ((x - 24, y - 44, 446), (x - 4, y + 96, 408)), ((x - 6, y - 34, 448), (x + 10, y + 104, 410)), lens=25)
     return w
 
 
