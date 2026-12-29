@@ -492,12 +492,17 @@ def globe_at(lat, lon, r=6371000., up=0.):
     return (q * math.cos(a) * math.cos(b), q * math.cos(a) * math.sin(b), q * math.sin(a))
 
 
-def sun_ball(w, az, el, dist=60000., size=1.0, color=(1, .62, .22), power=9.):
+def sun_ball(w, az, el, dist=60000., size=1.0, color=(1, .62, .22), power=9., glint=6.):
     """바다 위로 올라오는 해. size 1 이면 진짜 해의 네 배쯤(화면에서 해처럼 보이는 크기)."""
     a, e = math.radians(az), math.radians(el)
     r = dist * math.tan(math.radians(1.05)) * size
     o = w.ball((0, 0, 0), r, w.light("sunball", color, power))
-    o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+    for i, (k, al, ed, pw) in enumerate(((3.2, .75, 7., .9), (11., .45, 10., .55))):      # 둘레로 번지는 노을빛
+        h = w.ball((0, 0, 0), r * k, w.halo(f"sunhalo{i}", (color[0], color[1] * 1.15, color[2] * 1.4), pw, al, ed), parent=o)
+        h.visible_shadow = h.visible_diffuse = h.visible_glossy = False
+    g = w.ball((0, 0, 0), r, w.light("sunglint", (color[0], color[1] * .82, color[2] * .7), glint), parent=o)
+    g.visible_camera = g.visible_shadow = g.visible_diffuse = False      # 물에 비치는 해(전등이 비치면 멀리서 흰 기둥으로 뭉친다)
+    o.visible_shadow = o.visible_diffuse = o.visible_glossy = w.sun.visible_glossy = False
     o["d"] = dist
 
     def at(az, el):

@@ -23,13 +23,14 @@ def shot_beach(T, t0, dur):
     w.water(.4, "sea", wave=1.3)
     x, y = w.xy(36.0777, 129.5686)
     Q.lighthouse(w, (x, y, n.z(x, y)), 26)
-    s, at = Q.sun_ball(w, AZ, -1, 40000, 1.7, (1, .50, .14), 7)
+    s, at = Q.sun_ball(w, AZ, -1, 40000, 2.3, (1, .50, .13), 6.5)
 
     def go(t):
         el = -1.6 + 4.4 * ramp(t, -.6, dur + .6)
         at(AZ, el)
         w.aim_sun(AZ, max(1.5, el + 1.5))
         w.sun.data.energy = .4 + 3. * ramp(t, .3, dur)
+    w.sun.data.color = (1, .46, .16)
     w.every(go)
     w.camera(0, dur, ((x - 330, y + 230, 52), (x + 900, y - 420, 40)), ((x - 235, y + 165, 44), (x + 900, y - 420, 66)), lens=30)
     return w
