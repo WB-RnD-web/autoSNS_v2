@@ -24,6 +24,7 @@
 ```bash
 python story3d/real/short.py check  story3d/real/eps/sun-first
 python story3d/real/short.py prep   story3d/real/eps/sun-first --work W
+python story3d/real/short.py sound  story3d/real/eps/sun-first --work W
 python3.13 story3d/real/render.py   story3d/real/eps/sun-first --work W --size 270x480 --spp 8 --at 1,8,15,22 --out look
 python story3d/real/short.py sheet  story3d/real/eps/sun-first --work W --frames look --out W/look.jpg
 ```
@@ -31,6 +32,8 @@ python story3d/real/short.py sheet  story3d/real/eps/sun-first --work W --frames
 - PR에서 진짜 실행기로 끝까지 찍어 보려면 마지막 커밋 글에 `찍어보기: sun-first` 줄을 넣는다. 올리지 않고 아티팩트로만 남는다.
 - 손으로 한 편: Actions → '왕별이 새 화질 쇼츠' → Run workflow → slug에 편 이름. `no_upload`가 기본으로 켜져 있어서 끄기 전에는 안 올라간다.
 - 끄기: 레포 변수 `REAL_SHORTS=0`.
+- 걸리는 시간: 첫 편 55분, 제일 무거운 구름 편 52분(2026-12-29, 열두 조각).
+- 효과음 시각은 `L2+.7`(2번 줄이 시작하고 0.7초 뒤), `X1`(1번 줄 끝), `+0.3`(처음부터 0.3초)으로 적는다. 말하는 동안에는 바탕 소리와 효과음이 저절로 작아진다.
 
 ## 장면을 짤 때 배운 것
 - 첫 장면에서 무슨 얘기인지 보여야 한다. 말하는 물건이 화면 가운데서 크게 보이게 카메라를 가까이 둔다. 멀리서 넓게 찍으면 빈 땅만 보인다.
