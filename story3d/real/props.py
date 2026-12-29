@@ -245,17 +245,18 @@ def lighthouse(w, p=(0, 0, 0), h=12., color=(.88, .88, .86)):
     return g, h + 1.5
 
 
-def flash(w, p, r=9., color=(1, .92, .70)):
-    """멀리서 번쩍하는 불빛(둘레가 번진다). 세기는 flash(k) 로 0~1."""
-    A = [(w.light("flash0", color, 0.), 1), (w.halo("flash1", color, 0., .75, 2.5), 4.5), (w.halo("flash2", color, 0., .30, 2.), 14)]
+def flash(w, p, r=9., color=(1, .92, .70), core=1.):
+    """멀리서 번쩍하는 불빛(둘레가 번진다). 세기는 flash(k) 로 0~1. 가까이서 보면 core 를 작게(아니면 하얀 공으로 보인다)."""
+    # 번짐은 가운데만 환하고 끝이 안 보이게(지수를 크게) — 끝이 보이면 달이 뜬 것 같다
+    A = [(w.light("flash0", color, 0.), core), (w.halo("flash1", color, 0., .8, 9.), 5), (w.halo("flash2", color, 0., .5, 12.), 24)]
     O = [w.ball(p, r * q, m) for m, q in A]
     for o in O:
         o.visible_shadow = o.visible_diffuse = False
 
     def go(k):
-        for i, (o, pw) in enumerate(zip(O, (60, 10, 5))):
+        for i, (o, pw) in enumerate(zip(O, (90, 2.4, .32))):
             w.vals[f"flash{i}"].default_value = pw * k
-            o.hide_render = k < .02
+            o.hide_render = bool(k < .02)
     return go
 
 

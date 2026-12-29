@@ -39,7 +39,7 @@ def shot_drift(T, t0, dur):
     w.line([(0, 1.2, 2.4), (0, 1.2, 3.1)], .02, w.paint("wire", (.1, .1, .1))).parent = b
     w.lamp(222, 26, 1.5, (.62, .74, 1.))
     L3 = T.L(3) - t0
-    fl = Q.flash(w, (820, 2470, 70), 24)
+    fl = Q.flash(w, (820, 2470, 60), 17)
 
     def flash(t):
         k = max(math.exp(-((t - L3 - .35) / .16) ** 2), math.exp(-((t - L3 - 1.75) / .16) ** 2))
