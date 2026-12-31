@@ -20,15 +20,17 @@ body{margin:0;width:1280px;height:720px;overflow:hidden;font-family:P;background
 <div id="hud" style="opacity:0"><div id="cnt"></div><div id="hh"></div></div><div id="note" style="opacity:0"></div><div id="cap"></div><div id="fade"></div>
 <script type="module">
 // 한 장면을 띄운다. window.draw(초)를 부르면 그 순간이 그려진다(언제 불러도 똑같다).
-import {T,make,sm} from './lib.js';import {world} from './world.js';import {fx} from './fx.js';
+import {T,make,sm} from './lib.js';import {world} from './world.js';import {fx} from './fx.js';import {install,painter} from './look.js';
 const q=new URLSearchParams(location.search),n=q.get('s'),pr=+(q.get('pr')||1);
 const TM=await (await fetch('timing.json')).json();const E=TM.find(x=>x.n==n);
 await document.fonts.load('800 80px P','가1');await document.fonts.load('700 20px P','가1');
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(pr);r.setSize(1280,720);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;document.body.prepend(r.domElement);
-const K=make(r,1280,720),L=i=>E.L[i].s,X=i=>E.L[i].e;
-const m=await import('./s_'+n+'.js');await world(K,m.need||{});const look=E.look||'bold';document.body.className=look;fx(K,r.domElement);const D=m.default(K,L,X,E.dur);
+const REAL=q.get('real')!='0';const K=make(r,1280,720);K.off=Object.fromEntries((q.get('off')||'').split(',').map(k=>[k,1]));if(REAL)install(K);const L=i=>E.L[i].s,X=i=>E.L[i].e;
+const m=await import('./s_'+n+'.js');await world(K,m.need||{});const look=E.look||'bold';document.body.className=look;fx(K,r.domElement);const D=m.default(K,L,X,E.dur);if(REAL){K.fx0(0,look);D(0)}const paint=REAL?painter(K,r):()=>r.render(K.S,K.C);window.paint=paint;
 const cap=document.getElementById('cap'),fd=document.getElementById('fade');let cur=-1;
 window.DUR=E.dur;window.K=K;window.RR=r;
+// 카메라가 지나는 길: 처음부터 끝까지 스물한 자리(자리 · 보는 쪽)
+window.PATH=()=>[...Array(21)].map((_,i)=>{const t=E.dur*i/20,v=new T.Vector3();K.fx0(t,look);D(t);K.C.updateMatrixWorld();K.C.getWorldDirection(v);const f=Math.hypot(v.x,v.z)||1;return[K.C.position.x,K.C.position.z,v.x/f,v.z/f,K.C.position.y]});
 window.CUES=()=>m.cues?m.cues(L,X,E.dur):[];
 window.draw=t=>{K.fx0(t,look);D(t);let i=-1;
  for(let j=0;j<E.L.length;j++){const nx=j+1<E.L.length?E.L[j+1].s:E.dur;if(t>=E.L[j].s-.05&&t<Math.min(nx-.08,E.L[j].e+.9))i=j}
@@ -38,7 +40,7 @@ window.draw=t=>{K.fx0(t,look);D(t);let i=-1;
  if(look=='news'){let b=0;E.L.forEach((l,j)=>{const nx=j+1<E.L.length?E.L[j+1].s:E.dur,en=nx-l.e<1.6?nx:l.e+.9;b=Math.max(b,Math.min(sm(l.s-.3,l.s-.05,t),1-sm(en,en+.25,t)))});
   if(cap.firstChild)cap.firstChild.style.opacity=cap.style.opacity;cap.style.opacity=b;cap.style.visibility=b>0?'':'hidden';cap.style.transform=''}
  // 첫 장면은 바로 시작하고, 마지막 장면은 천천히 어두워진다
- const f=E.first?0:1-sm(0,.55,t);fd.style.opacity=Math.max(f,E.last?sm(E.dur-1.6,E.dur-.2,t):sm(E.dur-.55,E.dur-.05,t));r.render(K.S,K.C)};
+ const f=E.first?0:1-sm(0,.55,t);fd.style.opacity=Math.max(f,E.last?sm(E.dur-1.6,E.dur-.2,t):sm(E.dur-.55,E.dur-.05,t));paint()};
 // 글자끼리 겹치거나 화면 밖으로 나간 데를 찾는다(기계 검사)
 window.QA=()=>{const ask=document.getElementById('ask'),aOn=+ask.style.opacity>.35;const out=[],R=e=>e.getBoundingClientRect(),hit=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>6&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>6;
  const labs=[...document.querySelectorAll('.lab')].filter(e=>+e.style.opacity>.35).map(e=>[e.textContent,R(e)]);const c=R(cap),capOn=cap.textContent&&+cap.style.opacity>.35,hud=document.getElementById('hud'),hOn=+hud.style.opacity>.35&&hud.textContent.trim();

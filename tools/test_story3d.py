@@ -446,9 +446,25 @@ with tempfile.TemporaryDirectory() as tmp:
     for k, v in keep.items():
         setattr(B, k, v)
 
+print("── 나눠 찍기 ──")
+_tm = [{"n": "a", "nf": 500}, {"n": "b", "nf": 160}, {"n": "c", "nf": 1}, {"n": "d", "nf": 1003}]
+_all = B.parts(_tm)
+ck("토막을 이으면 모든 장이 한 번씩 차례로 나온다", [(n, i) for n, a, b in _all for i in range(a, b)] == [(e["n"], i) for e in _tm for i in range(e["nf"])])
+for _n in (1, 3, 4, 7):
+    _p = [_all[k::_n] for k in range(_n)]
+    ck(f"기계 {_n}대가 나누면 겹치거나 빠지는 토막이 없다", sorted(x for p in _p for x in p) == sorted(_all) and max(map(len, _p)) - min(map(len, _p)) <= 1)
+with tempfile.TemporaryDirectory() as _d:
+    try:
+        B.join(_d, _tm, os.path.join(_d, "x.mp4"))
+        ck("토막이 빠지면 묶지 않고 멈춘다", False)
+    except RuntimeError as e:
+        ck("토막이 빠지면 묶지 않고 멈춘다", f"빠진 토막 {len(_all)}개" in str(e))
+
 print("── 워크플로(wb-story.yml) ──")
 wf = rd(".github", "workflows", "wb-story.yml")
 make, up = wf.split("\n  upload:\n")[0], wf.split("\n  upload:\n")[1].split("\n  next:\n")[0]
+shoot = make.split("\n  shoot:\n")[1].split("\n  finish:\n")[0]
+fin = make.split("\n  finish:\n")[1]
 nxt = wf.split("\n  next:\n")[1]
 ck("끄기 변수 · 달 한도 · 편 한도 · 모델", all(x in wf for x in ("vars.STORY3D || '1'", "vars.STORY_MONTH_USD || '165'", "vars.STORY_EP_USD || '5'",
    "vars.STORY_MODEL || 'claude-opus-5-6'", "vars.STORY_SCENE_MODEL || 'claude-sonnet-5-6'")))
@@ -456,6 +472,12 @@ ck("손으로 고르는 꼴 목록이 shapes.py 와 같다", set(re.search(r"opt
 ck("유튜브 토큰은 봇이 쓴 장면을 찍는 잡에 없다 · API 키는 쓰는 단계 한 곳에만", "YT_TOKEN" not in make and "YT_TOKEN" in up and wf.count("secrets.ANTHROPIC_API_KEY") == 1
    and "ANTHROPIC" not in up)
 ck("main · routine/* 에는 아무것도 안 민다", not re.search(r"git\b.*\bpush", wf) and "routine/" not in re.sub(r"(?m)^#.*$", "", wf) and "data/story3d" in rd("story3d", "push_state.sh"))
+KS = re.search(r"k: \[([^\]]+)\]", shoot).group(1).split(", ")
+ck("나눠 찍는 기계 수와 몫이 맞다(빠지는 토막이 없다)", KS == [str(i) for i in range(len(KS))] and f'--part "$K/{len(KS)}"' in shoot)
+ck("찍는 잡과 묶는 잡에는 비밀이 하나도 없다(봇이 쓴 장면 코드가 도는 곳)", "secrets." not in shoot + fin and "GH_TOKEN" not in shoot + fin and "contents: write" not in shoot + fin)
+ck("찍기 · 묶기는 앞 잡과 같은 코드로 한다", shoot.count("ref: ${{ needs.make.outputs.sha }}") == 1 and fin.count("ref: ${{ needs.make.outputs.sha }}") == 1 and "sha=$(git rev-parse HEAD)" in make)
+ck("올리기는 다 묶은 다음에만", "needs: [make, finish]" in up and "needs: [make, shoot]" in fin)
+ck("예전 화면으로 돌리는 스위치", "vars.STORY_LOOK || '1'" in wf and "process.env.STORY_LOOK !== '0'" in rd("story3d", "kit", "shot.js"))
 ck("이어 부르기는 올린 다음에만 · 손으로 돌린 시험은 이어 부르지 않는다", "needs.upload.result == 'success'" in nxt and "inputs.chain" in nxt and "gh workflow run wb-story.yml" in nxt)
 ck("손으로 돌리면 올리지 않는 것이 기본", re.search(r"no_upload:\n(?:\s+.*\n)*?\s+default: true", wf) is not None)
 ck("scout-api.yml: 기본이 꺼짐(레포 변수 SCOUT_API=1 이면 다시 켜진다)", re.search(r"vars\.SCOUT_API \|\| '0'", rd(".github", "workflows", "scout-api.yml")) is not None)

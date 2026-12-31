@@ -26,7 +26,9 @@ function find(u) {
   const ctx = await br.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: +(A.pr || 1) });
   await ctx.route('**/*', rt => rt.request().url().startsWith(base + '/') ? rt.continue() : rt.abort());
   let bad = 0; const err = m => { bad++; console.log('오류 ' + String(m).slice(0, 500)); };
-  const open = async sc => { const p = await ctx.newPage(); p.on('pageerror', e => err(e.stack || e.message)); p.on('console', m => { if (m.type() === 'error') err(m.text()); }); await p.goto(`${base}/ep.html?s=${sc}&pr=${A.pr || 1}`); await p.waitForFunction(() => window.ready, null, { timeout: 90000 }).catch(() => err('장면이 90초 안에 준비되지 않았다')); return p; };
+  // 풀을 어디에 심을지 정하려면 카메라가 지나는 길을 먼저 알아야 한다. 본 화면에서 훑으면 뒤 시각의 상태가 남는 장면이 있어(되감기가 안 된다) 딴 창에서 한 번 훑고 온다
+  const LOOK = process.env.STORY_LOOK !== '0' && A.mode !== 'cues';
+  const open = async sc => { const p = await ctx.newPage(); if (LOOK) { const q = await ctx.newPage(); q.on('pageerror', e => err(e.stack || e.message)); await q.goto(`${base}/ep.html?s=${sc}&real=0`); await q.waitForFunction(() => window.ready, null, { timeout: 90000 }).catch(() => err('장면이 90초 안에 준비되지 않았다')); const cam = await q.evaluate(() => window.PATH()); await q.close(); await p.addInitScript(c => { window.CAM = c; }, cam); } p.on('pageerror', e => err(e.stack || e.message)); p.on('console', m => { if (m.type() === 'error') err(m.text()); }); await p.goto(`${base}/ep.html?s=${sc}&pr=${A.pr || 1}${LOOK ? '' : '&real=0'}`); await p.waitForFunction(() => window.ready, null, { timeout: 90000 }).catch(() => err('장면이 90초 안에 준비되지 않았다')); return p; };
   try {
     if (A.mode === 'still') {
       const p = await open(A.scene); fs.mkdirSync(A.out, { recursive: true });
@@ -39,7 +41,7 @@ function find(u) {
     } else if (A.mode === 'thumb') {
       const S = JSON.parse(fs.readFileSync(A.spec)); const p = await open(S.scene);
       const cam = await p.evaluate(S => {
-        window.draw(S.t); if (S.cam) { K.cam(S.cam.slice(0, 3), S.cam.slice(3, 6), S.cam[6] || 45); RR.render(K.S, K.C); }
+        window.draw(S.t); if (S.cam) { K.cam(S.cam.slice(0, 3), S.cam.slice(3, 6), S.cam[6] || 45); window.paint(); }
         for (const e of document.querySelectorAll('#hud,#cap,#note,#fade,#ask,#tbar,.lab')) e.style.display = 'none';
         const mk = (txt, top, size, col, max, st) => { const d = document.createElement('div'); d.textContent = txt; d.style.cssText = `position:absolute;left:44px;top:${top}px;font:800 ${size}px/1.02 P;letter-spacing:-.03em;color:${col};-webkit-text-stroke:${Math.round(size * .15)}px ${st};paint-order:stroke fill;white-space:nowrap`; document.body.appendChild(d); let s = size; while (d.offsetWidth > max && s > 60) { s -= 4; d.style.fontSize = s + 'px'; d.style.webkitTextStrokeWidth = Math.round(s * .15) + 'px'; } return top + d.offsetHeight; };
         const [c1, c2, st] = S.colors || ['#ffe100', '#ffffff', '#111a2e']; const y = mk(S.big, S.top || 30, 176, c1, S.max || 1190, st); mk(S.small, y + 10, 112, c2, S.max || 1190, st);
