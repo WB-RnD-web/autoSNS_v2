@@ -54,6 +54,7 @@ PY = os.environ.get("REAL_PY") or sys.executable          # 블렌더(bpy)가 �
 SEC = (22., 37.)                                          # 말까지 넣어 잰 길이
 CHARS = (105, 165)                                        # 읽는 말(빈칸 빼고). 8줄 155자가 33초(12/31), 9줄 175자가 38초였다(1/1)
 ROUNDS = 5                                                # 장면을 찍어 보고 고치는 횟수
+SLOW = "찍는 데 너무 오래 걸린다"
 PART_MIN = 80.                                           # 열두 대가 이어진 덩어리로 나눠 찍는다(33초면 한 대가 66장). wb-real.yml 의 shoot 는 100분에 끊긴다
 ENOUGH = 3                                               # 기계 검사를 넘은 장면은 세 번까지만 스스로 다듬는다
 PASS = 3                                                  # 다섯 점에서 이만큼은 넘어야 올린다
@@ -628,7 +629,7 @@ def shoot(ep: str, work: str, out: str = "look") -> tuple[list[str], list[str], 
     got = {a: sec[a] * up for a in FR if a in sec}
     per, mins = slowest([(FR[a][1], got.get(a, 0.)) for a, *_ in S])
     if mins > PART_MIN:
-        errs.append(f"찍는 데 너무 오래 걸린다(열두 대가 나눠 찍는데 한 대가 {mins:.0f}분, {PART_MIN:.0f}분까지). 한 장에 걸리는 초는 장면마다 " + " · ".join(f"{a} {x:.0f}초" for a, x in sorted(got.items(), key=lambda q: -q[1])) + ". 제일 오래 걸리는 장면의 비치는 것, 김, 겹친 빛을 줄인다")
+        errs.append(f"{SLOW}(열두 대가 나눠 찍는데 한 대가 {mins:.0f}분, {PART_MIN:.0f}분까지). 한 장에 걸리는 초는 장면마다 " + " · ".join(f"{a} {x:.0f}초" for a, x in sorted(got.items(), key=lambda q: -q[1])) + ". 제일 오래 걸리는 장면의 비치는 것, 김, 겹친 빛을 줄인다")
     return SH.once(errs)[:14], pics, per
 
 
@@ -708,7 +709,9 @@ def scene(bot, ep: str, work: str, d: dict, more: list[dict] | None = None, roun
         msgs[-1]["content"] += ask["content"]
     else:
         msgs.append(ask)
-    for k in range(1, rounds + 1):
+    k, more_time = 0, True
+    while k < rounds:
+        k += 1
         try:
             text = bot.ask(system, msgs, f"장면 {k}", model=SCENE_MODEL, effort=EFFORT, max_tokens=48000)
         except A.Budget as e:
@@ -746,6 +749,8 @@ def scene(bot, ep: str, work: str, d: dict, more: list[dict] | None = None, roun
             A.jsave(os.path.join(ep, "episode.json"), d)
             if k >= ENOUGH:                                 # 제 눈으로 더 다듬는 건 값이 안 된다(1/1 시험: 넷째 · 다섯째 번은 두세 줄만 바꾸고 .24달러). 처음 보는 눈에게 넘긴다
                 break
+        if k == rounds and more_time and errs and all(x.startswith(SLOW) for x in errs):
+            rounds, more_time = rounds + 1, False           # 그림은 됐는데 느리기만 하면 한 번 더 준다(1/1 시험: 여기서 되돌려 고친 것을 다 잃었다)
         msgs.append(A.user(LOOK.format(problems=A.bullets(errs), more="" if k < rounds - 1 else "이번이 마지막이니 꼭 필요한 것만, 안전하게 고친다."), pics))
     if good is None:
         raise Drop(f"장면이 {rounds}번 고쳐도 기계 검사를 못 넘었다 — {errs[0][:200]}")
@@ -803,13 +808,14 @@ def finish(bot, ep: str, work: str, d: dict, pics: list[str], per: float) -> dic
                 if f.read() == keep["scene.py"]:            # 고친 것이 기계 검사를 못 넘어 처음 것으로 돌아왔다. 같은 것을 또 매기지 않는다
                     raise Drop("고친 것이 기계 검사를 못 넘었다")
             bad = pins(ep, work)
+            bot.cap = max(bot.cap, bot.usd() + .3)          # 고쳐 놓고 못 매기면 고친 값만 날린다
             v2 = judge(bot, d, pics, "마지막 눈 2", old)
             print(f"   다시 본 점수 {v2['score']} · 나은 쪽 {v2['better']} · {v2.get('stay')}", flush=True)
             log.append(v2)
             if v2["better"] == "before" or v2["score"] < v["score"]:                    # 고치다 나빠졌으면 앞의 것으로
                 raise Drop("고치기 전이 나았다")
             v = v2
-        except Drop as e:
+        except (Drop, A.Budget) as e:                       # 한도를 넘어도 이미 점수를 받은 앞의 것은 살린다(1/1 시험에서 3점짜리를 버렸다)
             print(f"   고치기: {e}", flush=True)
             for n, t in keep.items():
                 with open(os.path.join(ep, n), "w", encoding="utf-8") as f:

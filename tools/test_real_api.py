@@ -213,9 +213,29 @@ with tempfile.TemporaryDirectory() as tmp:
     r, c = go(tmp, [([], [], 10.), ([], [], 10.), (["화면이 까맣다"], [], 10.)], judge=[J({"score": 3, "bad": [{"line": 1, "fix": "얼음이 플라스틱 같다"}]})], scene=[J({"places": [], "marks": []}), SCENE, "OK", NEW, NEW, NEW])
     with open(os.path.join(tmp, "ep", "scene.py"), encoding="utf-8") as f:
         ck("고친 것이 다 막히면 처음 것을 그대로 올리고 또 매기지 않는다", r["ok"] and c.log.count("judge") == 1 and "World(37, 127)" in f.read(), (r, c.log))
+for why, n_, okk in ((R.SLOW + "(한 대가 99분)", 1 + R.ROUNDS + 1, True), ("화면이 까맣다", 1 + R.ROUNDS, False)):
+    with tempfile.TemporaryDirectory() as tmp:
+        r, c = go(tmp, [([why], [], 10.)] * R.ROUNDS + [([], [], 10.)], scene=[J({"places": [], "marks": []})] + [SCENE] * 9)
+        ck(f"느리기만 한 장면은 한 번 더 고치게 한다({why[:6]})", c.log.count("scene") == n_ and bool(r["ok"]) == okk, (r, c.log))
 with tempfile.TemporaryDirectory() as tmp:
     r, c = go(tmp, [(["화면이 까맣다"], [], 10.)], scene=[J({"places": [], "marks": []})] + [SCENE] * 9)
     ck("끝까지 기계 검사를 못 넘으면 버린다", r.get("drop") and "기계 검사" in r["why"] and "judge" not in c.log, r)
+jd = R.judge
+
+
+def broke(bot, d, pics, label, before=()):
+    if label.endswith("2"):
+        raise A.Budget("한도")
+    return jd(bot, d, pics, label)
+
+
+for sc, want in ((3, True), (2, False)):                    # 1/1 시험: 3점을 받고 더 다듬다가 한도를 넘겼더니 통째로 버렸다
+    with tempfile.TemporaryDirectory() as tmp:
+        R.judge = broke
+        r, c = go(tmp, [([], [], 10.)], judge=[J({"score": sc, "bad": [{"line": 1, "fix": "얼음이 플라스틱 같다"}]})], scene=[J({"places": [], "marks": []}), SCENE, "OK", NEW, "OK"])
+        R.judge = jd
+        with open(os.path.join(tmp, "ep", "scene.py"), encoding="utf-8") as f:
+            ck(f"더 다듬다가 한도를 넘으면 먼저 점수 받은 것으로 간다({sc}점)", bool(r["ok"]) == want and "World(37, 127)" in f.read(), (r, c.log))
 with tempfile.TemporaryDirectory() as tmp:
     r, c = go(tmp, [([], [], 10.)], out=200000)
     ck("편 한도를 넘으면 멈춘다", r.get("drop") and "Budget" in r["why"], r)
