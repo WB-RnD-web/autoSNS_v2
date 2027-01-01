@@ -65,6 +65,12 @@ for x in PLAN:
 ti = [D.episode(x["slug"])["title"] for x in PLAN]
 ck("제목이 다 다르고 60자 안", len(set(ti)) == len(ti) and all(len(t) <= 60 for t in ti), ti)
 
+# 짝이 되는 긴 영상이 먼저 공개돼야 관련 동영상으로 고를 수 있다(2027-01-01 사용자 "순서랑 목록 PR")
+SK = {x["slug"]: f"{x['on']}-{(x.get('at') or '20:00').replace(':', '')}" for x in json.loads(rd("story3d", "stock.json")) if isinstance(x, dict) and x.get("on")}
+pr = {x["slug"]: (D.key(dt.date.fromisoformat(x["on"])), D.episode(x["slug"]).get("pair")) for x in PLAN}
+ck("쇼츠마다 짝이 되는 긴 영상이 있다", all(b for _, b in pr.values()), [s for s, (_, b) in pr.items() if not b])
+ck("긴 영상이 쇼츠보다 먼저 나간다(1/3부터 · 레포에 있는 편)", all(SK[b] < a for a, b in pr.values() if b in SK and a >= "2027-01-03"), [(s, a, SK.get(b)) for s, (a, b) in pr.items() if b in SK and SK[b] >= a])
+
 print("── 날짜표대로 고르기 ──")
 R = [{"on": "2026-12-31", "slug": "a"}, {"on": "2027-01-01", "slug": "b", "only": True}, {"on": "2027-01-02", "slug": "c"}]
 st = lambda **k: {"done": {s: {"slug": v} for s, v in k.items()}}  # noqa: E731
@@ -75,6 +81,7 @@ A_ = {"done": {"2026-12-31-1800": {"slug": "a"}}}
 ck("만든 편은 건너뛰고 다음 날 것", P("2026-12-31 06:00", A_)["slug"] == "b", P("2026-12-31 06:00", A_))
 ck("놓친 편은 날짜표가 빈 뒷날로", D.calendar(st(), at("2027-01-01 08:00"), R) == {"2027-01-01-1800": "b", "2027-01-02-1800": "c", "2027-01-03-1800": "a"}, D.calendar(st(), at("2027-01-01 08:00"), R))
 ck("그날 이야기(only)는 그날이 지나면 안 낸다", "b" not in D.calendar(st(), at("2027-01-01 17:00"), R).values())
+ck("다른 날 먼저 나간 편의 날은 놓친 편이 쓴다", D.calendar({"done": {"2026-12-31-1800": {"slug": "c"}}}, at("2026-12-31 20:00"), R) == {"2027-01-01-1800": "b", "2027-01-02-1800": "a"}, D.calendar({"done": {"2026-12-31-1800": {"slug": "c"}}}, at("2026-12-31 20:00"), R))
 ck("공개까지 두 시간 반이 안 남으면 그 칸은 넘긴다", D.calendar(st(), at("2026-12-31 16:00"), R).get("2026-12-31-1800") is None)
 full = {"done": {f"2027-01-0{i}-1800": {"slug": s} for i, s in enumerate("abc", 1)}}
 ck("다 냈으면 저절로 멈춘다", D.plan(full, at("2027-01-05 08:00"), rows=R)["go"] == 0 and "끝" in D.plan(full, at("2027-01-05 08:00"), rows=R)["why"])
@@ -104,12 +111,23 @@ ck("설명란: 찾아본 곳 · 지도 출처 · 표시가 다 있다", not bad_
 out = subprocess.run([sys.executable, os.path.join(RD, "daily.py"), "plan", "--state", os.path.join(RD, "없는폴더"), "--slug", PLAN[0]["slug"]], capture_output=True, text=True)
 ck("plan 은 KEY=값 줄만 낸다", out.returncode == 0 and all(re.fullmatch(r"\w+=.*", q) for q in out.stdout.splitlines()) and "ready=0" in out.stdout, out.stdout + out.stderr)
 
+print("── 관련 동영상 달 목록 ──")
+LS = {"done": {"2027-01-03-1800": {"slug": "ice-dam", "title": "쇼츠 [하나] | 둘", "video_id": "AAA"}, "2027-01-04-1800": {"slug": "walk-globe", "title": "쇼츠 둘", "video_id": "BBB"}}}
+LT = {"done": {"2026-12-27-1250": {"slug": "peace-dam", "title": "긴 영상 하나", "video_id": "CCC"}}}
+md = D.links(LS, LT)
+row = [q for q in md.splitlines() if q.startswith("| 1월")]
+ck("쇼츠마다 편집 주소와 짝 영상 · 새것이 위 · 표가 안 깨진다", len(row) == 2 and "video/BBB/edit" in row[0] and "아직 만드는 중" in row[0] and "video/AAA/edit" in row[1] and "youtu.be/CCC" in row[1]
+   and "12월 27일 12:50" in row[1] and r"\[하나\] \| 둘" in row[1] and all(len(re.findall(r"(?<!\\)\|", q)) == 5 for q in row), row)
+ck("기록이 비어도 안 멈춘다", "관련 동영상" in D.links({"done": {}}, {}))
+
 print("── 워크플로 ──")
 Y = rd(".github", "workflows", "wb-real.yml")
-job = {m.group(1): m.group(2) for m in re.finditer(r"\n  (\w+):\n((?:    .*\n|\n)+)", Y[Y.index("\njobs:"):])}
+job = {m.group(1): m.group(2) for m in re.finditer(r"(?m)^  (\w+):\n((?:    .*\n|\n)+)", Y[Y.index("\njobs:"):])}
+ck("일 여섯을 다 본다", list(job) == ["plan", "prep", "shoot", "finish", "upload", "links"], list(job))
 ck("비밀은 올리는 일에만", all("secrets." not in b for j, b in job.items() if j != "upload") and "secrets.YT_TOKEN_JSON" in job["upload"], list(job))
-ck("쓰기 권한도 올리는 일에만 · 푸시로는 안 돈다", "contents: write" in job["upload"] and Y.count("contents: write") == 1 and "push:" not in Y.split("jobs:")[0])
+ck("쓰기 권한은 올리는 일과 목록 쓰는 일에만 · 푸시로는 안 돈다", all("contents: write" in job[j] for j in ("upload", "links")) and Y.count("contents: write") == 2 and "push:" not in Y.split("jobs:")[0])
 ck("끄는 변수 · 손으로 돌리면 안 올리는 게 기본", "vars.REAL_SHORTS || '1') != '0'" in Y and re.search(r"no_upload:.*?default: true", Y, re.S) is not None)
+ck("목록은 PR 에서 안 쓰고, 달라진 게 없으면 커밋하지 않는다", "github.event_name != 'pull_request'" in job["links"] and "달라진 게 없다" in rd("story3d", "real", "push_state.sh"))
 ck("입력값을 셸에 바로 끼워 넣지 않는다", not re.search(r"run: .*\$\{\{ *(inputs|github\.event)", Y) and not any("${{ inputs" in r for r in re.findall(r"run: \|\n((?:          .*\n|\n)+)", Y)))
 sh = rd("story3d", "real", "push_state.sh")
 ck("기록은 앞 커밋에 잇는다(강제로 안 덮는다)", not re.search(r"push .*(--force|-f\b|\+)", sh) and '"$COMMIT:refs/heads/$B"' in sh and '"${P[@]}"' in sh)
