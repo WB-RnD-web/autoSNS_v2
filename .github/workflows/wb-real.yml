@@ -1,9 +1,11 @@
 name: 왕별이 새 화질 쇼츠 — 진짜 땅 + 블렌더 · 날마다 18:00 한 편 예약 공개
 
-# 2026-12-29 사용자 "이 화질로 2주 해보자". 12/31 ~ 1/13 열네 편(story3d/real/plan.json). 날짜표가 끝나면 저절로 멈춘다.
+# 2026-12-29 사용자 "이 화질로 2주 해보자" → 2027-01-01 "그냥 계속 자동사냥하듯 자동공장 굴러가듯 돌아가야하는거야".
+# 1/13까지는 미리 만든 열네 편(story3d/real/plan.json), 그다음부터는 봇이 써 둔 편(data/real 의 곳간)이 끝없이 나간다. 쓰는 일은 wb-real-write.yml.
 # 한 편 = ① plan(이번에 만들 칸) ② prep(목소리 · 땅 자료 받기) ③ shoot(열두 대가 나눠 찍기 · 블렌더 CPU) ④ finish(자막 · 소리 · mp4) ⑤ upload(예약)
-# 돈: 안 든다. 공개 레포라 Actions 가 무료고, 대본은 레포에 있는 것을 쓴다(API 를 안 부른다). 집 장비도 안 쓴다.
+# 돈: 안 든다. 공개 레포라 Actions 가 무료고, 여기서는 API 를 안 부른다(쓰는 봇만 부른다). 집 장비도 안 쓴다.
 #         ⑥ links(쇼츠에 달 긴 영상 목록 → data/real 첫 화면 · 다는 건 사람이 스튜디오에서 한다)
+# 봇이 쓴 장면 코드는 prep 에서 검사하고(guard.py), 비밀이 없는 일에서만 돌린다.
 # 비밀은 upload 에만 준다. 기록: data/real 브랜치 state.json(앞 커밋에 잇는다 · 강제로 안 덮는다).
 # 예약은 하루 두 번쯤만 깨어난다 → 42시간 앞까지 만든다. 실패하면 다음에 깨어날 때 다시 한다.
 # 다 만들어 둔 편은 story3d/real/ready/<편>.mp4 를 그대로 올린다(1/3 평화의 댐).
@@ -52,6 +54,7 @@ jobs:
       parts: ${{ steps.plan.outputs.parts }}
       n: ${{ steps.plan.outputs.n }}
       ready: ${{ steps.plan.outputs.ready }}
+      bot: ${{ steps.plan.outputs.bot }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,7 +76,18 @@ jobs:
           else
             RC=$?; if [ "$RC" -ne 2 ]; then echo "::error::기록 브랜치를 확인하지 못했다($RC)"; exit 1; fi
           fi
-          python3 story3d/real/daily.py plan --state "$ST" --slug "$SLUG" | tee -a "$GITHUB_OUTPUT"
+          python3 story3d/real/daily.py plan --state "$ST" --slug "$SLUG" | tee "$RUNNER_TEMP/plan"
+          cat "$RUNNER_TEMP/plan" >> "$GITHUB_OUTPUT"
+          # 편 폴더를 한 자리로 모은다(레포의 편이든 봇이 쓴 편이든) → 뒤 일들은 이것만 본다
+          S=$(sed -n 's/^slug=//p' "$RUNNER_TEMP/plan"); F=$(sed -n 's/^folder=//p' "$RUNNER_TEMP/plan")
+          if [ -n "$F" ]; then mkdir -p "$RUNNER_TEMP/ep/$S"; cp "$F"/*.json "$F"/*.py "$RUNNER_TEMP/ep/$S/"; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.folder != ''
+        with:
+          name: real-ep
+          path: ${{ runner.temp }}/ep
+          retention-days: 3
+          overwrite: true
 
   prep:
     needs: plan
@@ -81,11 +95,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      EP: story3d/real/eps/${{ needs.plan.outputs.slug }}
+      SLUG: ${{ needs.plan.outputs.slug }}
+      BOT: ${{ needs.plan.outputs.bot }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.REF }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -97,10 +113,17 @@ jobs:
           grep -v '^bpy' story3d/real/requirements.txt > "$RUNNER_TEMP/r.txt" && python -m pip install -q -r "$RUNNER_TEMP/r.txt"
       - name: 테스트(깨진 코드로는 만들지 않는다)
         run: python tools/test_real_shorts.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-ep
+          path: ${{ runner.temp }}/ep
+      - name: 봇이 쓴 장면 코드 검사
+        if: env.BOT == '1'
+        run: python story3d/real/guard.py "$RUNNER_TEMP/ep/$SLUG"
       - name: 목소리 · 시간표 · 땅
         run: |
           set -euo pipefail
-          for i in 1 2 3; do python story3d/real/short.py prep "$EP" --work "$RUNNER_TEMP/w" && exit 0; echo "다시($i)"; sleep 60; done; exit 1
+          for i in 1 2 3; do python story3d/real/short.py prep "$RUNNER_TEMP/ep/$SLUG" --work "$RUNNER_TEMP/w" && exit 0; echo "다시($i)"; sleep 60; done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: real-prep
@@ -121,6 +144,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.REF }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -133,6 +157,10 @@ jobs:
         with:
           name: real-prep
           path: ${{ runner.temp }}/w
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-ep
+          path: ${{ runner.temp }}/ep
       - name: 찍기
         env:
           SLUG: ${{ needs.plan.outputs.slug }}
@@ -140,7 +168,7 @@ jobs:
           N: ${{ needs.plan.outputs.n }}
         run: |
           set -euo pipefail
-          python story3d/real/render.py "story3d/real/eps/$SLUG" --work "$RUNNER_TEMP/w" --size 720x1280 --fps 24 --spp 12 --part "$K/$N" > "$RUNNER_TEMP/log" 2>&1 || { grep -vE 'Fra:|Saved' "$RUNNER_TEMP/log" | tail -30; exit 1; }
+          python story3d/real/render.py "$RUNNER_TEMP/ep/$SLUG" --work "$RUNNER_TEMP/w" --size 720x1280 --fps 24 --spp 12 --part "$K/$N" > "$RUNNER_TEMP/log" 2>&1 || { grep -vE 'Fra:|Saved' "$RUNNER_TEMP/log" | tail -30; exit 1; }
           grep -E '^장' "$RUNNER_TEMP/log" | tail -5
       - uses: actions/upload-artifact@v4
         with:
@@ -157,6 +185,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.REF }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -175,6 +204,10 @@ jobs:
           path: ${{ runner.temp }}/w
       - uses: actions/download-artifact@v4
         with:
+          name: real-ep
+          path: ${{ runner.temp }}/ep
+      - uses: actions/download-artifact@v4
+        with:
           pattern: real-frames-*
           merge-multiple: true
           path: ${{ runner.temp }}/w/frames
@@ -184,7 +217,7 @@ jobs:
         run: |
           set -euo pipefail
           O="$RUNNER_TEMP/out"; mkdir -p "$O"
-          python story3d/real/short.py finish "story3d/real/eps/$SLUG" --work "$RUNNER_TEMP/w" --out "$O/short.mp4" --info "$O/info.json"
+          python story3d/real/short.py finish "$RUNNER_TEMP/ep/$SLUG" --work "$RUNNER_TEMP/w" --out "$O/short.mp4" --info "$O/info.json"
           { echo "### $SLUG"; echo '```json'; cat "$O/info.json"; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
@@ -245,7 +278,29 @@ jobs:
             RC=$?; if [ "$RC" -ne 2 ]; then echo "::error::기록 브랜치를 확인하지 못했다($RC)"; exit 1; fi
           fi
           python story3d/real/daily.py upload --state "$ST" --slot "$SLOT" --slug "$SLUG" --video "$O/short.mp4" --info "$O/info.json"
-          bash story3d/real/push_state.sh "$ST" "올림 $SLOT $SLUG"
+          bash story3d/real/push_state.sh "$ST" "올림 $SLOT $SLUG" state.json
+
+  failed:
+    needs: [plan, prep, shoot, finish, upload]
+    # 봇이 쓴 편이 찍거나 올리다 멈췄으면 세어 둔다. 두 번이면 건너뛰고 다음 편을 만든다(한 편이 막혀서 공장이 서면 안 된다)
+    if: always() && needs.plan.outputs.bot == '1' && github.event_name != 'pull_request' && !inputs.no_upload && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write          # data/real 에만 민다
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 실패를 적는다
+        env:
+          SLUG: ${{ needs.plan.outputs.slug }}
+        run: |
+          set -euo pipefail
+          ST="$RUNNER_TEMP/state"; mkdir -p "$ST"
+          git fetch -q --no-tags --depth=1 origin "$DATA_BRANCH" && git archive FETCH_HEAD | tar -x -C "$ST"
+          SAY=$(python3 story3d/real/daily.py failed --state "$ST" --slug "$SLUG"); echo "$SAY" | tee -a "$GITHUB_STEP_SUMMARY"
+          bash story3d/real/push_state.sh "$ST" "$SAY" fails.json
 
   links:
     needs: [plan, upload]
@@ -269,4 +324,4 @@ jobs:
           git show origin/data/story3d:state.json > "$RUNNER_TEMP/story.json"
           python3 story3d/real/daily.py links --state "$ST" --story "$RUNNER_TEMP/story.json"
           cat "$ST/README.md" >> "$GITHUB_STEP_SUMMARY"
-          bash story3d/real/push_state.sh "$ST" "링크 목록"
+          bash story3d/real/push_state.sh "$ST" "링크 목록" README.md

@@ -58,6 +58,7 @@ SKY = {  # 지평선 · 중간 · 꼭대기 · 뿌연 공기 · 구름 색 · �
     "night": dict(lo=(.030, .045, .095), mid=(.010, .018, .050), hi=(.002, .005, .018), haze=(.016, .026, .060), cloud=(.03, .04, .075), amb=1.0, exp=.95, sun=(.16, (.55, .70, 1.0))),
     "under": dict(lo=(.030, .17, .20), mid=(.035, .22, .26), hi=(.10, .42, .46), haze=(.040, .20, .235), cloud=(.1, .4, .45), amb=.9, exp=.45, sun=(3.2, (.75, .95, .9))),
     "space": dict(lo=(.004, .007, .018), mid=(.003, .005, .013), hi=(.002, .004, .010), haze=(0, 0, 0), cloud=(0, 0, 0), amb=6., exp=.25, sun=(4.4, (1, .96, .9))),
+    "rain": dict(lo=(.47, .52, .57), mid=(.33, .38, .44), hi=(.20, .24, .30), haze=(.41, .46, .51), cloud=(.60, .64, .68), amb=.95, exp=.15, sun=(.9, (.92, .96, 1.))),     # 잔뜩 흐린 날
     "winter": dict(lo=(.70, .80, .90), mid=(.34, .53, .78), hi=(.07, .20, .48), haze=(.60, .71, .84), cloud=(.96, .97, .98), amb=.70, exp=.05, sun=(3.6, (1, .93, .84))),
 }
 
@@ -342,7 +343,10 @@ class World:
 
     # ── 모양 ──
     def mesh(w, name, v, f, mat=None, flat=False, colors=None, link=True):
-        v, f = np.asarray(v, "f4"), np.asarray(f, "i4")
+        v = np.asarray(v, "f4")
+        if not isinstance(f, np.ndarray) and len({len(q) for q in f}) > 1:         # 세모와 네모가 섞였으면 세모로 맞춘다
+            f = [(q[0], q[i], q[i + 1]) for q in f for i in range(1, len(q) - 1)]
+        f = np.asarray(f, "i4")
         me = bpy.data.meshes.new(name)
         me.vertices.add(len(v))
         me.vertices.foreach_set("co", v.ravel())
@@ -1099,6 +1103,12 @@ class World:
         cy.use_denoising, cy.denoiser, cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transparent_max_bounces = True, "OPENIMAGEDENOISE", bounces, 2, 3, 64      # 비치는 겹이 이보다 많으면 까맣게 뭉친다(김 · 연기)
         cy.sample_clamp_indirect = 6.
         vs.view_transform, vs.look, vs.exposure = "Khronos PBR Neutral", "None", w.exposure
+
+
+def view(p, dist, az, el, drop=.08):
+    """p 를 보는 카메라 (자리, 보는 곳). 카메라는 p 에서 az 방위(0 북 · 90 동 · 180 남) 쪽으로 dist 미터 물러나 el 도 높이에 선다. p 는 자막 위 가운데쯤 온다."""
+    a, e = math.radians(az), math.radians(el)
+    return (p[0] + dist * math.sin(a) * math.cos(e), p[1] + dist * math.cos(a) * math.cos(e), p[2] + dist * math.sin(e)), (p[0], p[1], p[2] - dist * drop)
 
 
 def bezier(a, b, lift, n=60):

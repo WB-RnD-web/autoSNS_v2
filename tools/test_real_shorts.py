@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RD = os.path.join(ROOT, "story3d", "real")
@@ -84,7 +85,7 @@ ck("그날 이야기(only)는 그날이 지나면 안 낸다", "b" not in D.cale
 ck("다른 날 먼저 나간 편의 날은 놓친 편이 쓴다", D.calendar({"done": {"2026-12-31-1800": {"slug": "c"}}}, at("2026-12-31 20:00"), R) == {"2027-01-01-1800": "b", "2027-01-02-1800": "a"}, D.calendar({"done": {"2026-12-31-1800": {"slug": "c"}}}, at("2026-12-31 20:00"), R))
 ck("공개까지 두 시간 반이 안 남으면 그 칸은 넘긴다", D.calendar(st(), at("2026-12-31 16:00"), R).get("2026-12-31-1800") is None)
 full = {"done": {f"2027-01-0{i}-1800": {"slug": s} for i, s in enumerate("abc", 1)}}
-ck("다 냈으면 저절로 멈춘다", D.plan(full, at("2027-01-05 08:00"), rows=R)["go"] == 0 and "끝" in D.plan(full, at("2027-01-05 08:00"), rows=R)["why"])
+ck("날짜표도 곳간도 비면 쉰다(새로 쓰는 건 wb-real-write.yml)", D.plan(full, at("2027-01-05 08:00"), rows=R)["go"] == 0 and "곳간" in D.plan(full, at("2027-01-05 08:00"), rows=R)["why"])
 ck("손으로 고르면 제 칸에", P("2026-12-29 09:00", slug="c") == {"go": 1, "slot": "2027-01-02-1800", "slug": "c", "why": "손으로 고른 편"}, P("2026-12-29 09:00", slug="c"))
 # 하루 두 번만 깨도(GitHub 예약 실측) 2주를 다 채우나 · 가끔 실패해도
 for name, bad in (("하루 두 번만 깨도 14편이 제날짜에", lambda i: False), ("세 번에 한 번 실패해도 14편이 다 나간다", lambda i: i % 3 == 1)):
@@ -123,14 +124,33 @@ ck("기록이 비어도 안 멈춘다", "관련 동영상" in D.links({"done": {
 print("── 워크플로 ──")
 Y = rd(".github", "workflows", "wb-real.yml")
 job = {m.group(1): m.group(2) for m in re.finditer(r"(?m)^  (\w+):\n((?:    .*\n|\n)+)", Y[Y.index("\njobs:"):])}
-ck("일 여섯을 다 본다", list(job) == ["plan", "prep", "shoot", "finish", "upload", "links"], list(job))
+ck("일 일곱을 다 본다", list(job) == ["plan", "prep", "shoot", "finish", "upload", "failed", "links"], list(job))
 ck("비밀은 올리는 일에만", all("secrets." not in b for j, b in job.items() if j != "upload") and "secrets.YT_TOKEN_JSON" in job["upload"], list(job))
-ck("쓰기 권한은 올리는 일과 목록 쓰는 일에만 · 푸시로는 안 돈다", all("contents: write" in job[j] for j in ("upload", "links")) and Y.count("contents: write") == 2 and "push:" not in Y.split("jobs:")[0])
+ck("쓰기 권한은 기록을 적는 일 셋에만 · 푸시로는 안 돈다", all("contents: write" in job[j] for j in ("upload", "failed", "links")) and Y.count("contents: write") == 3 and "push:" not in Y.split("jobs:")[0])
 ck("끄는 변수 · 손으로 돌리면 안 올리는 게 기본", "vars.REAL_SHORTS || '1') != '0'" in Y and re.search(r"no_upload:.*?default: true", Y, re.S) is not None)
 ck("목록은 PR 에서 안 쓰고, 달라진 게 없으면 커밋하지 않는다", "github.event_name != 'pull_request'" in job["links"] and "달라진 게 없다" in rd("story3d", "real", "push_state.sh"))
 ck("입력값을 셸에 바로 끼워 넣지 않는다", not re.search(r"run: .*\$\{\{ *(inputs|github\.event)", Y) and not any("${{ inputs" in r for r in re.findall(r"run: \|\n((?:          .*\n|\n)+)", Y)))
 sh = rd("story3d", "real", "push_state.sh")
 ck("기록은 앞 커밋에 잇는다(강제로 안 덮는다)", not re.search(r"push .*(--force|-f\b|\+)", sh) and '"$COMMIT:refs/heads/$B"' in sh and '"${P[@]}"' in sh)
+with tempfile.TemporaryDirectory() as tmp:                 # 두 일이 같은 때에 적어도 서로 지우지 않는다(진짜 git 으로)
+    g = lambda *c, cwd=tmp: subprocess.run(["git", *c], cwd=cwd, capture_output=True, text=True, env=dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t"))  # noqa: E731
+    g("init", "-q", "--bare", "far")
+    g("clone", "-q", "far", "me")
+    me = os.path.join(tmp, "me")
+
+    def put(name, files, *what):
+        d = os.path.join(tmp, name)
+        for f, t in files.items():
+            os.makedirs(os.path.dirname(os.path.join(d, f)) or d, exist_ok=True)
+            with open(os.path.join(d, f), "w") as h:
+                h.write(t)
+        return subprocess.run(["bash", os.path.join(RD, "push_state.sh"), d, "글", *what], cwd=me, capture_output=True, text=True, env=dict(os.environ, RUNNER_TEMP=tmp)).returncode
+    see = lambda: {f: g("--git-dir=far", "show", "data/real:" + f).stdout for f in g("--git-dir=far", "ls-tree", "-r", "--name-only", "data/real").stdout.split()}  # noqa: E731
+    r1 = put("a", {"state.json": "1", "bot.json": "1", "draft/x.json": "d"}, "state.json", "bot.json", "draft")
+    r2 = put("b", {"state.json": "1", "bot.json": "2", "eps/n/scene.py": "s"}, "bot.json", "eps", "draft")       # 쓰는 일: state.json 은 옛것을 들고 있다
+    r3 = put("c", {"state.json": "9", "bot.json": "1"}, "state.json")                                              # 올리는 일: bot.json 은 옛것을 들고 있다
+    ck("같은 때에 적어도 서로 지우지 않는다 · 없앤 폴더는 없어진다", [r1, r2, r3] == [0, 0, 0] and see() == {"state.json": "9", "bot.json": "2", "eps/n/scene.py": "s"}, [r1, r2, r3, see()])
+    ck("무엇을 바꿨는지 안 적으면 안 민다", put("d", {"state.json": "0"}) != 0)
 ck("찍는 도구 문법", all(ast.parse(rd("story3d", "real", f)) for f in ("kit.py", "props.py", "place.py", "render.py", "short.py", "daily.py")))
 
 print("✅ 전부 통과" if not FAIL else f"❌ {FAIL}개 실패")

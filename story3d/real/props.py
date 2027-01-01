@@ -1224,3 +1224,306 @@ def dokdo_light(w, p, h=14.):
     b = beam(w, 0, 2600, 170, 1.)
     b.location = w.v((x, y, z + h + 1.5))
     return b, z + h + 1.5
+
+
+# ── 얼음 · 물방울 · 빛줄기 · 아지랑이 (1/1 봇 시험 편에서 얼음이 플라스틱 상자, 더운 공기가 주황 얼룩으로 나와서 만들어 둔다) ──
+def ice(w, name="ice", tint=(.50, .74, .83), cloudy=.5):
+    """얼음 재질 — 속은 뿌옇고 가장자리는 맑고 겉은 젖어 번들거린다. cloudy 가 크면 더 하얗다."""
+    from kit import node
+    if ("ice", name) in w.mats:
+        return w.mats["ice", name]
+    m, nt = w.mat(name)
+    L = nt.links.new
+    pos = node(nt, "ShaderNodeNewGeometry").outputs["Position"]
+    n, rp = node(nt, "ShaderNodeTexNoise", Scale=2.6 / w.M, Detail=5., Roughness=.6, Distortion=.25), node(nt, "ShaderNodeValToRGB")
+    L(pos, n.inputs["Vector"])
+    e = rp.color_ramp.elements
+    e[0].position, e[0].color = .62 - .34 * cloudy, (*tint, 1)
+    e[1].position, e[1].color = .86 - .30 * cloudy, (.86, .93, .96, 1)
+    L(n.outputs[0], rp.inputs[0])
+    bs = node(nt, "ShaderNodeBsdfPrincipled", Roughness=.16, IOR=1.31)
+    bs.inputs["Transmission Weight"].default_value = .30
+    bs.inputs["Subsurface Weight"].default_value = .0
+    bs.inputs["Subsurface Radius"].default_value = (.5, .8, 1.)
+    bs.inputs["Subsurface Scale"].default_value = .12 * w.M
+    bs.inputs["Coat Weight"].default_value, bs.inputs["Coat Roughness"].default_value = .9, .03
+    vo, cr, cm, mx = node(nt, "ShaderNodeTexVoronoi", Scale=.9 / w.M, feature="DISTANCE_TO_EDGE"), node(nt, "ShaderNodeMapRange"), node(nt, "ShaderNodeMath", operation="MULTIPLY"), node(nt, "ShaderNodeMixRGB")
+    wb = node(nt, "ShaderNodeTexNoise", Scale=3.5 / w.M, Detail=4.)                     # 실금 — 군데군데만 하얗게
+    L(pos, wb.inputs["Vector"])
+    ad = node(nt, "ShaderNodeVectorMath", operation="MULTIPLY_ADD")
+    L(wb.outputs["Color"], ad.inputs[0])
+    ad.inputs[1].default_value = (.5 * w.M,) * 3
+    L(pos, ad.inputs[2])
+    L(ad.outputs[0], vo.inputs["Vector"])
+    cr.inputs[1].default_value, cr.inputs[2].default_value, cr.inputs[3].default_value, cr.inputs[4].default_value = 0., .008, .9, 0.
+    L(vo.outputs[0], cr.inputs[0])
+    L(cr.outputs[0], cm.inputs[0])
+    L(wb.outputs[0], cm.inputs[1])
+    L(cm.outputs[0], mx.inputs[0])
+    L(rp.outputs[0], mx.inputs[1])
+    mx.inputs[2].default_value = (.97, 1, 1, 1)
+    L(mx.outputs[0], bs.inputs["Base Color"])
+    L(mx.outputs[0], bs.inputs["Emission Color"])
+    bs.inputs["Emission Strength"].default_value = .10                                  # 속에서 빛이 도는 느낌
+    b = None
+    for sc, st, ds in ((5., .5, .03), (34., .35, .005)):
+        q = node(nt, "ShaderNodeTexNoise", Scale=sc / w.M, Detail=3.)
+        L(pos, q.inputs["Vector"])
+        k = node(nt, "ShaderNodeBump", Strength=st, Distance=ds * w.M)
+        L(q.outputs[0], k.inputs["Height"])
+        if b:
+            L(b.outputs[0], k.inputs["Normal"])
+        b = k
+    L(b.outputs[0], bs.inputs["Normal"])
+    w.mats["ice", name] = w.finish(m, bs.outputs[0])
+    return m
+
+
+def ice_block(w, p, size=(1.2, .8, .5), rot=0., seed=0, mat=None, parent=None, melt=.12):
+    """녹아서 모서리가 둥글어진 얼음 한 덩이. p 는 바닥 가운데. melt 가 크면 더 둥글다(0.05 갓 뜬 얼음 ~ 0.3 많이 녹은 얼음)."""
+    g, n = np.random.default_rng(100 + seed), 13
+    s = np.linspace(-1, 1, n)
+    a, b = np.meshgrid(s, s, indexing="ij")
+    o = np.ones_like(a)
+    P = np.concatenate([np.stack(q, -1).reshape(-1, 3) for q in ((a, b, o), (b, a, -o), (o, a, b), (-o, b, a), (b, o, a), (a, -o, b))])
+    h = np.asarray(size, "f8") / 2
+    r = melt * 2 * h.min()
+    X = np.sign(P) * np.abs(P) ** .8 * h
+    c = np.clip(X, -(h - r), h - r)
+    d = X - c
+    X = c + d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9) * r
+    f, q = g.uniform(1.2, 2.6, (4, 3)) / h.mean(), g.uniform(0, 6.3, (4, 3))
+    X = X + melt * .22 * h.min() * sum(np.sin(X @ np.diag(f[i]) + q[i]).prod(1, keepdims=True) * 1. for i in range(4)) * np.sign(P) * (np.abs(P) > .99)
+    X[:, 2] += h[2]
+    i, j = np.meshgrid(np.arange(n - 1), np.arange(n - 1), indexing="ij")
+    k = (i * n + j).ravel()
+    F = np.concatenate([np.stack([k, k + n, k + n + 1, k + 1], -1) + t * n * n for t in range(6)])
+    ob = w.mesh("ice", X * w.M, F, mat or ice(w))
+    ob.location, ob.rotation_euler.z = w.v(p), rot
+    if parent:
+        ob.parent = parent
+    return ob
+
+
+def clear(w, name="clear", tint=(.90, .96, 1.)):
+    """맑은 물과 유리 재질(물방울, 물병, 유리창) — 속은 비치고 가장자리가 희게 빛난다."""
+    from kit import node
+    if ("clear", name) in w.mats:
+        return w.mats["clear", name]
+    m, nt = w.mat(name)                                        # 진짜 굴절은 빛을 몇 번 못 꺾어 까만 테로 나온다. 그래서 비침과 가장자리 빛으로 흉내 낸다
+    L = nt.links.new
+    lw, pw, mu, t, gl, e, ad, mi = node(nt, "ShaderNodeLayerWeight", Blend=.5), node(nt, "ShaderNodeMath", operation="POWER"), node(nt, "ShaderNodeMath", operation="MULTIPLY_ADD"), node(nt, "ShaderNodeBsdfTransparent"), node(nt, "ShaderNodeBsdfGlossy", Roughness=.06), node(nt, "ShaderNodeEmission"), node(nt, "ShaderNodeAddShader"), node(nt, "ShaderNodeMixShader")
+    pw.inputs[1].default_value, mu.inputs[1].default_value, mu.inputs[2].default_value = 2.2, .72, .10
+    t.inputs[0].default_value = e.inputs[0].default_value = (*tint, 1)
+    e.inputs[1].default_value = .45
+    L(lw.outputs["Facing"], pw.inputs[0])
+    L(pw.outputs[0], mu.inputs[0])
+    L(mu.outputs[0], mi.inputs[0])
+    L(gl.outputs[0], ad.inputs[0])
+    L(e.outputs[0], ad.inputs[1])
+    L(t.outputs[0], mi.inputs[1])
+    L(ad.outputs[0], mi.inputs[2])
+    w.mats["clear", name] = w.finish(m, mi.outputs[0], False)
+    return m
+
+
+def puddle(w, p, size=(1., .7), seed=0, dark=.5):
+    """바닥에 번진 얇은 물 — 바닥이 비치고 젖어 짙어지며 빛을 되비춘다. p 는 바닥 높이."""
+    from kit import node
+    if ("puddle", dark) not in w.mats:
+        m, nt = w.mat("puddle")
+        L = nt.links.new
+        fr, t, gl, mi = node(nt, "ShaderNodeFresnel", IOR=1.5), node(nt, "ShaderNodeBsdfTransparent"), node(nt, "ShaderNodeBsdfGlossy", Roughness=.03), node(nt, "ShaderNodeMixShader")
+        t.inputs[0].default_value = (dark, dark * 1.02, dark * 1.05, 1)
+        _, b = w.bump(nt, 4. / w.M, .12, .004 * w.M, 2.)
+        L(b.outputs[0], gl.inputs["Normal"])
+        L(fr.outputs[0], mi.inputs[0])
+        L(t.outputs[0], mi.inputs[1])
+        L(gl.outputs[0], mi.inputs[2])
+        w.mats["puddle", dark] = w.finish(m, mi.outputs[0], False)
+    g = np.random.default_rng(seed)
+    a = np.linspace(0, 2 * np.pi, 90, endpoint=False)
+    r = 1 + sum(g.uniform(.05, .22) / k ** .6 * np.sin(k * a + g.uniform(0, 6.3)) for k in (2, 3, 4, 5, 7))
+    V = np.concatenate([[[0, 0, 0]], np.stack([np.cos(a) * r * size[0] / 2, np.sin(a) * r * size[1] / 2, a * 0], -1)])
+    o = w.mesh("puddle", V * w.M, [(0, 1 + i, 1 + (i + 1) % 90) for i in range(90)], w.mats["puddle", dark])
+    o.location, o.visible_shadow = w.v((p[0], p[1], p[2] + .004)), False
+    return o
+
+
+def drips(w, pts, floor, r=.018, gap=1.8, mat=None):
+    """물방울 — 자리마다 맺혀 부풀다가 똑 떨어지고, 바닥에 동그라미가 번진다. pts 는 맺히는 자리, floor 는 바닥 높이."""
+    m, rm = mat or clear(w), w.light("dripring", (.80, .88, .92), .8, .30)
+    R = np.random.default_rng(7)
+    D = [(w.ball(q, r, m, "drip"), w.ring((q[0], q[1], floor + .006), 1., .035, rm), q, R.uniform(0, gap)) for q in pts]
+    for b, o, _, _ in D:
+        o.visible_shadow = False
+
+    def go(t):
+        for b, o, q, f in D:
+            u = (t + f) % gap
+            hang, fall = gap * .62, math.sqrt(2 * max(.01, q[2] - floor) / 9.8)
+            k = min(1., u / hang)
+            s = .35 + .65 * k
+            v = u - hang
+            z = q[2] - r * s * .9 if v <= 0 else q[2] - r - 4.9 * v * v
+            b.hide_render = z < floor
+            b.location = w.v((q[0], q[1], max(z, floor)))
+            b.scale = (s, s, s * (1. + .30 * k if v <= 0 else 1.06))
+            e = v - fall
+            o.hide_render = not 0 < e < .4
+            o.scale = (max(.001, r * (1.5 + 9 * max(0., e))),) * 3
+    w.every(go)
+    return go
+
+
+GRASS = {"summer": ((.085, .17, .03), (.14, .24, .045), (.21, .27, .07)), "spring": ((.12, .20, .035), (.19, .28, .05), (.27, .32, .08)),
+         "fall": ((.25, .18, .06), (.34, .25, .09), (.42, .32, .13)), "winter": ((.27, .21, .12), (.35, .28, .17), (.42, .35, .23))}
+
+
+def meadow(w, box, n=90000, h=.2, top=None, skip=None, season="summer", seed=4, ground=True):
+    """풀밭 — 한 올씩 세운 풀. box=(x0, x1, y0, y1) 미터. top(x, y) 는 땅 높이(안 주면 평평), skip(x, y) 가 참인 데는 비운다(길, 집터).
+    한 평(3.3제곱미터)에 천 올은 돼야 안 성기다. 카메라 앞 폭 12 · 깊이 14미터에 n=90000 h=.2, 그 뒤는 n=50000 h=.5 로 두 번 부른다."""
+    R = np.random.default_rng(seed)
+    G = [w.paint(f"grass{season}{i}", c, .8) for i, c in enumerate(GRASS[season])]
+    x0, x1, y0, y1 = box
+    top = top or (lambda x, y: 0 * x)
+    if ground:
+        k = 40
+        X, Y = np.meshgrid(np.linspace(x0, x1, k), np.linspace(y0, y1, k))
+        i = np.arange(k * k).reshape(k, k)
+        w.mesh("turf", np.stack([X, Y, top(X, Y)], -1).reshape(-1, 3) * w.M, np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4),
+               w.paint(f"turf{season}", tuple(.55 * c for c in GRASS[season][0]), .95, bump=(6, .8, .04)))
+    x, y = R.uniform(x0, x1, n), R.uniform(y0, y1, n)
+    if skip is not None:
+        q = ~np.asarray(skip(x, y), bool)
+        x, y = x[q], y[q]
+    which, z = R.choice(3, len(x), p=(.45, .38, .17)), top(x, y)
+    for k, m in enumerate(G):
+        s = which == k
+        c = int(s.sum())
+        if not c:
+            continue
+        H, f = h * R.uniform(.5, 1.25, c), R.uniform(0, np.pi, c)
+        d = np.stack([np.cos(f), np.sin(f), 0 * f], -1) * h * .085
+        b = np.stack([x[s], y[s], z[s] - .03], -1)
+        t = b + np.stack([R.normal(0, .38, c) * H, R.normal(0, .38, c) * H, H], -1)
+        w.mesh("grass", np.stack([b - d, b + d, t], 1).reshape(-1, 3) * w.M, np.arange(3 * c).reshape(c, 3), m)
+
+
+def hills(w, near=380., h=62., season="summer", trees=260, seed=6):
+    """눈높이 장면의 뒤 — 빙 둘러선 산과 그 앞의 나무들. 진짜 땅을 안 받는 들판 장면에 쓴다."""
+    R = np.random.default_rng(seed)
+    a, k = np.meshgrid(np.linspace(0, 2 * np.pi, 300), np.linspace(0, 1, 16))
+    H = np.clip(1 + .42 * np.sin(3 * a + seed) + .29 * np.sin(7 * a + 2) + .15 * np.sin(17 * a) + .08 * np.sin(31 * a + 1), .22, 3) * h
+    r = near * (1 + 1.25 * k)
+    z = H * np.sin(k * np.pi / 2) ** .8 * (1 + .10 * np.sin(23 * a + 9 * k) + .06 * np.sin(47 * a - 14 * k)) - 1
+    i = np.arange(300 * 16).reshape(16, 300)
+    w.mesh("hills", np.stack([r * np.cos(a), r * np.sin(a), z], -1).reshape(-1, 3) * w.M, np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4),
+           w.paint(f"hill{season}", {"fall": (.16, .10, .035), "winter": (.14, .12, .09)}.get(season, (.045, .095, .04)), .95, bump=(1, .6, 1.)))
+    if trees and season != "winter":
+        b, d = R.uniform(0, 2 * np.pi, trees), R.uniform(.28, .6, trees) * near
+        w.scatter("tree", np.stack([d * np.cos(b), d * np.sin(b), 0 * b], -1), [w._tree(q, None, False) for q in range(4)], 4.5, w.paint(f"leaf{season}", (.30, .15, .03) if season == "fall" else (.05, .12, .025), .9))
+
+
+def rain(w, box, floor=0., n=2600, rings=260, speed=8., slant=.06, r=.0035, long=.34, hard=.36, seed=3):
+    """비 — 가는 빗줄기가 쏟아지고 바닥이나 물에 동그라미가 번진다. box=((x0, x1), (y0, y1), (z0, z1)) 는 카메라 앞에 보이는 만큼만(미터).
+    카메라에서 1미터 안은 비워 둔다. 굵은 비는 n 과 hard(짙기)를 올린다. 멀리 보는 큰 장면은 r · long 을 거리만큼 키운다."""
+    R = np.random.default_rng(seed)
+    (x0, x1), (y0, y1), (z0, z1) = box
+    H = z1 - z0
+    X, Y, F = R.uniform(x0, x1, n), R.uniform(y0, y1, n), R.uniform(0, 1, n)
+    G, W = R.uniform(.85, 1.2, n), R.uniform(.6, 1.3, n)
+    tri = np.stack([np.cos(np.arange(3) * 2.0944), np.sin(np.arange(3) * 2.0944)], -1)
+
+    def drops(t):
+        z = z1 - ((F + t * speed * G / H) % 1.) * H
+        V = np.empty((n, 6, 3), "f4")
+        for e, dz in ((0, 0.), (3, 1.)):                         # 세모 기둥. 위 끝은 뾰족하게
+            k = (r * W * (1. if e == 0 else .25))[:, None]
+            V[:, e:e + 3, 0] = X[:, None] + tri[None, :, 0] * k + slant * (z1 - z + dz * 0)[:, None] - slant * dz * long
+            V[:, e:e + 3, 1] = Y[:, None] + tri[None, :, 1] * k
+            V[:, e:e + 3, 2] = (z + dz * long * W)[:, None]
+        return V.reshape(-1, 3) * w.M
+    b = np.arange(n)[:, None, None] * 6
+    f = (b + np.array([(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)])[None]).reshape(-1, 4)
+    o = w.mesh("rain", drops(0.), f, w.light("rain", (.80, .88, .95), .9, hard))
+    sg = 20
+    a = np.arange(sg) / sg * 2 * np.pi
+    cs = np.stack([np.cos(a), np.sin(a), 0 * a], -1)
+    rf = R.uniform(0, 1, rings)
+    rs = R.uniform(.05, .13, rings)
+
+    def rip(t):
+        u = rf + t * 1.5
+        c, u = np.floor(u), u % 1.
+        q = np.abs(np.sin((np.arange(rings) + 1) * 12.9898 + c * 78.233) * 43758.5453) % 1.        # 번질 때마다 자리를 옮긴다
+        v = np.abs(np.sin((np.arange(rings) + 1) * 39.346 + c * 11.135) * 24634.6345) % 1.
+        P = np.stack([x0 + (x1 - x0) * q, y0 + (y1 - y0) * v, 0 * q + floor + .004], -1)
+        R0 = rs * (.15 + u)
+        wd = .007 * (1 - u) * (rs / .09)
+        V = np.concatenate([P[:, None] + cs[None] * (R0 - wd)[:, None, None], P[:, None] + cs[None] * (R0 + wd)[:, None, None]], 1)
+        return V.reshape(-1, 3) * w.M
+    i = np.arange(sg)
+    rb = np.arange(rings)[:, None, None] * 2 * sg
+    rq = (rb + np.stack([i, (i + 1) % sg, (i + 1) % sg + sg, i + sg], -1)[None]).reshape(-1, 4)
+    g = w.mesh("rainring", rip(0.), rq, w.light("rainring", (.82, .90, .95), .8, min(1., hard * 1.3)))
+    for q in (o, g):
+        q.visible_shadow = False
+
+    def go(t):
+        for q, h in ((o, drops), (g, rip)):
+            q.data.vertices.foreach_set("co", h(t).astype("f4").ravel())
+            q.data.update()
+    w.every(go)
+    return o
+
+
+def shaft(w, top, bottom, r=.3, r2=None, color=(1, .95, .82), power=.5, name="shaft"):
+    """창이나 구멍으로 들어오는 빛줄기 — 가장자리와 아래로 갈수록 스르르 없어진다. 세기는 w.vals[name].default_value."""
+    from kit import node
+    from mathutils import Vector
+    if ("shaft", name) not in w.mats:
+        m, nt = w.mat(name)
+        L = nt.links.new
+        M_ = lambda op, **k: node(nt, "ShaderNodeMath", operation=op)  # noqa: E731
+        lw, tc, sp, iv, pw, fd, a, b = node(nt, "ShaderNodeLayerWeight", Blend=.5), node(nt, "ShaderNodeTexCoord"), node(nt, "ShaderNodeSeparateXYZ"), M_("SUBTRACT"), M_("POWER"), M_("POWER"), M_("MULTIPLY"), M_("MULTIPLY")
+        iv.inputs[0].default_value, pw.inputs[1].default_value, fd.inputs[1].default_value, b.inputs[1].default_value = 1., 4., 1.2, power
+        L(lw.outputs["Facing"], iv.inputs[1])
+        L(iv.outputs[0], pw.inputs[0])
+        L(tc.outputs["Generated"], sp.inputs[0])
+        L(sp.outputs[2], fd.inputs[0])
+        L(pw.outputs[0], a.inputs[0])
+        L(fd.outputs[0], a.inputs[1])
+        L(a.outputs[0], b.inputs[0])
+        e, t, ad = node(nt, "ShaderNodeEmission"), node(nt, "ShaderNodeBsdfTransparent"), node(nt, "ShaderNodeAddShader")
+        e.inputs[0].default_value = (*color, 1)
+        L(b.outputs[0], e.inputs[1])
+        L(e.outputs[0], ad.inputs[0])
+        L(t.outputs[0], ad.inputs[1])
+        w.vals[name] = b.inputs[1]
+        w.mats["shaft", name] = w.finish(m, ad.outputs[0], False)
+    d = np.asarray(top, "f8") - np.asarray(bottom, "f8")
+    o = lathe(w, [(r2 or r * 1.5, 0), (r, float(np.linalg.norm(d)))], w.mats["shaft", name], bottom, "shaft")
+    o.rotation_mode, o.rotation_quaternion, o.visible_shadow = "QUATERNION", Vector(d).to_track_quat("Z", "Y"), False
+    return o
+
+
+def motes(w, paths, n=420, r=.011, name="warm", color=(1, .62, .30), power=2.2, speed=.22, spread_=.16):
+    """알갱이가 길을 따라 둥실둥실 흘러간다 — 더운 공기가 구멍으로 빠져나가는 것, 찬바람이 드는 것(color=(.75, .90, 1)), 냄새나 먼지. paths 는 [(x, y, z), ...] 몇 줄, go(t, k) 의 k 는 0~1 양."""
+    g = np.random.default_rng(6)
+    A = []
+    for q in paths:                                            # 길마다 같은 간격 60점으로
+        q = np.asarray(q, "f8")
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+        A.append(np.stack([np.interp(np.linspace(0, s[-1], 60), s, q[:, i]) for i in range(3)], -1))
+    A, wh, f, v, off, ph = np.array(A), g.integers(0, len(paths), n), g.uniform(0, 1, n), g.uniform(.7, 1.3, n), g.normal(0, spread_, (n, 3)), g.uniform(0, 6.3, (n, 3))
+    ob = w.dots(np.zeros((n, 3)) + (0, 0, -999), r, w.light(name, color, power), name)
+
+    def go(t, k=1.):
+        u = (f + t * speed * v) % 1
+        i = np.minimum(58, (u * 59).astype(int))
+        P = A[wh, i] + (A[wh, i + 1] - A[wh, i]) * (u * 59 - i)[:, None]
+        P = P + off * (1 - u[:, None] ** 2 * .7) + .05 * np.sin(1.7 * t * v[:, None] + ph)
+        P[np.arange(n) >= n * k] = (0, 0, -999)
+        w.set_dots(ob, P)
+    return go

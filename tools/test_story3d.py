@@ -471,7 +471,7 @@ make, up = wf.split("\n  upload:\n")[0], wf.split("\n  upload:\n")[1].split("\n 
 shoot = make.split("\n  shoot:\n")[1].split("\n  finish:\n")[0]
 fin = make.split("\n  finish:\n")[1]
 nxt = wf.split("\n  next:\n")[1]
-ck("끄기 변수 · 달 한도 · 편 한도 · 모델", all(x in wf for x in ("vars.STORY3D || '1'", "vars.STORY_MONTH_USD || '165'", "vars.STORY_EP_USD || '5'",
+ck("끄기 변수 · 달 한도 · 편 한도 · 모델", all(x in wf for x in ("vars.STORY3D || '1'", "vars.STORY_MONTH_USD || '150'", "vars.STORY_EP_USD || '5'",
    "vars.STORY_MODEL || 'claude-opus-5-6'", "vars.STORY_SCENE_MODEL || 'claude-sonnet-5-6'")))
 ck("손으로 고르는 꼴 목록이 shapes.py 와 같다", set(re.search(r"options: \[\"\", ([^\]]+)\]", wf).group(1).split(", ")) == set(SH.SHAPES))
 ck("유튜브 토큰은 봇이 쓴 장면을 찍는 잡에 없다 · API 키는 쓰는 단계 한 곳에만", "YT_TOKEN" not in make and "YT_TOKEN" in up and wf.count("secrets.ANTHROPIC_API_KEY") == 1

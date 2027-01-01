@@ -89,11 +89,11 @@ def _story_stock(today: dt.date) -> str:
 
 
 def _real_row(ch: str, today: dt.date) -> dict:
-    """18:00 새 화질 쇼츠(2주 시험) — 날짜표가 끝나면 저절로 멈춘다."""
+    """18:00 새 화질 쇼츠 — 미리 만든 편(날짜표)이 끝나면 봇이 써 둔 편이 끝없이 나간다(tools/real_api.py · wb-real-write.yml)."""
     with open(os.path.join(ROOT, "story3d", "real", "plan.json"), encoding="utf-8") as f:
         on = [dt.date.fromisoformat(x["on"]) for x in json.load(f)]
-    return _row(ch, "wb_real", f"18:00 새 화질 쇼츠(2주 시험 {len(on)}편 · wb-real.yml)", "trial", max(on), sum(d >= today for d in on),
-                judge=dt.date(2027, 1, 16), refill="story3d/real/plan.json 에 편(story3d/real/eps) — 판정(pulse_experiments 'real-scene')이 '이어 간다'일 때만")
+    return _row(ch, "wb_real", "18:00 새 화질 쇼츠(wb-real.yml)", "open",
+                note=f"미리 만든 편 {sum(d >= today for d in on)}편({max(on):%m/%d}까지) · 그 뒤로는 봇이 써 둔 편(data/real 의 bot.json)" if max(on) >= today else "봇이 써 둔 편이 나간다(data/real 의 bot.json)")
 
 
 def _row(ch: str, id_: str, name: str, limit: str, last: dt.date | None = None, left: int | None = None,
