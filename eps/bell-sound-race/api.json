@@ -1,0 +1,77 @@
+{
+ "model": "claude-opus-5-6",
+ "scene_model": "claude-sonnet-5-6",
+ "effort": "medium",
+ "usd": 3.226,
+ "drop": false,
+ "runs": [
+  {
+   "at": "2026-12-28 08:39",
+   "tokens": {
+    "claude-sonnet-5-6|batch": {
+     "input": 42,
+     "cache_write": 182611,
+     "cache_read": 592224,
+     "output": 37076,
+     "web_search": 10,
+     "calls": 6
+    },
+    "claude-opus-5-6|batch": {
+     "input": 30,
+     "cache_write": 97323,
+     "cache_read": 136347,
+     "output": 20630,
+     "web_search": 9,
+     "calls": 5
+    }
+   },
+   "usd": 1.38,
+   "error": "RuntimeError: 장면 bell: 4번 고쳐도 기계 검사를 못 넘었다 — 깜빡임 0010.86초: 한 프레임 사이에 화면이 확 바뀐다. 카메라가 너무 빠르거나(더 천천히), 난수나 쌓아 가는 값, 겹친 판 때문이다"
+  },
+  {
+   "at": "2026-12-28 09:31",
+   "tokens": {
+    "claude-sonnet-5-6|batch": {
+     "input": 16,
+     "cache_write": 33801,
+     "cache_read": 124530,
+     "output": 29300,
+     "web_search": 0,
+     "calls": 4
+    }
+   },
+   "usd": 0.22,
+   "error": "RuntimeError: 장면 bell: 4번 고쳐도 기계 검사를 못 넘었다 — 깜빡임 0005.43초: 한 프레임 사이에 화면이 확 바뀐다. 카메라가 너무 빠르거나(더 천천히), 난수나 쌓아 가는 값, 겹친 판 때문이다"
+  },
+  {
+   "at": "2026-12-28 16:45",
+   "tokens": {
+    "claude-sonnet-5-6|batch": {
+     "input": 16,
+     "cache_write": 51695,
+     "cache_read": 97209,
+     "output": 28050,
+     "web_search": 0,
+     "calls": 4
+    }
+   },
+   "usd": 0.249,
+   "error": "RuntimeError: 장면 bell: 4번 고쳐도 기계 검사를 못 넘었다 — 깜빡임 0010.86초: 한 프레임 사이에 화면이 확 바뀐다. 카메라가 너무 빠르거나(더 천천히), 난수나 쌓아 가는 값, 겹친 판 때문이다"
+  },
+  {
+   "at": "2026-12-29 05:12",
+   "tokens": {
+    "claude-sonnet-5-6|batch": {
+     "input": 120,
+     "cache_write": 303813,
+     "cache_read": 713170,
+     "output": 146767,
+     "web_search": 0,
+     "calls": 30
+    }
+   },
+   "usd": 1.377,
+   "error": null
+  }
+ ]
+}

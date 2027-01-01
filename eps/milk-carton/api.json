@@ -1,0 +1,32 @@
+{
+ "model": "claude-opus-5-6",
+ "scene_model": "claude-sonnet-5-6",
+ "effort": "medium",
+ "usd": 2.899,
+ "drop": false,
+ "runs": [
+  {
+   "at": "2026-12-29 11:29",
+   "tokens": {
+    "claude-sonnet-5-6|batch": {
+     "input": 138,
+     "cache_write": 550442,
+     "cache_read": 1154283,
+     "output": 172430,
+     "web_search": 10,
+     "calls": 32
+    },
+    "claude-opus-5-6|batch": {
+     "input": 32,
+     "cache_write": 105558,
+     "cache_read": 155640,
+     "output": 23027,
+     "web_search": 11,
+     "calls": 6
+    }
+   },
+   "usd": 2.899,
+   "error": null
+  }
+ ]
+}
