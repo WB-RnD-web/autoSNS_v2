@@ -1,0 +1,171 @@
+name: 왕별이 새 화질 쇼츠 쓰기 — 긴 영상에서 이야기 고르기 · 대본 · 장면(Claude API) → 곳간
+
+# 2027-01-01 사용자 "api key를 활용해서 자동으로 돌아가게 만드는게 최종 목표거든?? … 그냥 계속 자동사냥하듯 자동공장 굴러가듯 돌아가야하는거야! … api key 크레딧 잘 계산하고!"
+# 곳간(data/real 의 bot.json · eps/)이 닷새 앞까지 안 차 있으면 한 편을 쓰고, 다 쓰면 저를 다시 불러 찰 때까지 이어 간다. 찍어서 올리는 일은 wb-real.yml.
+#   write  이야기 고르기 → 대본 → 소리 내어 읽기 → 사실 견주기 → 땅 → 장면 → 찍어 보고 고치기 → 마지막 눈(tools/real_api.py)
+#   save   곳간에 넣고 쓴 돈을 적는다(쓰기 권한은 이 일에만 · 봇이 쓴 코드를 돌리지 않는다)
+#   next   더 써야 하면 저를 다시 부른다
+# 돈: 달 한도 REAL_MONTH_USD(기본 40) · 편 한도 REAL_EP_USD(기본 2.5) · 배치로 물어 토큰 값 절반. 긴 영상(STORY_MONTH_USD 150)과 합쳐 200달러를 안 넘게 story3d/real/daily.py need 가 본다.
+#   달 끝 열흘에는 긴 영상이 못 쓰고 남길 크레딧까지 셈해 다음 달 치를 미리 쓴다(남은 크레딧은 다음 달로 안 넘어간다).
+# 마지막 눈이 3점을 못 준 편은 버린다(올리지 않는다). 같은 이야기로 두 번 버리면 다시 안 고른다.
+# 끄기: 레포 변수 REAL_WRITE=0(새로 쓰는 것만) · REAL_SHORTS=0(올리는 것까지). 손으로: Run workflow(곳간이 차 있어도 한 편 쓴다 · pair 에 긴 영상 이름을 적으면 그 이야기로).
+
+on:
+  schedule:
+    - cron: "37 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      pair:
+        description: "이 긴 영상으로 쓰기(비우면 봇이 고른다)"
+        type: string
+        default: ""
+      chain:
+        description: "(워크플로가 저를 이어 부를 때만 쓴다)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wb-real-write
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Seoul
+  PYTHONUTF8: "1"
+  REAL_MONTH_USD: ${{ vars.REAL_MONTH_USD || '40' }}
+  REAL_EP_USD: ${{ vars.REAL_EP_USD || '2.5' }}
+
+jobs:
+  write:
+    if: (vars.REAL_WRITE || '1') != '0' && (vars.REAL_SHORTS || '1') != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350          # 배치를 기다리느라 길다(물음 열다섯쯤). 2시간 50분이 지나면 바로 묻는다(STORY_HOURS)
+    outputs:
+      go: ${{ steps.need.outputs.go }}
+    env:
+      REAL_MODEL: ${{ vars.REAL_MODEL || 'claude-opus-5-6' }}
+      REAL_SCENE_MODEL: ${{ vars.REAL_SCENE_MODEL || 'claude-opus-5-6' }}
+      REAL_CHECK_MODEL: ${{ vars.REAL_CHECK_MODEL || 'claude-sonnet-5-6' }}
+      REAL_EFFORT: ${{ vars.REAL_EFFORT || 'medium' }}
+      STORY_BATCH: ${{ vars.STORY_BATCH || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: 지금 더 써야 하나
+        id: need
+        env:
+          HAND: ${{ github.event_name == 'workflow_dispatch' && !inputs.chain }}
+        run: |
+          set -euo pipefail
+          R="$RUNNER_TEMP"; mkdir -p "$R/state" "$R/story" "$R/radar"
+          for X in real:state story3d:story trend-radar:radar; do      # 공개 레포라 자격 없이 읽는다. 못 읽으면 멈춘다(빈 기록으로 쓰지 않게)
+            git fetch -q --no-tags --depth=1 origin "data/${X%%:*}" && git archive FETCH_HEAD | tar -x -C "$R/${X##*:}"
+          done
+          F=""; if [ "$HAND" = "true" ]; then F="--force"; fi
+          python3 story3d/real/daily.py need --state "$R/state" --story "$R/story/state.json" --radar "$R/radar" $F | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.need.outputs.go == '1'
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          node-version: "22"
+      - name: 의존성(블렌더 · 목소리 · 글자 · ffmpeg)
+        if: steps.need.outputs.go == '1'
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
+          python -m pip install -q -r story3d/requirements.txt -r story3d/real/requirements.txt
+          cd story3d/kit && npm install --no-audit --no-fund --silent && npx playwright install --with-deps chromium
+      - name: 테스트(깨진 코드로는 쓰지 않는다)
+        if: steps.need.outputs.go == '1'
+        run: python tools/test_real_shorts.py && python tools/test_real_api.py
+      - name: 한 편 쓰기(Claude API)
+        id: write
+        if: steps.need.outputs.go == '1'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SLOT: ${{ steps.need.outputs.slot }}
+          PAIR: ${{ inputs.pair }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::시크릿 ANTHROPIC_API_KEY 없음"; exit 1; fi
+          R="$RUNNER_TEMP"
+          if [ -d "$R/state/draft" ] && [ -z "$PAIR" ]; then mv "$R/state/draft" "$R/ep"; fi        # 쓰다 만 편이 있으면 이어서
+          python tools/real_api.py write --out "$R/ep" --work "$R/w" --state "$R/state" --story "$R/story" --radar "$R/radar" --slot "$SLOT" --pair "$PAIR"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.write.outcome != 'skipped' && steps.write.outcome != ''
+        with:
+          name: real-wrote
+          path: |
+            ${{ runner.temp }}/ep
+          retention-days: 14
+          overwrite: true
+      - name: 찍어 본 사진 보관(고칠 때 보려고)
+        uses: actions/upload-artifact@v4
+        if: always() && steps.write.outcome != 'skipped' && steps.write.outcome != ''
+        with:
+          name: real-look-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/w/sheet_*.jpg
+            ${{ runner.temp }}/w/map_*.jpg
+          retention-days: 14
+          if-no-files-found: ignore
+
+  save:
+    needs: write
+    if: always() && needs.write.result != 'skipped' && needs.write.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write            # data/real 에만 민다
+    outputs:
+      more: ${{ steps.save.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        if: needs.write.outputs.go == '1'
+        continue-on-error: true
+        with:
+          name: real-wrote
+          path: ${{ runner.temp }}/ep
+      - name: 곳간에 넣고 돈 적기(data/real · 앞 커밋에 잇는다)
+        id: save
+        run: |
+          set -euo pipefail
+          R="$RUNNER_TEMP"; mkdir -p "$R/story" "$R/radar"
+          git fetch -q --no-tags --depth=1 origin data/story3d && git archive FETCH_HEAD state.json | tar -x -C "$R/story"
+          git fetch -q --no-tags --depth=1 origin data/trend-radar && git archive FETCH_HEAD registry.json | tar -x -C "$R/radar"
+          mkdir -p "$R/state"; git fetch -q --no-tags --depth=1 origin data/real && git archive FETCH_HEAD | tar -x -C "$R/state"
+          SAY="며칠에 한 편"
+          if [ -f "$R/ep/bot.json" ]; then SAY=$(python3 story3d/real/daily.py stock --state "$R/state" --ep "$R/ep"); fi
+          python3 story3d/real/daily.py need --state "$R/state" --story "$R/story/state.json" --radar "$R/radar" | tee "$R/need"
+          bash story3d/real/push_state.sh "$R/state" "곳간: $SAY" bot.json eps draft       # 이 셋은 여기서만 적는다
+          echo "more=$(sed -n 's/^go=//p' "$R/need")" >> "$GITHUB_OUTPUT"
+          { echo "$SAY"; cat "$R/need"; } >> "$GITHUB_STEP_SUMMARY"
+
+  next:
+    needs: [write, save]
+    # 손으로 한 편만 돌린 것이면 잇지 않는다. 고장으로 멈춘 것도 잇지 않는다(다음 예약이 다시 본다)
+    if: needs.write.outputs.go == '1' && needs.write.result == 'success' && needs.save.outputs.more == '1' && (github.event_name == 'schedule' || inputs.chain)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write             # 이 워크플로를 다시 부르는 데만 쓴다
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: 곳간이 찰 때까지 이어서
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run wb-real-write.yml --ref main -f chain=true

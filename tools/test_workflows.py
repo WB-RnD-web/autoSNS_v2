@@ -134,9 +134,11 @@ print("\n── 4. 쓰기 권한은 데이터 브랜치·맥박 PR 브랜치 워
 # (12/6 지운 것: 옛 맥박 PR 브랜치 pulse.yml · 인스타 API 판 · NT 트렌드 편 · 고양이 매일판 — 다 접은 것)
 WRITERS = {"trend-radar.yml": "data/trend-radar", "pulse-api.yml": "data/pulse-api", "scout-api.yml": "data/scout",
            "wb-story.yml": "data/story3d",      # ★12/26 3D 이야기 — push 는 story3d/push_state.sh 한 곳에만 있다
-           "wb-real.yml": "data/real"}          # ★12/29 새 화질 쇼츠 — push 는 story3d/real/push_state.sh 한 곳에만 있다
+           "wb-real.yml": "data/real",          # ★12/29 새 화질 쇼츠 — push 는 story3d/real/push_state.sh 한 곳에만 있다
+           "wb-real-write.yml": "data/real"}    # ★1/1 그 쇼츠를 쓰는 봇 — 같은 push_state.sh 로 곳간에 넣는다
 _sh = {w: open(os.path.join(ROOT, *p), encoding="utf-8").read() for w, p in (
-    ("wb-story.yml", ("story3d", "push_state.sh")), ("wb-real.yml", ("story3d", "real", "push_state.sh")))}
+    ("wb-story.yml", ("story3d", "push_state.sh")), ("wb-real.yml", ("story3d", "real", "push_state.sh")),
+    ("wb-real-write.yml", ("story3d", "real", "push_state.sh")))}
 _w = sorted(n for n, t in flows.items() if re.search(r"(?m)^\s*contents:\s*write", t))
 ck("contents: write 는 WRITERS(트렌드 레이더·맥박·웹 정찰·3D 이야기·새 화질 쇼츠 — 데이터 브랜치)에만", _w == sorted(WRITERS), str(_w))
 for _wf, _br in WRITERS.items():

@@ -12,6 +12,7 @@ import json
 import os
 import sys
 import time
+import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -56,6 +57,7 @@ def main():
     ap.add_argument("--look", nargs="*")
     ap.add_argument("--at", help="영상 시각 몇 군데만(초, 쉼표)")
     ap.add_argument("--pins", type=int, default=0, help="찍지 않고 이름표 자리만 N장마다 적는다(short.py labels 로 본다)")
+    ap.add_argument("--keep", action="store_true", help="한 장면이 멈춰도 나머지는 찍는다(봇이 찍어 볼 때). 멈춘 장면이 있으면 3으로 끝난다")
     ap.add_argument("--out", default="frames")
     a = ap.parse_args()
     ep, work = os.path.abspath(a.ep), os.path.abspath(a.work)
@@ -75,26 +77,40 @@ def main():
         todo = {nm: sorted({min(cnt - 1, max(0, round(float(x) * a.fps) - f0)) for x in a.at.split(",") if s[1] <= float(x) < s[2] or (float(x) >= T.end and s is S[-1])}) for s, (nm, f0, cnt) in zip(S, FR)}
     if a.pins:
         todo = {nm: list(range(0, cnt, a.pins)) for nm, _, cnt in FR}
+    broke = []
     for (nm, t0, t1), (_, f0, cnt) in zip(S, FR):
         if not todo.get(nm):
             continue
-        d = os.path.join(work, a.out, nm)
-        os.makedirs(d, exist_ok=True)
+        try:
+            shoot(a, m, T, nm, t0, t1, cnt, todo[nm], work, W, H)
+        except Exception:  # noqa: BLE001
+            if not a.keep:
+                raise
+            broke.append(nm)
+            print(f"✗ 장면 {nm}\n{traceback.format_exc()}✗ 끝", flush=True)
+    sys.exit(3 if broke else 0)
+
+
+def shoot(a, m, T, nm, t0, t1, cnt, todo, work, W, H):
+    """장면 하나."""
+    import bpy
+    d = os.path.join(work, a.out, nm)
+    os.makedirs(d, exist_ok=True)
+    t = time.time()
+    w = getattr(m, "shot_" + nm)(T, t0, t1 - t0)       # World 를 돌려준다
+    w.ready(W, H, a.spp, getattr(m, "BOUNCES", 5))
+    print(f"장면 {nm} 짓기 {time.time() - t:.0f}초", flush=True)
+    for f in todo:
         t = time.time()
-        w = getattr(m, "shot_" + nm)(T, t0, t1 - t0)       # World 를 돌려준다
-        w.ready(W, H, a.spp, getattr(m, "BOUNCES", 5))
-        print(f"장면 {nm} 짓기 {time.time() - t:.0f}초", flush=True)
-        for f in todo[nm]:
-            t = time.time()
-            pins = w.pose(f / a.fps)
-            out = os.path.join(d, f"{f:04d}.jpg")
-            if not a.pins:
-                w.sc.render.filepath = out
-                bpy.ops.render.render(write_still=True)
-            with open(out[:-3] + "json", "w", encoding="utf-8") as q:
-                json.dump(pins, q, ensure_ascii=False)
-            if not a.pins:
-                print(f"장 {nm} {f}/{cnt} {time.time() - t:.1f}초", flush=True)
+        pins = w.pose(f / a.fps)
+        out = os.path.join(d, f"{f:04d}.jpg")
+        if not a.pins:
+            w.sc.render.filepath = out
+            bpy.ops.render.render(write_still=True)
+        with open(out[:-3] + "json", "w", encoding="utf-8") as q:
+            json.dump(pins, q, ensure_ascii=False)
+        if not a.pins:
+            print(f"장 {nm} {f}/{cnt} {time.time() - t:.1f}초", flush=True)
 
 
 if __name__ == "__main__":

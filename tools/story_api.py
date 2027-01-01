@@ -415,7 +415,7 @@ def ask_json(bot: Bot, system: str, msgs: list[dict], label: str, check, tries: 
         if not errs:
             return d
         print("     " + "\n     ".join(x[:200] for x in errs[:12]), flush=True)
-        msgs.append(user("코드가 돌린 검사에서 걸렸다. " + ("고칠 것만 JSON 으로 낸다(set · edits).\n" if merge and d else "고쳐서 JSON 전체를 다시 낸다.\n") + bullets(errs[:40])))
+        msgs.append(user("코드가 돌린 검사에서 걸렸다. " + ("앞에서 낸 고침은 이미 대본에 얹었다. 그 위에서 더 고칠 것만 JSON 으로 낸다(set · edits).\n" if merge and d else "고쳐서 JSON 전체를 다시 낸다.\n") + bullets(errs[:40])))
     raise RuntimeError(f"{label}: {tries}번 고쳐도 검사를 못 넘었다 — {errs[0]}")
 
 

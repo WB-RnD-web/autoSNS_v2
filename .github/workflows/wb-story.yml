@@ -13,7 +13,7 @@ name: 왕별이 3D 이야기 — 주제 찾기 · 대본 · 사실 확인 · 3D 
 # 화면: 12/31 릴스에서 배운 새 화면(story3d/kit/look.js). 한 장 찍는 데 두 배 넘게 걸려서 네 대로 나눴다. 예전 화면으로 돌리기: 레포 변수 STORY_LOOK=0.
 # 사용자는 공개 전에 유튜브 스튜디오에서 미리 볼 수 있다(예약됨으로 보인다). 마음에 안 들면 거기서 지우면 된다.
 # 기록: data/story3d 브랜치(state.json · 봇이 쓴 편 · 쓰던 편). 고아 커밋 하나로 강제. ⚠️ main·routine/* 에는 아무것도 올리지 않는다.
-# 돈: 달 한도 STORY_MONTH_USD(기본 165)를 날짜만큼 나눠 쓴다 · 편 한도 STORY_EP_USD(기본 5) · 한 칸에 다섯 번까지. 결제 수단이 없어 크레딧이 바닥나면 거절될 뿐이다.
+# 돈: 달 한도 STORY_MONTH_USD(기본 150)를 날짜만큼 나눠 쓴다 · 편 한도 STORY_EP_USD(기본 5) · 한 칸에 다섯 번까지. 결제 수단이 없어 크레딧이 바닥나면 거절될 뿐이다.
 # 모델: 대본과 사실 확인 STORY_MODEL(Opus) · 주제 찾기와 장면 STORY_SCENE_MODEL(Sonnet).
 # 끄기: 레포 변수 STORY3D=0. 비밀은 필요한 단계에만 준다 — 봇이 쓴 장면을 찍는 일과 유튜브 토큰은 다른 잡이다.
 # 손으로: Run workflow → topic 에 주제를 적으면 그걸로 쓴다(꼴은 봇이 주제에 맞는 것으로 · shape 에 적으면 그 꼴로). no_upload 를 켜면 올리지 않고 영상만 아티팩트로 남긴다.
@@ -57,7 +57,7 @@ env:
   PYTHONUTF8: "1"
   DATA_BRANCH: data/story3d
   STORY_SLOTS: ${{ vars.STORY_SLOTS || '20:00,12:50' }}
-  STORY_MONTH_USD: ${{ vars.STORY_MONTH_USD || '165' }}
+  STORY_MONTH_USD: ${{ vars.STORY_MONTH_USD || '150' }}
   STORY_LOOK: ${{ vars.STORY_LOOK || '1' }}
 
 jobs:

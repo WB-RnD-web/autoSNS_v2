@@ -149,13 +149,10 @@ def shot_beach(T, t0, dur):
             w.mesh("para", np.array(v) * w.M, [(0, 1, 2)], M[k % 4] if q % 2 else M[4], True)
         w.box((a + .9, b - .5, h + .02), (1.1, 2.0, .05), M[(k + 2) % 5], rot=r.uniform(0, 3))
     tube = []
-    from kit import bpy
+    ring = [(.55 + .19 * math.cos(u), .19 * math.sin(u)) for u in np.linspace(0, 2 * np.pi, 15)]
     for k in range(26):                                         # 물에 뜬 튜브
         a, b = r.uniform(-26, 20), r.uniform(-15, 1)
-        bpy.ops.mesh.primitive_torus_add(major_radius=.55 * w.M, minor_radius=.19 * w.M, location=w.v((a, b, .1)))
-        o = bpy.context.object
-        bpy.ops.object.shade_smooth()
-        o.data.materials.append(M[k % 4])
+        o = Q.lathe(w, ring, M[k % 4], (a, b, .1))
         tube.append((o, a, b, r.uniform(0, 6)))
     for a, b, f, l, t in ((-70, 118, 18, 6, .1), (-14, 128, 23, 5, -.05), (38, 118, 20, 6, .08), (92, 130, 25, 5, -.1), (-118, 150, 24, 6, 0), (10, 190, 27, 6, .1), (66, 200, 24, 6, 0)):
         Q.apartment(w, (a, b, 5.4), f, l, rot=t, band=((.55, .30, .16), (.16, .34, .30), (.20, .28, .45))[int(abs(a)) % 3])
