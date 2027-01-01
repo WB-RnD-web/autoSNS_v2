@@ -1,0 +1,28 @@
+{
+ "drops": {},
+ "log": [
+  {
+   "day": "2027-01-02",
+   "minutes": 48.3,
+   "ok": true,
+   "pair": "seokbinggo-inside",
+   "score": 3,
+   "slug": "gyeongju-ice-hill",
+   "usd": 1.729
+  }
+ ],
+ "pace": 1,
+ "queue": [
+  {
+   "day": "2027-01-02",
+   "pair": "seokbinggo-inside",
+   "score": 3,
+   "slug": "gyeongju-ice-hill",
+   "title": "경주 언덕 속 얼음 창고, 맨 밑바닥에 이게 있었어요",
+   "usd": 1.729
+  }
+ ],
+ "spend": {
+  "2027-01": 1.729
+ }
+}
