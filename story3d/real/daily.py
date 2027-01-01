@@ -9,6 +9,9 @@
 
     python story3d/real/daily.py plan   --state DIR [--slug 편]
     python story3d/real/daily.py upload --state DIR --slot 2026-12-31-1800 --slug 편 --video X.mp4 --info X.json [--no-upload]
+    python story3d/real/daily.py links  --state DIR --story 긴영상기록.json     # 관련 동영상 달 목록 → DIR/README.md(data/real 첫 화면)
+
+짝: 쇼츠마다 같은 이야기의 긴 영상이 있다(episode.json 의 pair). 긴 영상이 쇼츠보다 먼저 공개되게 날짜를 짠다 — 공개 안 된 영상은 관련 동영상으로 못 고른다.
 """
 from __future__ import annotations
 
@@ -69,7 +72,7 @@ def calendar(st: dict, now: dt.datetime, rows: list[dict] | None = None) -> dict
             out[k] = r["slug"]
         elif not r.get("only"):
             late.append(r["slug"])
-    day, busy = now.astimezone(KST).date(), {r["on"] for r in rows}
+    day, busy = now.astimezone(KST).date(), {r["on"] for r in rows if r["slug"] not in used}
     for s in late:
         while str(day) in busy or key(day) in st["done"] or key(day) in out or (slot_at(key(day)) - now).total_seconds() / 3600 < NEED_H:
             day += dt.timedelta(days=1)
@@ -131,14 +134,43 @@ def upload(a) -> int:
     return 0
 
 
+HOWTO = """# 쇼츠에 긴 영상 링크 달기
+
+쇼츠 아래에 긴 영상으로 가는 링크를 다는 목록이에요. 새 쇼츠가 올라가면 저절로 한 줄씩 늘어나요.
+
+1. PC에서 쇼츠 제목을 누르면 유튜브 스튜디오 편집 화면이 열려요. 안 열리면 오른쪽 위 사진을 눌러 왕별이 채널로 바꿔 주세요.
+2. '관련 동영상'을 누르고 옆 칸에 적힌 긴 영상을 골라요.
+3. 저장을 눌러요.
+
+며칠 치를 몰아서 달아도 돼요. 아직 안 나간 쇼츠에서 안 되면 나간 뒤에 달면 돼요. 이미 달았는지는 여기 안 나와요.
+"""
+
+
+def links(st: dict, story: dict) -> str:
+    """관련 동영상 달 목록(마크다운). 유튜브 API 에 이 칸이 없어서 사람이 스튜디오에서 단다(2027-01-01 다시 확인)."""
+    long = {v.get("slug"): (k, v) for k, v in (story.get("done") or {}).items()}
+    cell = lambda s: re.sub(r"([\\|\[\]])", r"\\\1", str(s or ""))  # noqa: E731
+    when = lambda k: f"{(t := slot_at(k)).month}월 {t.day}일 {t:%H:%M}"  # noqa: E731
+    out = ["| 쇼츠 나가는 때 | 쇼츠(눌러서 편집) | 골라 줄 긴 영상 | 긴 영상 나가는 때 |", "|---|---|---|---|"]
+    for k, v in sorted(st["done"].items(), reverse=True):
+        pair = episode(v["slug"]).get("pair")
+        if not pair or not v.get("video_id"):
+            continue
+        lk, lv = long.get(pair, ("", {}))
+        out.append(f"| {when(k)} | [{cell(v['title'])}](https://studio.youtube.com/video/{v['video_id']}/edit) | "
+                   + (f"[{cell(lv['title'])}](https://youtu.be/{lv['video_id']}) | {when(lk)} |" if lv.get("video_id") else "아직 만드는 중이에요 | |"))
+    return HOWTO + "\n" + "\n".join(out) + "\n\n이 쪽은 자동으로 만들어져요(`.github/workflows/wb-real.yml`). `state.json`은 올린 기록이에요.\n"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="새 화질 쇼츠 — 편 고르기 · 올리기")
-    ap.add_argument("cmd", choices=["plan", "upload"])
+    ap.add_argument("cmd", choices=["plan", "upload", "links"])
     ap.add_argument("--state", required=True)
     ap.add_argument("--slug", default="")
     ap.add_argument("--slot")
     ap.add_argument("--video", default="")
     ap.add_argument("--info", default="")
+    ap.add_argument("--story", default="", help="links: data/story3d 의 state.json")
     ap.add_argument("--no-upload", action="store_true")
     a = ap.parse_args()
     if a.slug and not episode(a.slug):
@@ -148,6 +180,10 @@ def main() -> int:
         return upload(a)
     st = load(os.path.join(a.state, "state.json"), {})
     st.setdefault("done", {})
+    if a.cmd == "links":
+        with open(os.path.join(a.state, "README.md"), "w", encoding="utf-8") as f:
+            f.write(links(st, load(a.story, {})))
+        return 0
     r = plan(st, dt.datetime.now(KST), a.slug)
     r["ready"] = int(bool(r["go"] and ready(r["slug"])))        # 다 만들어 둔 편이면 찍지 않고 바로 올린다
     r["parts"] = json.dumps(list(range(PARTS)))

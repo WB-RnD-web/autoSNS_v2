@@ -11,6 +11,7 @@
 꼴: 이야기 꼴 열 가지(shapes.py)를 돌려 쓴다. 다섯 편 이어서 같은 꼴이 없다. 낸 꼴은 state.json 의 done 에 남는다.
 먼저 낼 것: story3d/stock.json 에 적힌 준비된 편 → 없으면 봇이 새로 쓴다(tools/story_api.py).
   날짜가 적힌 편({"slug": …, "on": "2027-01-05"})은 그날 첫 칸(20:00)에만 나간다. 12:50은 봇이 쓴다. API 가 멈춰도 하루 한 편은 나간다.
+  "at": "12:50"을 같이 적으면 그날 그 칸에 나가고 20:00을 봇이 쓴다(같은 날 18:00 쇼츠보다 먼저 나가야 할 때).
   그날을 놓친 편은 준비된 편이 없는 다음 날 첫 칸으로 간다. "only": true 면 그날이 지나면 안 낸다(그날 얘기라서).
 
     python story3d/run.py plan   --state DIR [--manual] [--topic …]        # 결과를 KEY=값 줄로(GITHUB_OUTPUT 에 붙인다)
@@ -97,7 +98,7 @@ def share(day: dt.date, now: dt.datetime) -> float:
 
 
 def stocked() -> list[dict]:
-    """준비된 편 목록 — [{slug, on, only}]. 이름만 적힌 것은 날짜 없이 아무 칸에나 먼저 나간다."""
+    """준비된 편 목록 — [{slug, on, at, only}]. 이름만 적힌 것은 날짜 없이 아무 칸에나 먼저 나간다."""
     out = [{"slug": x} if isinstance(x, str) else dict(x) for x in load(os.path.join(HERE, "stock.json"), [])]
     return [x for x in out if os.path.isfile(os.path.join(HERE, "eps", str(x.get("slug")), "episode.json"))]
 
@@ -106,9 +107,9 @@ def stock(st: dict, slot: str) -> str | None:
     """이 칸에 낼 준비된 편. 날짜가 없는 것 → 그날 것 → 그날을 놓친 것."""
     used = {v.get("slug") for v in st["done"].values()}
     xs = [x for x in stocked() if x["slug"] not in used]
-    day, first = slot[:10], slot[11:] == SLOTS[0].replace(":", "")
-    late = sorted((x for x in xs if x.get("on") and x["on"] < day and not x.get("only")), key=lambda x: x["on"])
-    for x in [x for x in xs if not x.get("on")] + ([x for x in xs if x.get("on") == day] + late if first else []):
+    due = lambda x: f"{x['on']}-{(x.get('at') or SLOTS[0]).replace(':', '')}"  # noqa: E731  제 칸
+    late = sorted((x for x in xs if x.get("on") and due(x) < slot and not x.get("only")), key=due) if slot[11:] == SLOTS[0].replace(":", "") else []
+    for x in [x for x in xs if not x.get("on")] + [x for x in xs if x.get("on") and due(x) == slot] + late:
         return x["slug"]
     return None
 

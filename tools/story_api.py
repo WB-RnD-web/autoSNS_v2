@@ -425,18 +425,18 @@ def past(state_dir: str | None) -> list[dict]:
     st = jload(os.path.join(state_dir or "", "state.json"), {}) or {}
     out = [dict(v, day=k) for k, v in sorted((st.get("done") or {}).items())]
     have = {x.get("slug") for x in out}
-    on = {x["slug"]: x.get("on") for x in jload(os.path.join(S3, "stock.json"), []) if isinstance(x, dict)}
+    sk = {x["slug"]: x for x in jload(os.path.join(S3, "stock.json"), []) if isinstance(x, dict)}
     for p in sorted(glob.glob(os.path.join(S3, "eps", "*", "episode.json"))):
         d = jload(p, {})
         if d.get("slug") not in have:
-            out.append(dict({k: d.get(k) for k in ("slug", "title", "topic", "lane", "shape")}, on=on.get(d.get("slug"))))
+            out.append(dict({k: d.get(k) for k in ("slug", "title", "topic", "lane", "shape")}, on=sk.get(d.get("slug"), {}).get("on"), at=sk.get(d.get("slug"), {}).get("at")))
     return out
 
 
 def near(eps: list[dict], day: dt.date) -> list[dict]:
     """꼴을 고를 때 볼 편 — 이미 낸 것과 다음 날까지 나갈 미리 만든 편을 나가는 차례대로."""
     lim = (day + dt.timedelta(days=1)).isoformat()
-    return sorted((e for e in eps if e.get("day") or not e.get("on") or e["on"] <= lim), key=lambda e: str(e.get("day") or (f"{e['on']}-2000" if e.get("on") else day)))
+    return sorted((e for e in eps if e.get("day") or not e.get("on") or e["on"] <= lim), key=lambda e: str(e.get("day") or (f"{e['on']}-{(e.get('at') or '20:00').replace(':', '')}" if e.get("on") else day)))
 
 
 def shaped(eps: list[dict], radar: str | None) -> list[dict]:

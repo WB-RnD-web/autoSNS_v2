@@ -3,9 +3,10 @@ name: 왕별이 새 화질 쇼츠 — 진짜 땅 + 블렌더 · 날마다 18:00 
 # 2026-12-29 사용자 "이 화질로 2주 해보자". 12/31 ~ 1/13 열네 편(story3d/real/plan.json). 날짜표가 끝나면 저절로 멈춘다.
 # 한 편 = ① plan(이번에 만들 칸) ② prep(목소리 · 땅 자료 받기) ③ shoot(열두 대가 나눠 찍기 · 블렌더 CPU) ④ finish(자막 · 소리 · mp4) ⑤ upload(예약)
 # 돈: 안 든다. 공개 레포라 Actions 가 무료고, 대본은 레포에 있는 것을 쓴다(API 를 안 부른다). 집 장비도 안 쓴다.
+#         ⑥ links(쇼츠에 달 긴 영상 목록 → data/real 첫 화면 · 다는 건 사람이 스튜디오에서 한다)
 # 비밀은 upload 에만 준다. 기록: data/real 브랜치 state.json(앞 커밋에 잇는다 · 강제로 안 덮는다).
 # 예약은 하루 두 번쯤만 깨어난다 → 42시간 앞까지 만든다. 실패하면 다음에 깨어날 때 다시 한다.
-# 다 만들어 둔 편은 story3d/real/ready/<편>.mp4 를 그대로 올린다(1/10 평화의 댐).
+# 다 만들어 둔 편은 story3d/real/ready/<편>.mp4 를 그대로 올린다(1/3 평화의 댐).
 # PR 에서는 마지막 커밋 글에 '찍어보기: <편>' 줄이 있으면 그 편을 끝까지 찍어 아티팩트로 남긴다(올리지 않는다).
 # 끄기: 레포 변수 REAL_SHORTS=0. 손으로: Run workflow → slug 에 편 이름(story3d/real/eps). no_upload 를 켜면 영상만 아티팩트로 남긴다.
 
@@ -245,3 +246,27 @@ jobs:
           fi
           python story3d/real/daily.py upload --state "$ST" --slot "$SLOT" --slug "$SLUG" --video "$O/short.mp4" --info "$O/info.json"
           bash story3d/real/push_state.sh "$ST" "올림 $SLOT $SLUG"
+
+  links:
+    needs: [plan, upload]
+    # 깰 때마다 목록을 새로 쓴다(짝이 되는 긴 영상이 쇼츠보다 늦게 만들어지기도 한다). 달라진 게 없으면 커밋하지 않는다
+    if: always() && needs.plan.result == 'success' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write          # data/real 에만 민다
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 관련 동영상 달 목록
+        run: |
+          set -euo pipefail
+          git ls-remote --exit-code --heads origin "$DATA_BRANCH" > /dev/null || { echo "아직 올린 편이 없다"; exit 0; }
+          ST="$RUNNER_TEMP/state"; mkdir -p "$ST"
+          git fetch -q --no-tags --depth=1 origin "+refs/heads/$DATA_BRANCH:refs/remotes/origin/$DATA_BRANCH" "+refs/heads/data/story3d:refs/remotes/origin/data/story3d"
+          git archive "origin/$DATA_BRANCH" | tar -x -C "$ST"
+          git show origin/data/story3d:state.json > "$RUNNER_TEMP/story.json"
+          python3 story3d/real/daily.py links --state "$ST" --story "$RUNNER_TEMP/story.json"
+          cat "$ST/README.md" >> "$GITHUB_STEP_SUMMARY"
+          bash story3d/real/push_state.sh "$ST" "링크 목록"
