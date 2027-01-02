@@ -1,0 +1,21 @@
+{
+ "model": "claude-sonnet-5-6",
+ "effort": "high",
+ "tries": 1,
+ "ok": true,
+ "tokens": {
+  "input": 4,
+  "cache_write": 84537,
+  "cache_read": 0,
+  "output": 12537
+ },
+ "usd": 0.337,
+ "errors": [],
+ "history": [
+  []
+ ],
+ "models": [
+  "claude-sonnet-5-6"
+ ],
+ "fallback_used": false
+}
