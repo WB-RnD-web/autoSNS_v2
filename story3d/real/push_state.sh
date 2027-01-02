@@ -21,7 +21,7 @@ for TRY in 1 2 3 4; do
     RC=$?; if [ "$RC" -ne 2 ]; then echo "::error::기록 브랜치를 확인하지 못했다($RC)"; exit 1; fi
   fi
   for F in "$@"; do
-    git --git-dir="$REPO" rm -r -q --cached --ignore-unmatch -- "$F" > /dev/null
+    git --git-dir="$REPO" rm -r -q -f --cached --ignore-unmatch -- "$F" > /dev/null      # -f: main 에도 같은 이름(README.md)이 있으면 git 이 말린다. 색인만 지우니 파일은 그대로다
     if [ -e "$ST/$F" ]; then ( cd "$ST" && git --git-dir="$REPO" --work-tree=. add -A -f -- "$F" ); fi
   done
   TREE=$(git --git-dir="$REPO" write-tree)

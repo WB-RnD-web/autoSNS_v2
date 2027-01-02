@@ -137,6 +137,10 @@ with tempfile.TemporaryDirectory() as tmp:                 # 두 일이 같은 �
     g("init", "-q", "--bare", "far")
     g("clone", "-q", "far", "me")
     me = os.path.join(tmp, "me")
+    with open(os.path.join(me, "README.md"), "w") as h:      # main 에도 README.md 가 있다(1/2: 그래서 목록을 못 적었다)
+        h.write("main 것")
+    g("add", "README.md", cwd=me)
+    g("commit", "-q", "-m", "main", cwd=me)
 
     def put(name, files, *what):
         d = os.path.join(tmp, name)
@@ -150,6 +154,9 @@ with tempfile.TemporaryDirectory() as tmp:                 # 두 일이 같은 �
     r2 = put("b", {"state.json": "1", "bot.json": "2", "eps/n/scene.py": "s"}, "bot.json", "eps", "draft")       # 쓰는 일: state.json 은 옛것을 들고 있다
     r3 = put("c", {"state.json": "9", "bot.json": "1"}, "state.json")                                              # 올리는 일: bot.json 은 옛것을 들고 있다
     ck("같은 때에 적어도 서로 지우지 않는다 · 없앤 폴더는 없어진다", [r1, r2, r3] == [0, 0, 0] and see() == {"state.json": "9", "bot.json": "2", "eps/n/scene.py": "s"}, [r1, r2, r3, see()])
+    r4 = [put(n, {"state.json": "9", "README.md": t}, "README.md") for n, t in (("e", "목록 1"), ("f", "목록 2"))]
+    with open(os.path.join(me, "README.md")) as h:
+        ck("main 과 이름이 같은 파일(README.md)도 거듭 고쳐 적는다 · main 것은 그대로다", r4 == [0, 0] and see().get("README.md") == "목록 2" and see()["state.json"] == "9" and h.read() == "main 것", [r4, see()])
     ck("무엇을 바꿨는지 안 적으면 안 민다", put("d", {"state.json": "0"}) != 0)
 ck("찍는 도구 문법", all(ast.parse(rd("story3d", "real", f)) for f in ("kit.py", "props.py", "place.py", "render.py", "short.py", "daily.py")))
 

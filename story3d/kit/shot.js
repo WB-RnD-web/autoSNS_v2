@@ -8,6 +8,8 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
 const A = {}; for (let i = 2; i < process.argv.length; i += 2) A[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const KIT = __dirname, EP = path.resolve(A.ep), WORK = path.resolve(A.work), FONTS = path.resolve(KIT, '../../pipeline/motion/assets/fonts');
 const NM = process.env.STORY_NODE_MODULES || path.join(KIT, 'node_modules');
+// GitHub 기계는 한 장에 10초 넘게 걸리고, 토막마다 첫 장은 재질을 짓느라 그 세 배가 든다. 기본값 30초로는 1/2 아침에 두 편이 첫 장에서 죽었다
+const WAIT = 240000;
 const MT = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
 function find(u) {
   const n = path.posix.normalize(decodeURIComponent(u.split('?')[0])).replace(/^\/+/, '');
@@ -28,7 +30,7 @@ function find(u) {
   let bad = 0; const err = m => { bad++; console.log('오류 ' + String(m).slice(0, 500)); };
   // 풀을 어디에 심을지 정하려면 카메라가 지나는 길을 먼저 알아야 한다. 본 화면에서 훑으면 뒤 시각의 상태가 남는 장면이 있어(되감기가 안 된다) 딴 창에서 한 번 훑고 온다
   const LOOK = process.env.STORY_LOOK !== '0' && A.mode !== 'cues';
-  const open = async sc => { const p = await ctx.newPage(); if (LOOK) { const q = await ctx.newPage(); q.on('pageerror', e => err(e.stack || e.message)); await q.goto(`${base}/ep.html?s=${sc}&real=0`); await q.waitForFunction(() => window.ready, null, { timeout: 90000 }).catch(() => err('장면이 90초 안에 준비되지 않았다')); const cam = await q.evaluate(() => window.PATH()); await q.close(); await p.addInitScript(c => { window.CAM = c; }, cam); } p.on('pageerror', e => err(e.stack || e.message)); p.on('console', m => { if (m.type() === 'error') err(m.text()); }); await p.goto(`${base}/ep.html?s=${sc}&pr=${A.pr || 1}${LOOK ? '' : '&real=0'}`); await p.waitForFunction(() => window.ready, null, { timeout: 90000 }).catch(() => err('장면이 90초 안에 준비되지 않았다')); return p; };
+  const open = async sc => { const p = await ctx.newPage(); p.setDefaultTimeout(WAIT); if (LOOK) { const q = await ctx.newPage(); q.setDefaultTimeout(WAIT); q.on('pageerror', e => err(e.stack || e.message)); await q.goto(`${base}/ep.html?s=${sc}&real=0`); await q.waitForFunction(() => window.ready, null, { timeout: WAIT }).catch(() => err('장면이 4분 안에 준비되지 않았다')); const cam = await q.evaluate(() => window.PATH()); await q.close(); await p.addInitScript(c => { window.CAM = c; }, cam); } p.on('pageerror', e => err(e.stack || e.message)); p.on('console', m => { if (m.type() === 'error') err(m.text()); }); await p.goto(`${base}/ep.html?s=${sc}&pr=${A.pr || 1}${LOOK ? '' : '&real=0'}`); await p.waitForFunction(() => window.ready, null, { timeout: WAIT }).catch(() => err('장면이 4분 안에 준비되지 않았다')); return p; };
   try {
     if (A.mode === 'still') {
       const p = await open(A.scene); fs.mkdirSync(A.out, { recursive: true });
