@@ -509,10 +509,12 @@ def join(work: str, tm: list[dict], out: str) -> dict:
     with open(lst, "w", encoding="utf-8") as f:
         f.writelines(f"file '{os.path.abspath(seg(work, j))}'\n" for j in J)
     subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", os.path.join(work, "mix.wav"),
-                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out],
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out],
                    check=True, timeout=1800)
+    # ★-shortest 를 쓰지 않는다. 섞은 소리는 늘 0.07초쯤 짧아서, 짧은 쪽에 맞추면 끝 장면이 몇 장씩 잘린다(편마다 다르다).
+    #   1/2 밤에는 다섯 장이 잘려서 두 시간 찍은 것이 여기서 멈췄다. 소리 길이는 찍기 전에 prep 이 본다
     k, tot = frames(out), sum(e["nf"] for e in tm)
-    if abs(k - tot) > 2:                    # 소리가 한두 장 짧으면 끝이 그만큼 잘린다
+    if k != tot:
         raise RuntimeError(f"이어 붙인 영상이 {k}장이다({tot}장이어야 한다)")
     return {"frames": k, "sec": round(k / FPS, 2), "mb": round(os.path.getsize(out) / 1e6, 1)}
 
@@ -549,6 +551,9 @@ def prep(ep: str, work: str) -> dict:
     if errs:
         raise RuntimeError("\n  ".join(errs[:20]))
     info = sound.mix(tm, c, os.path.join(work, "wav"), os.path.join(work, "mix.wav"), shapes.of(load(ep)).get("music") or "")
+    short = tot - sound.seconds(os.path.join(work, "mix.wav"))
+    if abs(short) > .5:
+        raise RuntimeError(f"소리가 영상보다 {short:.2f}초 짧다")
     lufs = sound.loudness(os.path.join(work, "mix.wav"))
     if lufs is None or not -19 <= lufs <= -11:
         raise RuntimeError(f"소리 크기가 이상하다: {lufs} LUFS")

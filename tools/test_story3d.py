@@ -465,6 +465,22 @@ with tempfile.TemporaryDirectory() as _d:
     except RuntimeError as e:
         ck("토막이 빠지면 묶지 않고 멈춘다", f"빠진 토막 {len(_all)}개" in str(e))
 
+with tempfile.TemporaryDirectory() as _d:
+    # 진짜로 이어 붙여 본다 — 소리가 조금 짧아도 한 장도 안 잘려야 한다(1/2 밤 저녁 8시 편이 다섯 장 잘려서 멈췄다)
+    _tm = [{"n": "a", "nf": 200}, {"n": "b", "nf": 90}]
+    _sec = sum(e["nf"] for e in _tm) / B.FPS
+    os.makedirs(os.path.join(_d, "seg"))
+    _ff = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "lavfi", "-i"]
+    for _j in B.parts(_tm):
+        subprocess.run([*_ff, f"gradients=s=320x180:r={B.FPS}:speed=0.01:seed=3", "-frames:v", str(_j[2] - _j[1]), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                        "-video_track_timescale", str(B.FPS * 512), B.seg(_d, _j)], check=True)
+    subprocess.run([*_ff, f"sine=440:r=48000:d={_sec - .07:.3f}", "-ac", "2", os.path.join(_d, "mix.wav")], check=True)
+    try:
+        _i = B.join(_d, _tm, os.path.join(_d, "x.mp4"))
+        ck("소리가 조금 짧아도 끝 장면이 안 잘린다", _i["frames"] == 290, _i)
+    except RuntimeError as e:
+        ck("소리가 조금 짧아도 끝 장면이 안 잘린다", False, e)
+
 print("── 워크플로(wb-story.yml) ──")
 wf = rd(".github", "workflows", "wb-story.yml")
 make, up = wf.split("\n  upload:\n")[0], wf.split("\n  upload:\n")[1].split("\n  next:\n")[0]

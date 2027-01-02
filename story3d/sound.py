@@ -180,6 +180,12 @@ def mix(timing: list[dict], cues: dict, wav_dir: str, out: str, music: str = "")
     return {"sec": round(tot, 2), "voice_peak": round(float(np.abs(V).max()), 2), "fx_peak": round(float(np.abs(FX).max()), 2), "music": song}
 
 
+def seconds(path: str) -> float:
+    """소리 길이(초)."""
+    import soundfile as sf
+    return sf.info(path).duration
+
+
 def loudness(path: str) -> float | None:
     """섞은 소리 크기(LUFS)."""
     import re
