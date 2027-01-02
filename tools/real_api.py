@@ -161,6 +161,7 @@ JUDGE = """너는 유튜브 채널 '왕별이'의 쇼츠를 올리기 전에 마
 5 본보기보다 낫다  4 본보기만 하다  3 조금 못하지만 말과 그림이 맞고 볼 만하다(여기부터 올라간다)  2 무엇인지 못 알아볼 물건이 있거나, 화면이 비었거나, 장난감 같아서 올리기 민망하다  1 망가졌다
 한 줄이라도 말한 것과 전혀 다른 것이 나오면 2점을 넘지 못한다. 첫 장면이 밋밋하면 3점을 넘지 못한다.
 bad 에는 크게 거슬리는 것만, 제일 거슬리는 것부터 넷까지 적는다. 몇 번 줄의 무엇을 어떻게 고치면 되는지 찍는 사람이 바로 고칠 수 있게 쓴다. 취향은 적지 않는다.
+크게 하라고 할 때는 얼마나인지도 적는다. 진짜 크기의 두 배를 넘기지 않는다(물방울을 네 배로 키웠더니 유리 귀걸이가 됐다). 사람이 인형이나 고무처럼 보이면 더 잘 빚으라고 하지 말고, 서 있는 뒷모습으로 바꾸거나 빼라고 한다.
 출력은 JSON 객체 하나만: {"score":3,"bad":[{"line":2,"fix":"무엇이 어떻게 보이는지, 어떻게 고치면 되는지"}],"stay":"첫 3초에 안 넘기고 볼 까닭 한 문장. 없으면 빈칸"}"""
 
 
@@ -492,6 +493,12 @@ def run(args: list[str], work: str, timeout: int) -> tuple[int, str]:
         return 124, f"너무 오래 걸린다({timeout}초 넘음) — 물건 수를 줄이거나 반복문을 본다"
 
 
+def people(code: str) -> list[str]:
+    """사람을 직접 빚었나. 1/2 첫 편의 마지막 장면이 그래서 팔이 고무 같았다. 안전이 아니라 솜씨 문제라 guard.py 에는 안 넣는다."""
+    m = re.search(r"""paint\(\s*["'](?:skin|hair|face|hand)["']""", code)
+    return [f"{code[:m.start()].count(chr(10)) + 1}번째 줄: 사람을 직접 빚지 않는다. Q.person 이나 Q.hanbok 을 세운다(뒷모습)"] if m else []
+
+
 def times(tm: dict) -> list[tuple[int, float]]:
     """줄마다 두 장: 시작하고 조금 뒤와 거의 끝. 첫 줄은 2.5초쯤을 하나 더(넘길지 말지 정하는 때다). [(줄, 시각)]"""
     out = []
@@ -731,7 +738,7 @@ def scene(bot, ep: str, work: str, d: dict, more: list[dict] | None = None, roun
             msgs.append(A.user("코드 전체는 ```python 과 ``` 사이에, 고칠 데만이면 <<<< ==== >>>> 꼴로 낸다." + ("" if good else " 기계 검사에 걸린 것이 남아서 아직 OK 가 아니다.\n" + A.bullets(errs))))
             continue
         cur = code
-        g = G.problems(code)
+        g = G.problems(code) or people(code)
         g = g or G.place_problems(G.places(code))
         if not g:
             g = fetch([list(p) for p in G.places(code)], os.path.join(work, "geo"))

@@ -47,6 +47,7 @@ bad = {
 miss = [k for k, v in bad.items() if not G.problems(OK.replace("    return w\n", f"    {v}\n    return w\n"))]
 ck("위험한 것은 다 막는다", not miss, miss)
 ck("밖에서 부르기 · 다른 모듈 · 데코레이터도 막는다", all(G.problems(x + OK) for x in ("import os\n", "from subprocess import run\n", "x = print(1)\n", "print(1)\n", "import scipy\n", "from kit import World\n")) and G.problems(OK.replace("def cuts", "@print\ndef cuts")) != [])
+ck("사람을 직접 빚으면 막고 소품은 지나간다", R.people('x = w.paint("skin", (.5, .3, .2))') != [] and R.people(OK + 'Q.hanbok(w, (0, 0, 0))') == [] and "Q.hanbok(" in rd("story3d", "real", "GUIDE.md"))
 ck("멀쩡한 코드는 지난다", G.problems(OK) == [], G.problems(OK))
 eps = os.path.join(ROOT, "story3d", "real", "eps")
 got = {s: G.problems(rd("story3d", "real", "eps", s, "scene.py")) for s in R.EXAMPLES if s != "seoul-sea"}
