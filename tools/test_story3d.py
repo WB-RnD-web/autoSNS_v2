@@ -482,6 +482,9 @@ ck("나눠 찍는 기계 수와 몫이 맞다(빠지는 토막이 없다)", KS =
 ck("찍는 잡과 묶는 잡에는 비밀이 하나도 없다(봇이 쓴 장면 코드가 도는 곳)", "secrets." not in shoot + fin and "GH_TOKEN" not in shoot + fin and "contents: write" not in shoot + fin)
 ck("찍기 · 묶기는 앞 잡과 같은 코드로 한다", shoot.count("ref: ${{ needs.make.outputs.sha }}") == 1 and fin.count("ref: ${{ needs.make.outputs.sha }}") == 1 and "sha=$(git rev-parse HEAD)" in make)
 ck("올리기는 다 묶은 다음에만", "needs: [make, finish]" in up and "needs: [make, shoot]" in fin)
+_sj = rd("story3d", "kit", "shot.js")
+ck("느린 기계에서도 첫 장을 기다려 준다(3분 넘게 · 화면을 여는 곳마다)", int(re.search(r"const WAIT = (\d+);", _sj).group(1)) >= 180000
+   and len(re.findall(r"ctx\.newPage\(\)", _sj)) == _sj.count("setDefaultTimeout(WAIT)") and not re.search(r"timeout: \d", _sj))
 ck("예전 화면으로 돌리는 스위치", "vars.STORY_LOOK || '1'" in wf and "process.env.STORY_LOOK !== '0'" in rd("story3d", "kit", "shot.js"))
 ck("이어 부르기는 올린 다음에만 · 손으로 돌린 시험은 이어 부르지 않는다", "needs.upload.result == 'success'" in nxt and "inputs.chain" in nxt and "gh workflow run wb-story.yml" in nxt)
 ck("손으로 돌리면 올리지 않는 것이 기본", re.search(r"no_upload:\n(?:\s+.*\n)*?\s+default: true", wf) is not None)
