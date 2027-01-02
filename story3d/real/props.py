@@ -610,6 +610,84 @@ def person(w, p=(0, 0, 0), coat=(.10, .12, .20), hat=None, bag=None, seed=0, tur
     return g, step
 
 
+def _shell(w, name, prof, mat, parent, folds=0, deep=.0, seed=0, n=72):
+    """옷 한 겹 — prof 는 [(높이, 반폭, 반두께), ...] 아래에서 위로. folds 는 세로 주름 수, deep 은 주름 깊이(아래로 갈수록 깊다)."""
+    r = np.random.default_rng(seed)
+    P = np.array(prof, "f8")
+    z = np.linspace(P[0, 0], P[-1, 0], 40)
+    k = np.ones(5) / 5
+    a, b = (np.convolve(np.pad(np.interp(z, P[:, 0], P[:, i]), 2, "edge"), k, "valid") for i in (1, 2))
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    low = ((P[-1, 0] - z) / max(1e-6, P[-1, 0] - P[0, 0]))[:, None]
+    wob = 1 + deep * low * np.cos(folds * t + .8 * np.sin(3 * t + r.uniform(0, 6))) + .012 * np.sin(2 * t + 7 * low + r.uniform(0, 6))
+    V = np.stack([a[:, None] * np.cos(t) * wob, b[:, None] * np.sin(t) * wob, np.repeat(z[:, None], n, 1)], -1).reshape(-1, 3)
+    i = np.arange(len(z) * n).reshape(len(z), n)
+    j = np.roll(i, -1, 1)
+    F = np.stack([i[:-1], j[:-1], j[1:], i[1:]], -1).reshape(-1, 4)
+    o = w.mesh(name, V * w.M, F, mat)
+    o.parent = parent
+    return o
+
+
+def hanbok(w, p=(0, 0, 0), top=(.66, .62, .52), bottom=(.60, .56, .47), woman=False, hat=None, seed=0, turn=0.):
+    """한복 입은 사람 한 명. 얼굴이 없어서 뒷모습으로만. 앞은 +y. 남자는 상투에 바지저고리, woman=True 는 쪽머리에 긴 치마, hat="gat" 은 갓.
+    (묶음, 걸음)을 돌려준다. 걸음(t*5) 은 걷기, 걸음(0, 0) 은 가만히 서기."""
+    g = w.group(p, "hanbok")
+    g.rotation_euler.z = turn
+    c, lo = _p(w, "hbtop", top, .9, bump=(60, .35, .006)), _p(w, "hbbot", bottom, .9, bump=(60, .35, .006))
+    sk, hr, st = _p(w, "skin", (.50, .32, .22), .6), _p(w, "hbhair", (.016, .013, .011), .45, bump=(70, .4, .004)), _p(w, "jipsin", (.42, .31, .15), .95, bump=(90, .8, .01))
+    wht = _p(w, "dongjeong", (.80, .79, .75), .85)
+    legs, arms = [], []
+    if woman:
+        _shell(w, "chima", [(.03, .40, .36), (.35, .345, .31), (.75, .265, .235), (1.05, .195, .165), (1.22, .172, .135)], lo, g, 17, .075, seed)
+        _shell(w, "jeogori", [(1.13, .190, .152), (1.22, .194, .150), (1.34, .196, .138), (1.42, .150, .112), (1.47, .078, .075)], c, g, 0, 0, seed)
+    else:
+        _shell(w, "jeogori", [(.80, .236, .182), (.95, .214, .165), (1.12, .198, .150), (1.28, .208, .146), (1.37, .196, .130), (1.44, .120, .095), (1.48, .070, .072)], c, g, 9, .030, seed)
+        for x in (-.098, .098):
+            l = w.group((x, 0, .84), "leg")
+            l.parent = g
+            _shell(w, "baji", [(-.745, .046, .050), (-.70, .066, .070), (-.60, .096, .100), (-.36, .112, .116), (-.10, .114, .120), (.02, .108, .118)], lo, l, 7, .05, seed + 3)
+            w.tube((0, 0, -.765), .050, .045, wht, parent=l, sides=20)
+            w.ball((0, .055, -.795), .062, st, parent=l, scale=(.78, 1.85, .62))
+            legs.append(l)
+    for x in (-1, 1):                                         # 팔: 어깨에서 늘어져 팔꿈치에서 살짝 굽는다
+        a = w.group((x * .182, 0, 1.345), "arm")
+        a.parent, a.rotation_euler.y = g, -x * .13
+        w.ball((0, 0, -.005), .078, c, parent=a, scale=(.95, .95, 1))
+        _shell(w, "sleeve", [(-.30, .078, .084), (-.20, .080, .084), (-.08, .078, .080), (0, .072, .074)], c, a, 0, 0, seed)
+        e = w.group((0, 0, -.29), "elbow")
+        e.parent, e.rotation_euler.x = a, .34
+        w.ball((0, 0, 0), .080, c, parent=e, scale=(.98, 1.03, 1))
+        _shell(w, "sleeve2", [(-.245, .070, .078), (-.16, .084, .094), (0, .078, .082)], c, e, 0, 0, seed + 1)
+        w.ball((0, 0, -.275), .040, sk, parent=e, scale=(.72, 1, 1.45))
+        arms.append(a)
+    w.tube((0, 0, 1.44), .050, .11, sk, parent=g, sides=24)
+    w.tube((0, 0, 1.452), .066, .030, wht, .060, parent=g, sides=28)
+    w.ball((0, .004, 1.625), .108, sk, parent=g, scale=(.86, .98, 1.16))
+    w.ball((0, -.016, 1.650), .114, hr, parent=g, scale=(.92, 1.0, 1.05))
+    for x in (-1, 1):
+        w.ball((x * .098, .004, 1.615), .023, sk, parent=g, scale=(.5, .85, 1.3))
+    if woman:
+        w.ball((0, -.105, 1.560), .046, hr, parent=g, scale=(1.30, .85, .88))
+        w.line([(-.10, -.115, 1.562), (.10, -.115, 1.572)], .0075, _p(w, "binyeo", (.55, .40, .16), .3, .9)).parent = g
+    elif hat == "gat":
+        k = _p(w, "gat", (.016, .015, .016), .5)
+        w.tube((0, 0, 1.700), .235, .010, k, parent=g, sides=48)
+        w.tube((0, 0, 1.705), .098, .150, k, .082, parent=g, sides=36)
+    else:
+        w.tube((0, -.004, 1.640), .1085, .026, _p(w, "manggeon", (.010, .009, .009), .7), .106, parent=g, sides=36)
+        w.tube((0, -.006, 1.755), .024, .040, hr, .020, parent=g, sides=16)
+        w.ball((0, -.006, 1.812), .033, hr, parent=g, scale=(.9, .9, 1.15))
+
+    def step(k, wide=.42):
+        for i, a in enumerate(arms):
+            a.rotation_euler.x = -wide * .6 * math.sin(k + i * math.pi)
+        for i, l in enumerate(legs):
+            l.rotation_euler.x = wide * math.sin(k + i * math.pi)
+    step(.6, .10)
+    return g, step
+
+
 def lamp_post(w, p=(0, 0, 0), h=6.5, power=45., side=1):
     g = w.group(p, "post")
     m = _p(w, "postm", (.10, .11, .11), .6, .4)
